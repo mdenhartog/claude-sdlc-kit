@@ -1,37 +1,46 @@
-"""Guards from guardrail-fastapi: every route declares an auth dependency and a response model."""
+"""Guards from guardrail-fastapi: every route declares an auth dependency and a response model.
 
-from fastapi import FastAPI
+Routes are read from the same discovery the app uses to mount them, not from FastAPI internals.
+"""
+
 from fastapi.routing import APIRoute
 
 from app.core.security import AUTH_DEPENDENCY_MARKER
+from app.main import discover_routers
+
+PROBES = {"/healthz", "/readyz"}
 
 
-def _api_routes(app: FastAPI) -> list[APIRoute]:
-    return [route for route in app.routes if isinstance(route, APIRoute)]
+def _routes() -> list[tuple[str, APIRoute]]:
+    return [
+        (mounted.prefix + route.path, route)
+        for mounted in discover_routers()
+        for route in mounted.router.routes
+        if isinstance(route, APIRoute)
+    ]
 
 
-def test_app_has_routes(app: FastAPI) -> None:
-    assert _api_routes(app), "no routers were mounted from app.routers"
+def test_routers_are_discovered() -> None:
+    assert _routes(), "no routers found in app.routers"
 
 
-def test_every_route_declares_an_auth_dependency(app: FastAPI) -> None:
+def test_every_route_declares_an_auth_dependency() -> None:
     missing = [
-        route.path
-        for route in _api_routes(app)
+        path
+        for path, route in _routes()
         if not any(getattr(dep.call, AUTH_DEPENDENCY_MARKER, False) for dep in route.dependant.dependencies)
     ]
 
     assert missing == [], f"routes without public/role dependency: {missing}"
 
 
-def test_business_routes_live_under_api_prefix(app: FastAPI) -> None:
-    probes = {"/healthz", "/readyz"}
-    outside = [route.path for route in _api_routes(app) if route.path not in probes and not route.path.startswith("/api/")]
+def test_business_routes_live_under_api_prefix() -> None:
+    outside = [path for path, _ in _routes() if path not in PROBES and not path.startswith("/api/")]
 
     assert outside == [], f"routes outside /api: {outside}"
 
 
-def test_every_route_declares_a_response_model(app: FastAPI) -> None:
-    missing = [route.path for route in _api_routes(app) if route.response_model is None]
+def test_every_route_declares_a_response_model() -> None:
+    missing = [path for path, route in _routes() if route.response_model is None]
 
     assert missing == [], f"routes without response_model: {missing}"

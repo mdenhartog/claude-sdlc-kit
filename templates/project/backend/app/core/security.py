@@ -11,4 +11,4 @@ def public() -> None:
     """Mark a route as intentionally reachable without authentication."""
 
 
-setattr(public, AUTH_DEPENDENCY_MARKER, True)  # noqa: B010 - marker read by the route inventory test
+setattr(public, AUTH_DEPENDENCY_MARKER, True)  # marker read by the route inventory test

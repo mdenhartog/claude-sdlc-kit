@@ -34,11 +34,19 @@ function Write-Step([string]$Message) { Write-Host "==> $Message" -ForegroundCol
 function Test-Tool([string]$Command) { return [bool](Get-Command $Command -ErrorAction SilentlyContinue) }
 
 function Invoke-Checked([string]$File, [string[]]$Arguments, [string]$WorkDir) {
+  # Native tools write progress to stderr; in Windows PowerShell 5.1 that becomes an error record
+  # under ErrorActionPreference=Stop, so only the exit code decides success here.
   Push-Location $WorkDir
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
   try {
-    & $File @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "'$File $($Arguments -join ' ')' failed with exit code $LASTEXITCODE" }
-  } finally { Pop-Location }
+    & $File @Arguments 2>&1 | ForEach-Object { "$_" }
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $previous
+    Pop-Location
+  }
+  if ($code -ne 0) { throw "'$File $($Arguments -join ' ')' failed with exit code $code" }
 }
 
 # --- names and paths -------------------------------------------------------------------------
@@ -125,15 +133,16 @@ Write-Step "Lokale secrets genereren (.env)"
 $bytes = New-Object byte[] 24
 [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
 $password = -join ($bytes | ForEach-Object { $_.ToString("x2") })
-[System.IO.File]::WriteAllText((Join-Path $Path ".env"), "POSTGRES_PASSWORD=$password`n", $Utf8NoBom)
+$envText = [System.IO.File]::ReadAllText((Join-Path $Path ".env.example")) -replace "(?m)^POSTGRES_PASSWORD=.*$", "POSTGRES_PASSWORD=$password"
+[System.IO.File]::WriteAllText((Join-Path $Path ".env"), $envText, $Utf8NoBom)
 
 Invoke-Checked "git" @("init", "-q", "-b", "main") $Path
 
 if (-not $SkipInstall) {
   $backend = Join-Path $Path "backend"
   Write-Step "Backend-dependencies (laatste stabiele versies via uv)"
-  Invoke-Checked "uv" @("add", "fastapi", "uvicorn[standard]", "pydantic-settings", "httpx") $backend
-  Invoke-Checked "uv" @("add", "--dev", "pytest", "pytest-asyncio", "pytest-cov", "hypothesis", "respx", "ruff", "pyright", "bandit", "vulture", "xenon", "pip-audit", "deptry", "diff-cover") $backend
+  Invoke-Checked "uv" @("add", "fastapi", "uvicorn[standard]", "pydantic", "pydantic-settings") $backend
+  Invoke-Checked "uv" @("add", "--dev", "httpx", "pytest", "pytest-asyncio", "pytest-cov", "hypothesis", "respx", "ruff", "pyright", "bandit", "vulture", "xenon", "pip-audit", "deptry", "diff-cover") $backend
   $pyOptional = @{ "celery" = "celery"; "redis" = "redis"; "langfuse" = "langfuse"; "pydantic-ai" = "pydantic-ai-slim"; "fastmcp" = "fastmcp"; "apscheduler" = "apscheduler" }
   foreach ($opt in $Optional) { if ($pyOptional.ContainsKey($opt)) { Invoke-Checked "uv" @("add", $pyOptional[$opt]) $backend } }
 
@@ -142,7 +151,7 @@ if (-not $SkipInstall) {
   Invoke-Checked "pnpm" @("add", "react", "react-dom", "@$Slug/tokens@workspace:*") $web
   # typescript < 7 and eslint 9: required by typescript-eslint and jsx-a11y (guardrail-typescript).
   Invoke-Checked "pnpm" @("add", "-D", "vite", "@vitejs/plugin-react", "typescript@~6.0", "tailwindcss", "@tailwindcss/vite",
-    "vitest", "@vitest/coverage-v8", "jsdom", "@testing-library/react", "@testing-library/user-event", "@testing-library/jest-dom",
+    "vitest", "@vitest/coverage-v8", "jsdom", "@testing-library/react", "@testing-library/jest-dom",
     "axe-core", "eslint@^9", "typescript-eslint", "eslint-plugin-react", "eslint-plugin-react-hooks", "eslint-plugin-jsx-a11y",
     "@tanstack/eslint-plugin-query", "@playwright/test", "@axe-core/playwright", "@types/react", "@types/react-dom", "@types/node") $web
   Invoke-Checked "pnpm" @("add", "-Dw", "knip") $Path

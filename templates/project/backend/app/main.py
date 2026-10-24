@@ -2,24 +2,37 @@
 
 import importlib
 import pkgutil
+from dataclasses import dataclass
 
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 
 from app import routers
 from app.config import Settings, get_settings
 
-
 API_PREFIX = "/api"
 
 
-def _include_routers(app: FastAPI) -> None:
-    """Mount every module in ``app.routers``; business routes live under ``/api``.
+@dataclass(frozen=True)
+class MountedRouter:
+    """A router module discovered in ``app.routers`` and the prefix it is mounted under."""
+
+    prefix: str
+    router: APIRouter
+
+
+def discover_routers() -> list[MountedRouter]:
+    """Find every module in ``app.routers`` that exposes a ``router``; business routes live under ``/api``.
 
     A router module may set ``ROUTER_PREFIX`` to override the prefix (the health probes use ``""``).
+
+    Returns:
+        The discovered routers in module-name order.
     """
-    for module_info in pkgutil.iter_modules(routers.__path__):
+    mounted: list[MountedRouter] = []
+    for module_info in sorted(pkgutil.iter_modules(routers.__path__), key=lambda m: m.name):
         module = importlib.import_module(f"{routers.__name__}.{module_info.name}")
-        app.include_router(module.router, prefix=getattr(module, "ROUTER_PREFIX", API_PREFIX))
+        mounted.append(MountedRouter(prefix=getattr(module, "ROUTER_PREFIX", API_PREFIX), router=module.router))
+    return mounted
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -38,5 +51,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/openapi.json" if settings.docs_enabled else None,
     )
-    _include_routers(app)
+    for mounted in discover_routers():
+        app.include_router(mounted.router, prefix=mounted.prefix)
     return app

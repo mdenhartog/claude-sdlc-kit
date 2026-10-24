@@ -18,7 +18,7 @@ services:
       POSTGRES_DB: app
       POSTGRES_USER: app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
-    ports: ["127.0.0.1:5432:5432"]
+    ports: ["127.0.0.1:${DB_PORT:-5432}:5432"]
     volumes: ["db-data:/var/lib/postgresql"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d app"]
@@ -27,7 +27,7 @@ services:
 
   mail:
     image: axllent/mailpit:v1.32.0
-    ports: ["127.0.0.1:8025:8025"]
+    ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
 
   api-dev:
     profiles: ["dev"]
@@ -37,7 +37,7 @@ services:
     environment:
       APP_ENVIRONMENT: development
     volumes: ["./backend/app:/srv/app"]
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:${API_DEV_PORT:-8000}:8000"]
     depends_on: { db: { condition: service_healthy } }
 
   web-dev:
@@ -46,7 +46,7 @@ services:
     working_dir: /repo
     command: ["sh", "-c", "corepack enable && pnpm install --frozen-lockfile && pnpm --filter web dev"]
     volumes: [".:/repo", "web-node-modules:/repo/node_modules"]
-    ports: ["127.0.0.1:5173:5173"]
+    ports: ["127.0.0.1:${WEB_DEV_PORT:-5173}:5173"]
 
   api:
     profiles: ["prod-like"]
@@ -65,7 +65,7 @@ services:
     <<: *hardening
     tmpfs: ["/tmp", "/var/cache/nginx"]
     build: { context: ., dockerfile: apps/web/Dockerfile }
-    ports: ["127.0.0.1:8080:8080"]
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
     depends_on: { api: { condition: service_healthy } }
 
   api-test:
