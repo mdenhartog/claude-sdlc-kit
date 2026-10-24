@@ -85,6 +85,7 @@ Always ask as well: light/dark mode, accessibility level (WCAG 2.2 AA default), 
 | 6 | Knowledge MCP servers for Claude? | none (graphify always) | ADR `knowledge`, `.mcp.json` |
 | 7 | GxP relevance, GAMP category, Part 11 / Annex 11, QA approver | must be answered | ADR `gxp`, `validation/system.yaml` |
 | 8 | Mobile app? Expo / Capacitor / responsive web | responsive web | ADR `mobile-target` |
+| 8b | If mobile: which platforms — Android and iOS, Android only, or iOS only; minimum OS versions; phone, tablet or both; distribution (public stores, private/enterprise MDM, internal testing only) | Android and iOS, phone + tablet | ADR `mobile-target`, EAS/Capacitor build profiles, Maestro devices |
 | 9 | Login, users, roles, IdP | deferred until a spec needs it | ADR `identity` |
 | 10 | Clickable prototype in Claude Design before building? | per feature | ADR `design-process` |
 | 10b | Design style: existing brand (assets supplied), Claude Design system, generate a new style, or decide later; light/dark, WCAG level, languages, styles to avoid | generate at first feature | ADR `design-system`, `docs/design/brand/`, `packages/tokens` |

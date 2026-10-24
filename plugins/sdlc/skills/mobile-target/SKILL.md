@@ -19,6 +19,15 @@ description: >
 | One UI codebase for web and mobile most important? | | ✔ | ✔ |
 | No store presence needed? | | | ✔ |
 
+## Platforms (always ask when there is a mobile app)
+| Question | Options | Consequence |
+|---|---|---|
+| Which platforms? | Android and iOS · Android only · iOS only | build profiles, store accounts, CI runners (iOS needs macOS for local builds and simulators; EAS Build can build in the cloud), Maestro on emulator and/or simulator |
+| Minimum OS versions | e.g. Android 10+, iOS 16+ | SDK targets, API availability, test devices |
+| Form factors | phone · tablet · both | layouts and Playwright/Maestro test devices |
+| Distribution | public stores · private/enterprise (MDM, Apple Business, managed Google Play) · internal testing only (TestFlight, internal track) | signing, store review, privacy labels, release process in phase 9 |
+Record the answers in the mobile-target ADR; only the chosen platforms get build, test and release steps.
+
 ## Monorepo (both routes)
 ```
 apps/web          # Vite + React (+ capacitor.config.ts for Capacitor)
