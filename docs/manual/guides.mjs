@@ -1,0 +1,135 @@
+// Hand-written manual content. Reference data (skills, agents, commands, guardrails, phases,
+// decisions) is read from the kit itself by scripts/build-manual.mjs, so it never goes stale.
+// Text uses a small Markdown subset: `code`, **bold**, [link](url) and "- " lists.
+
+export const principles = [
+  { title: "Spec to small units, test first", body: "Every feature starts as a spec with Given/When/Then criteria, is cut into single-responsibility units and is built red → green → refactor. The TDD-guard hook blocks production code without a test." },
+  { title: "Secure by design, every iteration", body: "Threat model per feature, guardrails per language, scans on every commit, PR and release. Accepted risks only mitigated, scoped and time-boxed." },
+  { title: "Challenged from several sides", body: "A round table of independent reviewers for specs and designs, red vs blue for code. A moderator merges the findings into one decision you approve." },
+  { title: "Rebuild, don't patch", body: "When a contract changes, the unit is rebuilt from a new spec and new tests and the old one is deleted — no flags, no bolted-on parameters." },
+  { title: "Decisions pop up and are remembered", body: "Open choices stop at the decision gate and become ADRs in `docs/memory/`. Only the relevant memory items are loaded per task." },
+  { title: "Evidence when it matters", body: "For GxP functions the GAMP 5 track turns every scenario run into audit-ready evidence; people review and sign in the QMS." },
+];
+
+export const quickstart = [
+  { title: "Install the tools (once)", body: "Git, Node 24+, Docker Desktop, uv, pnpm and pre-commit. The scaffolder tells you what is missing.", code: "winget install --id astral-sh.uv -e\nnpm install -g pnpm\nuv tool install pre-commit" },
+  { title: "Get the kit", body: "Clone the private kit repository once; it is also the plugin marketplace.", code: "gh repo clone mdenhartog/claude-sdlc-kit C:\\Projects\\claude-sdlc-kit" },
+  { title: "Scaffold a project", body: "Choose the mobile target and whether the project needs the GAMP 5 track. Free ports are picked automatically.", code: ".\\scripts\\new-project.ps1 -Name \"My App\" -Mobile expo -Gxp" },
+  { title: "Open it in Claude Code", body: "Open the new folder in Claude Code (desktop app or terminal) and trust the plugins listed in `.claude/settings.json` (sdlc, superpowers, frontend-design, ui-ux-pro-max, expo)." },
+  { title: "Initialise", body: "`/sdlc:init` checks the stack, asks the open choices as a decision gate and runs graphify for the first knowledge graph.", code: "/sdlc:init" },
+  { title: "Build your first feature", body: "Describe what you want in plain words. The flow takes you through spec, threat model, design, units, TDD, challenge and verify.", code: "/sdlc:feature notes: users can create and list notes" },
+  { title: "Check everything", body: "Before a PR, or whenever you want certainty.", code: "/sdlc:verify" },
+];
+
+export const guides = [
+  {
+    id: "first-feature",
+    title: "Your first feature, step by step",
+    summary: "What happens in every phase and what you are asked to do.",
+    steps: [
+      { title: "1 · Spec", body: "Claude brainstorms with you (superpowers:brainstorming) and the product-owner agent sharpens scope and criteria. You approve `docs/specs/<feature>.md`." },
+      { title: "2 · Threat model + UX", body: "STRIDE threat model, the decision gate for open choices (login? data classes?), and a round table: security-architect, ux-critic, product-owner and qa-strategist review independently; the moderator synthesises. You approve." },
+      { title: "3 · Design", body: "The architect writes contracts and ADRs with an archify diagram; the ui-designer picks a design system with ui-ux-pro-max on the first feature and turns it into tokens." },
+      { title: "3a · Prototype (optional)", body: "A clickable prototype in Claude Design to share and collect comments before any code — see the guide *Prototype in Claude Desktop*." },
+      { title: "4 · Units", body: "`spec-decomposition` cuts the feature into units with test lists and marks which can run in parallel. The plan lands in `docs/plans/<feature>.md`." },
+      { title: "5 · Build", body: "One worktree and one subagent per unit. Each criterion: failing test → minimal code → refactor → commit. The TDD guard refuses production code without a test." },
+      { title: "6 · Challenge", body: "Red vs blue: red-team, code-reviewer and security-reviewer attack; every finding becomes a failing test first. Max three rounds, no open Critical/High." },
+      { title: "7 · Verify", body: "`/sdlc:verify` runs everything for real: tests, coverage, linters, scans, audit, cleanup gate, Playwright on mobile/tablet/desktop with axe, Maestro on mobile, GAMP 5 runs." },
+      { title: "8 · PR", body: "Conventional commits, PR template with threat-model delta and test evidence, preview environment, merge queue, squash merge — you merge." },
+      { title: "9 · Release", body: "release-please, signed images with SBOM, GitOps PR to staging, ZAP and black-box pentest, then production only after your explicit approval." },
+    ],
+  },
+  {
+    id: "prototype",
+    title: "Prototype in Claude Desktop (optional phase 3a)",
+    summary: "Design a clickable demo, share it, collect comments, then let Claude Code generate from it.",
+    steps: [
+      { title: "Get the brief", body: "Run `/sdlc:prototype <feature>`. Claude Code writes `docs/design/<feature>-brief.md`: personas, screen inventory with states, the flow map, literal copy, design direction and breakpoints." },
+      { title: "Route A — design it yourself", body: "Open Claude Desktop (or claude.ai), paste the brief and ask for a clickable prototype as a **Design** artifact — one artboard per screen, linked by the flow map. Iterate with the design skills there." },
+      { title: "Route B — let Claude Code build it", body: "Choose `--route here`: Claude Code creates the Design artifact from the brief, has the ux-critic review it and gives you the private link." },
+      { title: "Share and collect comments", body: "Sharing is your decision. Reviewers comment directly on the artifact." },
+      { title: "Hand it back", body: "Run `/sdlc:prototype <feature> --import <artifact link>`. The moderator triages every comment (applied · spec change · token change · open question · rejected); the hand-off drives the units and the Playwright journeys." },
+    ],
+  },
+  {
+    id: "integration",
+    title: "Connecting two applications",
+    summary: "One contract, both sides generated and secured.",
+    steps: [
+      { title: "Start", body: "`/sdlc:integrate <provider> <consumer> [rest|grpc|events|webhook]` — the decision gate asks only what has no ADR yet." },
+      { title: "Contract first", body: "The contract goes into `contracts/<api>/` (OpenAPI 3.1, Protobuf + Buf, AsyncAPI 3, or Standard Webhooks) and is linted and challenged by a round table before any code is generated." },
+      { title: "Secure both sides", body: "TLS, OAuth2 client credentials or mTLS, scopes per operation, schema validation on the server **and** response validation on the client, limits, idempotency keys, timeouts, retries only for idempotent calls, circuit breakers." },
+      { title: "Generate and test", body: "Provider models and consumer clients are generated; the consumer is built against a mock; the provider is fuzzed with Schemathesis; `oasdiff`/`buf breaking` stop breaking changes in CI." },
+    ],
+  },
+  {
+    id: "gamp5",
+    title: "GAMP 5 validation for GxP functions",
+    summary: "Requirements, risk, scenarios, automated evidence and an audit-ready package.",
+    steps: [
+      { title: "Enable it", body: "Scaffold with `-Gxp`, or copy `templates/optional/gxp` into an existing project. Fill in `validation/system.yaml` (intended use, GAMP category, Part 11 / Annex 11)." },
+      { title: "Requirements and risk", body: "`/sdlc:gxp <feature>` derives `URS-nnn` items from the spec and a risk assessment per requirement (severity × probability × detectability) that sets the test rigour." },
+      { title: "Scenarios", body: "Each `validation/scenarios/TS-nnn-*.yaml` holds steps with expected results and data checks — the single source for the automated run and the manual scripts. `pnpm gxp:check` proves coverage and structure." },
+      { title: "Automate", body: "Implement each scenario test-first in `apps/web/e2e/gxp/TS-nnn.gxp.spec.ts` with `gxp.step()` and `gxp.check()`; expected values come from the YAML." },
+      { title: "Execute with evidence", body: "Against production images only: `pnpm --filter web e2e:gxp`. Every step gets a screenshot, actual result and UTC time; every scenario a video and trace; no retries." },
+      { title: "Package and verify", body: "`pnpm gxp:package` builds the report, traceability matrix, deviations, manual scripts, IQ record, summary report draft and SHA-256 manifest; `pnpm gxp:verify` proves nothing was altered." },
+      { title: "People decide", body: "The validation-lead agent reviews; QA reviews, approves and signs in your QMS. The kit never signs." },
+    ],
+  },
+  {
+    id: "release",
+    title: "Releasing to Kubernetes",
+    summary: "Build once, promote by digest, production only with your approval.",
+    steps: [
+      { title: "Test the chart locally", body: "`/sdlc:k8s-local` installs the Helm chart on kind with Traefik and cert-manager (self-signed) and runs smoke and Playwright tests." },
+      { title: "Release", body: "`/sdlc:release` — release-please PR, signed image with SBOM, GitOps PR to staging, ZAP + black-box pentest, GxP package when applicable." },
+      { title: "Approve", body: "Production is a separate GitOps PR with the same digest, created only after your explicit approval. Rollback is a git revert." },
+    ],
+  },
+  {
+    id: "extend",
+    title: "Extending the kit",
+    summary: "New languages, frameworks, identity providers or systems.",
+    steps: [
+      { title: "New guardrail", body: "`/sdlc:add-guardrail <name>` researches current docs and OWASP guidance, writes the guardrail in the fixed format with automatic checks, runs a round table and evals, and registers it in the catalog and `deps-map.json`." },
+      { title: "Automatic detection", body: "The dependency-watch hook notices new dependencies without a guardrail and suggests the command." },
+      { title: "Regenerate this manual", body: "After any change to skills, agents, commands or the catalog.", code: "node scripts/build-manual.mjs" },
+      { title: "Prove it still works", body: "Runs the hook tests, scaffolds a fresh project and runs every check on it.", code: ".\\scripts\\smoketest.ps1" },
+    ],
+  },
+];
+
+export const finder = [
+  { goal: "Start a new project", command: "scripts/new-project.ps1", why: "Scaffolds the template with guardrails, hooks, CI and free ports." },
+  { goal: "Set up or re-check an existing project", command: "/sdlc:init", why: "Stack questions, active guardrails, CLAUDE.md, memory and tooling." },
+  { goal: "Build a feature or fix a bug", command: "/sdlc:feature", why: "Takes the work through every phase with gates." },
+  { goal: "Get a clickable demo before coding", command: "/sdlc:prototype", why: "Design brief + Claude Design artifact + comment hand-off." },
+  { goal: "Connect two applications", command: "/sdlc:integrate", why: "Contract first; both sides generated and secured." },
+  { goal: "Have something reviewed from all sides", command: "/sdlc:roundtable", why: "Independent parallel reviews and a moderator synthesis." },
+  { goal: "Attack my change before release", command: "/sdlc:redteam", why: "Red vs blue; findings become failing tests." },
+  { goal: "Know whether everything is really green", command: "/sdlc:verify", why: "Runs every test, scan and check for real." },
+  { goal: "Validate a GxP function (GAMP 5)", command: "/sdlc:gxp", why: "URS, risk, scenarios and automated evidence." },
+  { goal: "Produce the audit package", command: "/sdlc:validation-package", why: "Evidence run + package + SHA-256 verification." },
+  { goal: "Test the Kubernetes deployment locally", command: "/sdlc:k8s-local", why: "kind + Traefik + cert-manager + smoke and e2e tests." },
+  { goal: "Release to staging and production", command: "/sdlc:release", why: "Signed images, GitOps promotion, approval gate." },
+  { goal: "Support a new language or system", command: "/sdlc:add-guardrail", why: "Researched, challenged and tested guardrail." },
+  { goal: "Clean up project memory", command: "/sdlc:memory-audit", why: "Index, conflicts, stale references, expiring risks." },
+];
+
+export const troubleshooting = [
+  { q: "The TDD guard blocks my edit", a: "Write or change the test for the acceptance criterion first and run it red; then the implementation edit is allowed. For a pure refactor with green tests, tell Claude so; switching the guard off needs `.sdlc/tdd-guard-off` plus an ADR." },
+  { q: "git-guard refuses my commit", a: "You are on `main`. Create a branch or worktree: `git switch -c feat/<feature>-<unit>`." },
+  { q: "Ports 5432 or 8080 are already in use", a: "The scaffolder picks free ports and writes them to `.env` (`DB_PORT`, `WEB_PORT`, …). Change them there; Playwright uses `E2E_BASE_URL`." },
+  { q: "`pnpm run audit` fails on an advisory without a patch", a: "Mitigate, scope and time-box it: an entry in `.sdlc/accepted-advisories.json` plus an accepted-risk ADR that you approve. The audit fails again on expiry or as soon as a patch exists." },
+  { q: "uv or pnpm are not found after installing", a: "Open a new terminal so PATH is refreshed. winget installs uv under `%LOCALAPPDATA%\\Microsoft\\WinGet`." },
+  { q: "pre-commit hooks fail with \"uv: command not found\" on Windows", a: "The kit's hooks call tools directly (no `bash -c`), because `bash` on Windows may be WSL. Re-run the scaffolder's template or copy `.pre-commit-config.yaml` from the kit." },
+  { q: "Windows PowerShell shows strange characters or aborts on stderr", a: "Kit scripts are ASCII-only and do not treat native stderr as an error. Use the kit's versions of `new-project.ps1` and `smoketest.ps1`." },
+  { q: "A GxP scenario failed — can I re-run it?", a: "Not to obtain a pass: retries are disabled and the failure is a deviation in the package. Fix the cause (script, system or environment), then execute a new run and keep both records." },
+];
+
+export const faq = [
+  { q: "Does Claude sign or approve anything?", a: "No. Claude prepares, executes and packages. Approvals, risk acceptances, merges to production and GxP signatures are always yours or QA's." },
+  { q: "Which language are the artefacts in?", a: "English — the kit, the generated projects, docs, ADRs, validation material and commit messages — whatever language you chat in." },
+  { q: "Can I run it headless?", a: "There is a proposal for a Control Room artifact fed by headless Claude Code runs: `docs/proposals/headless-control-room.md`. It is not built yet." },
+  { q: "Which external plugins does it use?", a: "Superpowers, ui-ux-pro-max, frontend-design, Expo skills and the Playwright MCP — all free and open source; see `THIRD_PARTY.md`." },
+];

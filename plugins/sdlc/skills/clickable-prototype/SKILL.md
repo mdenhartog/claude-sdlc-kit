@@ -31,6 +31,9 @@ Write `docs/design/<feature>-brief.md` so the prototype can be made anywhere wit
 3. Share the artifact link with the people who should review it; they comment directly on the artifact.
 4. When it is ready, give the artifact link to Claude Code (`/sdlc:prototype <feature> --import <link>`).
 
+### Optional — explore variants first (gstack `/design-shotgun`)
+Before committing to one direction, run `/design-shotgun` on the two or three key screens: it generates several variants on a comparison board and collects structured feedback. The chosen variant feeds route A or B.
+
 ### Route B — Claude Code builds it
 1. Claude Code starts a Design artifact from the account's **Design** type (Artifact tool: `quickstart` with intent `design`, then publish with the returned `type_url` and a title like `<Project> — <feature> prototype`), and fills one artboard per screen from the brief, with links following the flow map.
 2. Uses `ui-designer` (design direction, tokens) and `frontend-design`; `ux-critic` reviews the first version before it is shared.

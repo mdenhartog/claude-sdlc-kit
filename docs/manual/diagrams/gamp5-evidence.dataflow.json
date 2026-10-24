@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "GAMP 5 evidence chain",
+    "locale": "en",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "automated",
+        "label": "Automated execution",
+        "focus": [
+          "scenarios",
+          "testdata",
+          "playwright",
+          "evidence",
+          "package"
+        ],
+        "note": "One scenario file drives the automated run; every step leaves evidence."
+      },
+      {
+        "id": "traceability",
+        "label": "Traceability",
+        "focus": [
+          "urs",
+          "scenarios",
+          "package",
+          "qa"
+        ],
+        "note": "Requirements are traced to scenarios and results in the package."
+      },
+      {
+        "id": "manual",
+        "label": "Manual re-execution",
+        "focus": [
+          "scenarios",
+          "manual",
+          "qa"
+        ],
+        "note": "The same source produces printable scripts for execution by hand."
+      }
+    ],
+    "viewBox": [
+      1080,
+      640
+    ]
+  },
+  "stages": [
+    {
+      "label": "Specification"
+    },
+    {
+      "label": "Execution"
+    },
+    {
+      "label": "Evidence"
+    },
+    {
+      "label": "Package"
+    },
+    {
+      "label": "Quality unit"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "urs",
+      "type": "database",
+      "label": "URS + risk",
+      "sublabel": "urs.yaml",
+      "stage": 0,
+      "row": 0,
+      "tag": "rigour by risk"
+    },
+    {
+      "id": "scenarios",
+      "type": "database",
+      "label": "Scenarios",
+      "sublabel": "TS-nnn.yaml",
+      "stage": 0,
+      "row": 2,
+      "tag": "single source"
+    },
+    {
+      "id": "testdata",
+      "type": "database",
+      "label": "Test data",
+      "sublabel": "fixtures/",
+      "stage": 0,
+      "row": 1,
+      "tag": "sha-256"
+    },
+    {
+      "id": "playwright",
+      "type": "backend",
+      "label": "Playwright",
+      "sublabel": "gxp fixture",
+      "stage": 1,
+      "row": 1,
+      "tag": "no retries"
+    },
+    {
+      "id": "evidence",
+      "type": "database",
+      "label": "Evidence run",
+      "sublabel": "per step",
+      "stage": 2,
+      "row": 1,
+      "tag": "shots \u00b7 video"
+    },
+    {
+      "id": "package",
+      "type": "security",
+      "label": "Package",
+      "sublabel": "report + matrix",
+      "stage": 3,
+      "row": 1,
+      "tag": "manifest"
+    },
+    {
+      "id": "manual",
+      "type": "frontend",
+      "label": "Manual scripts",
+      "sublabel": "printable",
+      "stage": 3,
+      "row": 2,
+      "tag": "same steps"
+    },
+    {
+      "id": "qa",
+      "type": "external",
+      "label": "QA review",
+      "sublabel": "QMS e-sign",
+      "stage": 4,
+      "row": 1,
+      "tag": "human"
+    }
+  ],
+  "flows": [
+    {
+      "from": "scenarios",
+      "to": "playwright",
+      "label": "steps",
+      "classification": "expected",
+      "variant": "emphasis"
+    },
+    {
+      "from": "testdata",
+      "to": "playwright",
+      "label": "data",
+      "classification": "hashed",
+      "route": "straight",
+      "labelDx": 26
+    },
+    {
+      "from": "playwright",
+      "to": "evidence",
+      "label": "records",
+      "classification": "UTC",
+      "variant": "emphasis"
+    },
+    {
+      "from": "evidence",
+      "to": "package",
+      "label": "copied",
+      "classification": "sha-256",
+      "variant": "emphasis"
+    },
+    {
+      "from": "urs",
+      "to": "package",
+      "label": "trace",
+      "classification": "matrix",
+      "route": "top-channel",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
+      "from": "scenarios",
+      "to": "manual",
+      "label": "same source",
+      "classification": "scripts",
+      "variant": "dashed",
+      "route": "straight"
+    },
+    {
+      "from": "package",
+      "to": "qa",
+      "label": "verify",
+      "classification": "review",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One source",
+      "items": [
+        "Scenario YAML holds steps and expected results",
+        "Automated and manual execution use the same steps",
+        "Expected values can never drift between them"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Evidence per step",
+      "items": [
+        "Screenshot, actual result and UTC time per step",
+        "Video, trace and data checks per scenario",
+        "Test data and the whole package are hashed"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "People decide",
+      "items": [
+        "Every failure becomes a deviation",
+        "QA reviews, approves and signs in the QMS",
+        "Evidence is never edited by hand"
+      ]
+    }
+  ]
+}

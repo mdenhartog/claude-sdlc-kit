@@ -13,15 +13,24 @@ Rule of this kit: **only free open-source components with a verifiable licence.*
 | web-design-guidelines, react-native-skills | vercel-labs/agent-skills @ 063bee9 (no Claude marketplace, therefore vendored; see `NOTICE.md` per skill). Note: web-design-guidelines fetches its rules from raw.githubusercontent.com/vercel-labs/web-interface-guidelines (MIT) at every review | MIT |
 | security-reviewer, blackbox-pentest, guardrail-llm (formerly coding-guardrail), monitoring-alerting-expert, integration-expert | own skills from Ignite.io | own work |
 
-## Enabled per project (not copied; via plugin marketplaces in the template's `.claude/settings.json`)
+## Enabled per project (not copied; plugin marketplaces in the template's `.claude/settings.json`, pinned where the source allows it)
 
-| Plugin/skill | Repository | Licence | Use |
-|---|---|---|---|
-| superpowers | obra/superpowers (+ obra/superpowers-marketplace) | MIT | SDLC backbone |
-| ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill | MIT | design system (phase 3); use only `ui-ux-pro-max` + `design-system` |
-| frontend-design | anthropics/claude-plugins-official | Apache-2.0 | aesthetics while building |
-| expo | expo/skills | MIT | Expo Router, EAS |
-| Playwright MCP | microsoft/playwright-mcp | Apache-2.0 | browser automation |
+| Plugin/skill | Repository | Pin | Licence | Use |
+|---|---|---|---|---|
+| superpowers | obra/superpowers (its own `superpowers-dev` marketplace) | tag `v7.0.1` | MIT | SDLC backbone |
+| ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill | tag `v2.15.0` | MIT | design-system data (phase 3); use only `ui-ux-pro-max` + `design-system` |
+| frontend-design | anthropics/claude-plugins-official | official marketplace | Apache-2.0 | aesthetics while building |
+| expo | expo/skills | **unpinned** (no tags published) | MIT | Expo Router, EAS |
+| claude-hud | jarrodwatts/claude-hud | tag `v0.13.0` | MIT | session monitoring in the status line (context, tools, agents, todos); no network calls |
+| Playwright MCP | microsoft/playwright-mcp | exact npm version in `.mcp.json` | Apache-2.0 | browser automation |
+
+Note: the official `superpowers-marketplace` cannot be pinned (its plugin source follows the default branch), so the template registers the `obra/superpowers` repository itself at a release tag.
+
+## Installed globally by a kit script
+
+| Tool | Repository | Pin | Licence | Configuration |
+|---|---|---|---|---|
+| gstack | garrytan/gstack | commit `00100f1` (version 1.91.186.0) via `scripts/install-gstack.ps1` | MIT | telemetry off, update check off, no auto-upgrade, no team mode, no global Stop/plan hooks, design detector off; only the skills listed in `sdlc-flow` §External skills are used; its "/browse for all browsing" CLAUDE.md rule is not added. Requires Bun ≥ 1.4.2 and Git Bash. |
 
 ## Added to generated projects by the scaffolder (latest compatible versions)
 Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the GAMP 5 option adds `yaml` (eemeli/yaml, ISC, no dependencies) for reading the scenario files.
@@ -32,6 +41,7 @@ Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the 
 |---|---|
 | tovimx/maestro-mobile-testing-skill | no licence, no README → replaced by the kit's own `guardrail-maestro` |
 | Impeccable | overlaps with frontend-design (deliberate choice, can be added later) |
+| Firecrawl | not wanted by the user (2026-10-24); web research uses Claude's built-in web search |
 
 ## Known accepted risks in generated projects
 | Advisory | Where | Handling |

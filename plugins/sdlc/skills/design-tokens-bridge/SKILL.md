@@ -13,7 +13,7 @@ description: >
 > This skill holds **no design rules of its own**. Direction and choices come from `ui-ux-pro-max` (design system), `frontend-design` (aesthetics) and an approved prototype; this skill only translates them into code.
 
 ## Way of working
-1. **Choose the design system** (first feature of a project): let `ui-ux-pro-max` propose three directions based on product, audience and brand; the user picks via the `decision-gate` (area `design-system`). Record it as an ADR. With an approved prototype (phase 3a), take the tokens from its hand-off.
+1. **Choose the design system** (first feature of a project): run gstack `/design-consultation` (landscape research, a complete proposal with font and colour previews) and use `ui-ux-pro-max` as the data source for styles, palettes and font pairings; present three directions and let the user pick via the `decision-gate` (area `design-system`). Record it as an ADR. With an approved prototype (phase 3a), take the tokens from its hand-off.
 2. **Write the token source**: `packages/tokens/tokens.json`:
    - `color` — semantic (`surface`, `surface-raised`, `text`, `text-muted`, `primary`, `primary-contrast`, `danger`, `success`, `focus`), each with `light` and `dark`
    - `font` — families (`sans`, `display`), `radius`, and `contrastPairs` to test

@@ -19,6 +19,7 @@ description: >
    - `security-architect` — STRIDE, ASVS/MASVS, privacy
    - `ux-critic` — the real user, flows, a11y, "will anyone actually use this?"
    - `qa-strategist` — testability, edge cases, test pyramid
+   - optional, when gstack is installed: `/plan-ceo-review` (specs: scope and ambition) and `/plan-design-review` (designs: the designer's eye); `validation-lead` for GxP-relevant artefacts
 3. Every reviewer delivers **at most 7 findings**, each with severity (blocker/major/minor), reasoning and a concrete proposal.
 4. The **moderator** synthesises:
    - consensus (several reviewers raise the same point)
@@ -33,6 +34,7 @@ description: >
    - `red-team` — abuse cases, attack paths, edge cases, race conditions, business logic.
    - `security-reviewer` — static analysis, CVEs, dead code (SEC/CVE/DEAD report).
    - `code-reviewer` — correctness, single responsibility, rebuild rule, guardrails.
+   - gstack `/cso` (when installed) — an independent security audit; its supported findings are treated like red-team findings.
 3. Every valid finding first becomes a **failing test** that reproduces the problem; blue fixes it test-first.
 4. At most **3 rounds**. Then the moderator decides: fix, accept (ADR, user approval) or back to design.
 5. Gate: no open Critical/High.

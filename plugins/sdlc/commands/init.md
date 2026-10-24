@@ -15,5 +15,7 @@ Initialise this project for the SDLC kit. Project name (optional): $ARGUMENTS
 3. **Active guardrails** from `plugins/sdlc/guardrails/catalog.md`: all core guardrails for the stack + optional ones per the answers. Check the current stable versions of the main packages (web search) and note them.
 4. **Files** (from the kit's `templates/project` when missing): root `CLAUDE.md` (≤ 60 lines, with the list of active guardrails), folder `CLAUDE.md` files, `.claude/rules/`, `docs/memory/index.md` + the first ADRs from step 2, `docs/specs/`, `docs/plans/`, `docs/security/`, `docs/design/`, and `validation/` when GxP applies. All content in English.
 5. **Tooling** check: git, uv, pnpm, docker, pre-commit (and kind for Kubernetes). Missing: give the install command, do not install without approval. Then `pre-commit install --hook-type pre-commit --hook-type commit-msg`.
+   - **gstack**: check `~/.claude/skills/gstack` is at the pinned commit from the kit's `scripts/install-gstack.ps1`; if missing or different, offer to run that script (needs Bun); never add gstack's "/browse for all browsing" rule.
+   - **Claude HUD**: if the status line is not configured yet, ask the user to run `/claude-hud:setup` once (it writes the status line to their Claude settings).
 6. Run **graphify** on the repo (first knowledge graph).
 7. Report: chosen stack, active guardrails, created files, missing tools, and the next step (`/sdlc:feature <name>`).

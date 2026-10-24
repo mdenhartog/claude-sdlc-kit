@@ -10,5 +10,5 @@ Run phase 7 of `sdlc-flow` with `superpowers:verification-before-completion`. Re
 4. `cleanup-gate` (all checks + the manual review).
 5. E2E: `docker compose --profile prod-like up -d --build --wait` → `pnpm --filter web e2e` (mobile/tablet/desktop + axe); mobile: Maestro on an emulator when available.
 6. GxP-relevant features: `pnpm --filter web e2e:gxp` and `node scripts/gxp/build-package.mjs` (skill `gamp5-validation`).
-7. UI review: the skill `web-design-guidelines` on the changed frontend files.
+7. UI review: the skill `web-design-guidelines` on the changed frontend files, and gstack `/design-review` on the changed screens when gstack is installed (report findings; fixes go through frontend-dev with tests).
 8. Report: a table check → result → evidence (command + summary). Anything red or not runnable: say so explicitly and do not go to phase 8.
