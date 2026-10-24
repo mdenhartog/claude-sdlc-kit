@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phases 7-9 — verify, pull request and release",
+    "locale": "en",
+    "quality_profile": "standard",
+    "views": [
+      { "id": "checks", "label": "Everything green", "focus": ["verify", "e2e", "pr"], "note": "Tests, scans, cleanup gate and e2e on three viewports must be green before a pull request is opened." },
+      { "id": "release", "label": "Your release gates", "focus": ["merge", "staging", "approve", "prod"], "note": "You merge, staging is tested and attacked, and production only follows your explicit approval." }
+    ]
+  },
+  "lanes": [
+    { "id": "you", "label": "You" },
+    { "id": "gates", "label": "Automated gates" },
+    { "id": "agents", "label": "Claude Code + agents" },
+    { "id": "envs", "label": "Environments (GitOps)" }
+  ],
+  "phases": [
+    { "id": "p7", "label": "7 Verify", "fromCol": 0, "toCol": 1 },
+    { "id": "p8", "label": "8 Finish", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "p9", "label": "9 Release", "fromCol": 4, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": ["verify", "e2e", "pr", "merge", "staging", "approve", "prod"],
+  "nodes": [
+    { "id": "merge", "lane": "you", "col": 3, "type": "security", "label": "Merge", "sublabel": "queue + squash" },
+    { "id": "approve", "lane": "you", "col": 5, "type": "security", "label": "Approve prod", "sublabel": "always you" },
+    { "id": "verify", "lane": "gates", "col": 0, "type": "backend", "label": "Verify", "sublabel": "tests, scans, cleanup" },
+    { "id": "e2e", "lane": "gates", "col": 1, "type": "frontend", "label": "e2e", "sublabel": "3 viewports + axe" },
+    { "id": "pr", "lane": "agents", "col": 2, "type": "cloud", "label": "PR + preview", "sublabel": "review record" },
+    { "id": "release", "lane": "agents", "col": 4, "type": "cloud", "label": "Release", "sublabel": "tag + CHANGELOG" },
+    { "id": "staging", "lane": "envs", "col": 4, "type": "cloud", "label": "Staging", "sublabel": "ZAP + pentest" },
+    { "id": "prod", "lane": "envs", "col": 5, "type": "cloud", "label": "Production", "sublabel": "Argo CD" }
+  ],
+  "edges": [
+    { "from": "verify", "to": "e2e" },
+    { "from": "e2e", "to": "pr", "label": "green" },
+    { "from": "pr", "to": "merge", "label": "CI green" },
+    { "from": "merge", "to": "staging" },
+    { "from": "staging", "to": "approve", "label": "staging green" },
+    { "from": "approve", "to": "prod", "variant": "security" },
+    { "from": "merge", "to": "release", "role": "branch", "variant": "dashed" },
+    { "from": "release", "to": "staging", "label": "GitOps PR", "role": "branch" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Build once, promote", "items": ["The same image digest goes to staging and production", "Signed images with an SBOM", "Rollback is a Git revert"] },
+    { "dot": "rose", "title": "Human gates", "items": ["You merge every pull request", "Staging is attacked before production", "Production always needs your explicit approval"] }
+  ]
+}

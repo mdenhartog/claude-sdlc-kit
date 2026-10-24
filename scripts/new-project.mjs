@@ -1,0 +1,250 @@
+#!/usr/bin/env node
+// Scaffolds a new project from the claude-sdlc-kit template (Windows, Linux, macOS).
+//
+// Copies templates/project, fills in the placeholders, selects the active guardrails, adds the
+// dependencies at their latest compatible versions (uv / pnpm), generates local secrets and free
+// ports, makes the initial commit on main and installs the pre-commit hooks.
+//
+//   node scripts/new-project.mjs --name "Notes" --mobile expo
+//   node scripts/new-project.mjs --name "Planner" --path ~/projects/planner --optional redis,apscheduler
+//   node scripts/new-project.mjs --name "Batch Records" --gxp          # adds the GAMP 5 validation track
+//   options: --mobile expo|capacitor|none  --git-host github|bitbucket  --owner <login>  --skip-install
+import { randomBytes } from "node:crypto";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { freePort, green, hasTool, installHint, isTemplateText, projectsRoot, run, step, today, yellow } from "./lib/kit.mjs";
+
+const usage = `Usage: node scripts/new-project.mjs --name <name> [--path <dir>] [--mobile expo|capacitor|none]
+       [--optional celery,redis,langfuse,pydantic-ai,fastmcp,apscheduler,llm] [--owner <login>]
+       [--gxp] [--git-host github|bitbucket] [--skip-install]`;
+
+const { values: opts } = parseArgs({
+  options: {
+    name: { type: "string" },
+    path: { type: "string" },
+    mobile: { type: "string", default: "none" },
+    optional: { type: "string", default: "" },
+    owner: { type: "string" },
+    gxp: { type: "boolean", default: false },
+    "git-host": { type: "string", default: "github" },
+    "skip-install": { type: "boolean", default: false },
+    help: { type: "boolean", short: "h", default: false },
+  },
+});
+if (opts.help || !opts.name) {
+  console.log(usage);
+  process.exit(opts.help ? 0 : 2);
+}
+
+function oneOf(label, value, allowed) {
+  if (!allowed.includes(value)) throw new Error(`--${label} must be one of: ${allowed.join(", ")} (got '${value}')`);
+  return value;
+}
+
+const name = opts.name;
+const mobile = oneOf("mobile", opts.mobile, ["expo", "capacitor", "none"]);
+const gitHost = oneOf("git-host", opts["git-host"], ["github", "bitbucket"]);
+const optional = opts.optional.split(",").map((s) => s.trim()).filter(Boolean);
+for (const opt of optional) oneOf("optional", opt, ["celery", "redis", "langfuse", "pydantic-ai", "fastmcp", "apscheduler", "llm"]);
+const gxp = opts.gxp;
+const skipInstall = opts["skip-install"];
+
+const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const template = join(kitRoot, "templates", "project");
+const kitVersion = JSON.parse(readFileSync(join(kitRoot, "plugins", "sdlc", ".claude-plugin", "plugin.json"), "utf8")).version;
+
+// --- names and paths -------------------------------------------------------------------------
+const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+if (!slug) throw new Error(`Name '${name}' yields an empty slug`);
+const target = resolve(opts.path ?? join(projectsRoot(), slug));
+if (existsSync(target) && readdirSync(target).length > 0) throw new Error(`Target '${target}' exists and is not empty`);
+let owner = opts.owner;
+if (!owner && hasTool("gh")) owner = run("gh", ["api", "user", "--jq", ".login"], { capture: true, allowFail: true }).stdout.trim();
+if (!owner) owner = "OWNER";
+
+// --- tools -----------------------------------------------------------------------------------
+const missing = ["git", "node", "uv", "pnpm", "docker"].filter((tool) => !hasTool(tool));
+if (missing.length > 0 && !skipInstall) {
+  console.log(yellow(`Missing tools: ${missing.join(", ")}`));
+  for (const tool of missing) console.log(`  ${tool.padEnd(7)} ${installHint(tool)}`);
+  throw new Error("Install the missing tools or use --skip-install.");
+}
+
+// --- guardrails ------------------------------------------------------------------------------
+const guardrails = [
+  "guardrail-python", "guardrail-fastapi", "guardrail-pydantic", "guardrail-sqlalchemy-alembic", "guardrail-pytest",
+  "guardrail-typescript", "guardrail-react", "guardrail-react-router", "guardrail-tanstack-query", "guardrail-vite",
+  "guardrail-tailwind", "guardrail-vitest-rtl", "guardrail-playwright", "guardrail-a11y",
+  "guardrail-tls-certificates", "guardrail-docker", "guardrail-compose", "guardrail-kubernetes", "guardrail-helm",
+];
+const mobileTargets = {
+  expo: { guardrails: ["guardrail-expo-react-native", "guardrail-maestro"], label: "Expo / React Native (apps/mobile)" },
+  capacitor: { guardrails: ["guardrail-capacitor", "guardrail-maestro"], label: "Capacitor around apps/web" },
+  none: { guardrails: [], label: "no native app; responsive web" },
+};
+const mobileGuardrails = mobileTargets[mobile].guardrails;
+guardrails.push(...mobileGuardrails, ...optional.map((opt) => `guardrail-${opt}`));
+if (gxp) guardrails.push("guardrail-gxp-data-integrity");
+
+let pnpmVersion = "12.15.0";
+let mcpVersion = "0.0.83";
+if (hasTool("npm")) {
+  const latest = (pkg) => run("npm", ["view", pkg, "version"], { capture: true, allowFail: true }).stdout.trim();
+  pnpmVersion = latest("pnpm") || pnpmVersion;
+  mcpVersion = latest("@playwright/mcp") || mcpVersion;
+}
+
+const placeholders = {
+  "{{PROJECT_NAME}}": name,
+  "{{PROJECT_SLUG}}": slug,
+  "{{ACTIVE_GUARDRAILS_JSON}}": JSON.stringify(guardrails).replace(/","/g, '", "'),
+  "{{ACTIVE_GUARDRAILS}}": guardrails.join(", "),
+  "{{MOBILE_GUARDRAILS_JSON}}": JSON.stringify(mobileGuardrails).replace(/","/g, '", "'),
+  "{{MOBILE_TARGET}}": mobileTargets[mobile].label,
+  "{{EXPO_ENABLED}}": String(mobile === "expo"),
+  "{{PLAYWRIGHT_MCP_VERSION}}": mcpVersion,
+  "{{PNPM_VERSION}}": pnpmVersion,
+  "{{GITHUB_OWNER}}": owner,
+  "{{DATE}}": today(),
+  "{{KIT_VERSION}}": kitVersion,
+};
+
+// --- copy + fill -----------------------------------------------------------------------------
+step(`Copying the template to ${target}`);
+mkdirSync(target, { recursive: true });
+cpSync(template, target, { recursive: true });
+if (mobile === "none") rmSync(join(target, ".claude", "rules", "mobile.md"), { force: true });
+if (gitHost === "bitbucket") {
+  step("Using Bitbucket: Pipelines instead of GitHub Actions");
+  cpSync(join(kitRoot, "templates", "optional", "bitbucket", "bitbucket-pipelines.yml"), join(target, "bitbucket-pipelines.yml"));
+  renameSync(join(target, ".github", "pull_request_template.md"), join(target, "docs", "pull-request-template.md"));
+  rmSync(join(target, ".github"), { recursive: true, force: true });
+  rmSync(join(target, "release-please-config.json"), { force: true });
+  rmSync(join(target, ".release-please-manifest.json"), { force: true });
+}
+if (gxp) {
+  step("Adding the GAMP 5 validation track (validation/, e2e/gxp, scripts/gxp)");
+  cpSync(join(kitRoot, "templates", "optional", "gxp"), target, { recursive: true });
+}
+
+step("Filling in placeholders");
+function fillPlaceholders(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== ".git" && entry.name !== "node_modules") fillPlaceholders(full);
+      continue;
+    }
+    const buffer = readFileSync(full);
+    if (!isTemplateText(entry.name, buffer)) continue;
+    const text = buffer.toString("utf8");
+    let filled = text;
+    for (const [key, value] of Object.entries(placeholders)) filled = filled.split(key).join(value);
+    if (filled !== text) writeFileSync(full, filled, "utf8");
+  }
+}
+fillPlaceholders(target);
+
+step("Generating local secrets and free ports (.env)");
+let envText = readFileSync(join(target, ".env.example"), "utf8").replace(/^POSTGRES_PASSWORD=.*$/m, `POSTGRES_PASSWORD=${randomBytes(24).toString("hex")}`);
+for (const key of ["DB_PORT", "MAIL_PORT", "API_DEV_PORT", "WEB_DEV_PORT", "WEB_PORT"]) {
+  const match = envText.match(new RegExp(`^${key}=(\\d+)`, "m"));
+  if (!match) continue;
+  const port = await freePort(Number(match[1]));
+  if (port !== Number(match[1])) console.log(`    ${key} ${match[1]} is in use; using ${port}`);
+  envText = envText.replace(new RegExp(`^${key}=\\d+`, "m"), `${key}=${port}`);
+}
+writeFileSync(join(target, ".env"), envText, "utf8");
+
+run("git", ["init", "-q", "-b", "main"], { cwd: target });
+
+const dot = "·";
+const backend = join(target, "backend");
+const web = join(target, "apps", "web");
+if (!skipInstall) {
+  step("Backend dependencies (latest stable versions via uv)");
+  run("uv", ["add", "fastapi", "uvicorn[standard]", "pydantic", "pydantic-settings"], { cwd: backend });
+  run("uv", ["add", "--dev", "httpx", "pytest", "pytest-asyncio", "pytest-cov", "hypothesis", "respx", "ruff", "pyright", "bandit", "vulture", "xenon", "pip-audit", "deptry", "diff-cover"], { cwd: backend });
+  const pyOptional = { celery: "celery", redis: "redis", langfuse: "langfuse", "pydantic-ai": "pydantic-ai-slim", fastmcp: "fastmcp", apscheduler: "apscheduler" };
+  for (const opt of optional) if (pyOptional[opt]) run("uv", ["add", pyOptional[opt]], { cwd: backend });
+
+  step("Web dependencies (compatible versions via pnpm)");
+  run("pnpm", ["add", "react", "react-dom", `@${slug}/tokens@workspace:*`], { cwd: web });
+  // typescript < 7 and eslint 9: required by typescript-eslint and jsx-a11y (guardrail-typescript).
+  run("pnpm", ["add", "-D", "vite", "@vitejs/plugin-react", "typescript@~6.0", "tailwindcss", "@tailwindcss/vite",
+    "vitest", "@vitest/coverage-v8", "jsdom", "@testing-library/react", "@testing-library/jest-dom",
+    "axe-core", "eslint@^9", "typescript-eslint", "eslint-plugin-react", "eslint-plugin-react-hooks", "eslint-plugin-jsx-a11y",
+    "@tanstack/eslint-plugin-query", "@playwright/test", "@axe-core/playwright", "@types/react", "@types/react-dom", "@types/node"], { cwd: web });
+  run("pnpm", ["add", "-Dw", "knip"], { cwd: target });
+  run("node", ["packages/tokens/build.mjs"], { cwd: target });
+
+  if (mobile === "expo") {
+    step("Creating the Expo app (apps/mobile)");
+    run("pnpm", ["create", "expo-app", "apps/mobile", "--template", "blank-typescript", "--no-install"], { cwd: target });
+    run("pnpm", ["install", "--no-frozen-lockfile"], { cwd: target }); // the scaffolder creates the lockfile, also when CI is set
+    // app.json of the template references these plugins; expo install picks SDK-compatible versions.
+    run("pnpm", ["exec", "expo", "install", "expo-system-ui", "expo-updates"], { cwd: join(target, "apps", "mobile") });
+
+    // Mitigated, time-boxed acceptance of the unpatched node-forge advisory in the Expo CLI (ADR-0003).
+    const expoTemplates = join(kitRoot, "templates", "optional", "expo");
+    const expires = today(30);
+    for (const [source, dest] of [
+      ["accepted-advisories.json", join(".sdlc", "accepted-advisories.json")],
+      ["ADR-0003-accepted-risk-node-forge.md", join("docs", "memory", "decisions", "ADR-0003-accepted-risk-node-forge.md")],
+    ]) {
+      const text = readFileSync(join(expoTemplates, source), "utf8").replaceAll("{{EXPIRES}}", expires).replaceAll("{{DATE}}", today());
+      mkdirSync(dirname(join(target, dest)), { recursive: true });
+      writeFileSync(join(target, dest), text, "utf8");
+    }
+    appendFileSync(join(target, "docs", "memory", "index.md"),
+      `- ADR-0003 ${dot} Accepted risk (mitigated): node-forge in Expo tooling, review ${expires} ${dot} area:security ${dot} tags:supply-chain,accepted-risk ${dot} decisions/ADR-0003-accepted-risk-node-forge.md\n`, "utf8");
+  }
+  if (mobile === "capacitor") {
+    step("Adding Capacitor to apps/web");
+    run("pnpm", ["add", "@capacitor/core", "@capacitor/android", "@capacitor/ios"], { cwd: web });
+    run("pnpm", ["add", "-D", "@capacitor/cli"], { cwd: web });
+    run("pnpm", ["exec", "cap", "init", name, `com.example.${slug.replaceAll("-", "")}`, "--web-dir", "dist"], { cwd: web });
+  }
+
+  // Patched versions for vulnerable transitive dependencies (adds pnpm overrides; secure-by-design supply chain).
+  step("Patching vulnerable transitive dependencies (pnpm audit --fix)");
+  run("pnpm", ["audit", "--fix"], { cwd: target, allowFail: true });
+  run("pnpm", ["install", "--no-frozen-lockfile"], { cwd: target }); // the scaffolder creates the lockfile, also when CI is set
+}
+
+if (gxp) {
+  appendFileSync(join(target, "docs", "memory", "index.md"),
+    `- ADR-0004 ${dot} GxP validation approach: GAMP 5 track with automated evidence ${dot} area:gxp ${dot} tags:gamp5,validation ${dot} decisions/ADR-0004-gxp-validation.md\n`, "utf8");
+  if (!skipInstall) {
+    run("pnpm", ["add", "-Dw", "yaml"], { cwd: target });
+    run("pnpm", ["add", "-D", "yaml"], { cwd: web });
+    run("npm", ["pkg", "set", "scripts.gxp:check=node scripts/gxp/validate-scenarios.mjs", "scripts.gxp:package=node scripts/gxp/build-package.mjs", "scripts.gxp:verify=node scripts/gxp/verify-package.mjs"], { cwd: target });
+    run("npm", ["pkg", "set", "scripts.e2e:gxp=playwright test -c playwright.gxp.config.ts"], { cwd: web });
+  }
+}
+
+step("Initial commit on main");
+run("git", ["add", "-A"], { cwd: target });
+run("git", ["-c", "commit.gpgsign=false", "commit", "-q", "-m", `chore: scaffold project from claude-sdlc-kit ${kitVersion}`], { cwd: target });
+
+if (hasTool("pre-commit")) {
+  step("Installing pre-commit hooks");
+  run("pre-commit", ["install", "--hook-type", "pre-commit", "--hook-type", "commit-msg"], { cwd: target });
+} else {
+  console.log(yellow("pre-commit not found: install it with 'uv tool install pre-commit' and run 'pre-commit install --hook-type pre-commit --hook-type commit-msg'."));
+}
+
+console.log("");
+console.log(green(`Done: ${target}`));
+console.log("Next steps:");
+console.log("  1. Open the folder in Claude Code and trust the plugins from .claude/settings.json");
+console.log("  2. /sdlc:setup  (setup wizard: questionnaire, guardrails, project workflow)");
+console.log("  3. /sdlc:feature <name>");
+if (gitHost === "bitbucket") {
+  console.log("  Remote: create the repository in Bitbucket, then: git remote add origin <url>; git push -u origin main");
+  console.log("  Bitbucket settings: branch restrictions on main, merge checks (builds + approvals), squash merge, secured variables; paste docs/pull-request-template.md as default PR description");
+} else {
+  console.log(`  Remote: gh repo create ${owner}/${slug} --private --source "${target}" --push   (only if you want that)`);
+}

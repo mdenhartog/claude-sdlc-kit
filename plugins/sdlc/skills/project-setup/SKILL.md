@@ -20,7 +20,7 @@ Ask in rounds of at most four questions (AskUserQuestion), recommendation first.
 ## Round 0 — Which situation?
 | Option | What happens next |
 |---|---|
-| **New project, empty folder** | run the kit's `scripts/new-project.ps1` with the options from the questionnaire (ask before running), then continue here |
+| **New project, empty folder** | run the kit's `scripts/new-project.mjs` with the options from the questionnaire (ask before running), then continue here |
 | **New project, already scaffolded** | continue with round 1 |
 | **Existing codebase, adopt the kit** | run *Existing-project onboarding* (below) first, then the questionnaire with the detected values pre-filled |
 | **Reconfigure** | show the current `.sdlc/project.json` + ADRs and ask only what the user wants to change |

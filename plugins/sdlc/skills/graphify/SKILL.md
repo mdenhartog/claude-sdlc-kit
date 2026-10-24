@@ -1,5 +1,5 @@
 ---
-name: graphify-windows
+name: graphify
 description: "Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify-out/ exists, where the question should be treated as a graphify query first. Turns any input (code, docs, papers, images, videos) into a persistent knowledge graph with god nodes, community detection, and query/path/explain tools."
 ---
 
@@ -64,67 +64,41 @@ Only when the path is one or more `https://github.com/...` URLs, or several loca
 
 ### Step 1 - Ensure graphify is installed
 
-```powershell
-# Detect Python with graphify — uv/pipx-aware (fixes #831)
-New-Item -ItemType Directory -Force -Path graphify-out | Out-Null
-$GRAPHIFY_PYTHON = $null
+Run in the Bash tool (bash on Linux/macOS, Git Bash on Windows; the same block works on all three):
 
-function Find-GraphifyPython {
-    # 1. uv tool install — 'uv tool dir' is authoritative, respects UV_TOOL_DIR automatically
-    if (Get-Command uv -ErrorAction SilentlyContinue) {
-        $uvDir = (uv tool dir 2>$null).Trim()
-        if ($uvDir) {
-            $py = Join-Path $uvDir "graphifyy\Scripts\python.exe"
-            if (Test-Path $py) {
-                & $py -c "import graphify" 2>$null
-                if ($LASTEXITCODE -eq 0) { return $py }
-            }
-        }
-    }
-    # 2. pipx install — 'pipx environment' respects PIPX_HOME automatically
-    if (Get-Command pipx -ErrorAction SilentlyContinue) {
-        $venvs = (pipx environment --value PIPX_LOCAL_VENVS 2>$null).Trim()
-        if ($venvs) {
-            $py = Join-Path $venvs "graphifyy\Scripts\python.exe"
-            if (Test-Path $py) {
-                & $py -c "import graphify" 2>$null
-                if ($LASTEXITCODE -eq 0) { return $py }
-            }
-        }
-    }
-    # 3. Active venv / conda / pip-into-current-env
-    $pyCmd = Get-Command python -ErrorAction SilentlyContinue
-    if ($pyCmd) {
-        & $pyCmd.Source -c "import graphify" 2>$null
-        if ($LASTEXITCODE -eq 0) {
-            return (& $pyCmd.Source -c "import sys; print(sys.executable)").Trim()
-        }
-    }
-    return $null
+```bash
+# Detect Python with graphify — uv/pipx-aware (fixes #831); bin/python on Linux/macOS, Scripts/python.exe on Windows
+mkdir -p graphify-out
+find_graphify_python() {
+  local dir py
+  for dir in "$(uv tool dir 2>/dev/null)" "$(pipx environment --value PIPX_LOCAL_VENVS 2>/dev/null)"; do
+    [ -n "$dir" ] || continue
+    for py in "$dir/graphifyy/bin/python" "$dir/graphifyy/Scripts/python.exe"; do
+      if [ -x "$py" ] && "$py" -c "import graphify" 2>/dev/null; then echo "$py"; return 0; fi
+    done
+  done
+  for py in python3 python; do
+    if command -v "$py" >/dev/null && "$py" -c "import graphify" 2>/dev/null; then
+      "$py" -c "import sys; print(sys.executable)"; return 0
+    fi
+  done
+  return 1
 }
-
-# Try to find the right Python (uv → pipx → active env)
-$GRAPHIFY_PYTHON = Find-GraphifyPython
-
-# Not found — install then re-detect
-if (-not $GRAPHIFY_PYTHON) {
-    if (Get-Command uv -ErrorAction SilentlyContinue) {
-        uv tool install --upgrade graphifyy -q 2>&1 | Select-Object -Last 3
-    } else {
-        pip install graphifyy -q 2>&1 | Select-Object -Last 3
-    }
-    $GRAPHIFY_PYTHON = Find-GraphifyPython
-}
-
+GRAPHIFY_PYTHON=$(find_graphify_python)
+if [ -z "$GRAPHIFY_PYTHON" ]; then
+  if command -v uv >/dev/null; then uv tool install --upgrade graphifyy -q 2>&1 | tail -3
+  else python3 -m pip install graphifyy -q 2>&1 | tail -3; fi
+  GRAPHIFY_PYTHON=$(find_graphify_python)
+fi
 # Save interpreter path — all subsequent steps read this
-$GRAPHIFY_PYTHON | Out-File -FilePath graphify-out\.graphify_python -Encoding utf8 -NoNewline
+printf '%s' "$GRAPHIFY_PYTHON" > graphify-out/.graphify_python
 # Save scan root so `graphify update` (no args) knows where to look next time
-(Resolve-Path INPUT_PATH).Path | Out-File -FilePath graphify-out\.graphify_root -Encoding utf8 -NoNewline
+(cd INPUT_PATH && pwd) | tr -d '\n' > graphify-out/.graphify_root
 ```
 
 If the import succeeds, print nothing and move straight to Step 2.
 
-**In every subsequent block, run Python through the saved interpreter — `& (Get-Content graphify-out\.graphify_python)` in place of a bare `python3` — so every step uses the interpreter that actually has graphify.**
+**In every subsequent block, run Python through the saved interpreter — `$(cat graphify-out/.graphify_python)` in place of a bare `python3` — so every step uses the interpreter that actually has graphify.**
 
 ### Step 2 - Detect files
 
@@ -284,9 +258,9 @@ All three in one message. Not three separate messages.
 Each subagent receives this exact prompt (substitute FILE_LIST, CHUNK_NUM, TOTAL_CHUNKS, DEEP_MODE, and CHUNK_PATH).
 
 CHUNK_PATH must be an **absolute** path — derive it before dispatching:
-```powershell
-$PROJECT_ROOT = (Get-Location).Path  # cwd — where Part C globs graphify-out\ (NOT .graphify_root/scan dir, #1392)
-# Then for chunk N: $CHUNK_PATH = Join-Path $PROJECT_ROOT "graphify-out\.graphify_chunk_0N.json"
+```bash
+PROJECT_ROOT=$(pwd)  # cwd — where Part C globs graphify-out/ (NOT .graphify_root/scan dir, #1392)
+# Then for chunk N: CHUNK_PATH="$PROJECT_ROOT/graphify-out/.graphify_chunk_0N.json"
 ```
 
 Subagent prompt template:
@@ -694,14 +668,9 @@ When the user asks to install the post-commit auto-rebuild hook or wire graphify
 
 ## Troubleshooting
 
-### PowerShell 5.1: Vertical scrolling stops working
+### Windows PowerShell 5.1: vertical scrolling stops working
 
-If vertical scrolling breaks in PowerShell after running graphify, this is caused by ANSI escape sequences from the `graspologic` library. Graphify v0.3.10+ suppresses this output, but if you still see the issue:
-
-1. **Upgrade graphify**: `pip install --upgrade graphifyy`
-2. **Use Windows Terminal** instead of the legacy PowerShell console — Windows Terminal handles ANSI codes correctly
-3. **Reset your terminal**: close and reopen PowerShell
-4. **Skip graspologic**: uninstall it (`pip uninstall graspologic`) and graphify will fall back to NetworkX's built-in Louvain algorithm, which produces no ANSI output
+ANSI escape sequences from the `graspologic` library can break scrolling in the legacy console. Upgrade graphify (`uv tool install --upgrade graphifyy`), use Windows Terminal, or uninstall graspologic so graphify falls back to NetworkX's Louvain. Linux and macOS terminals are not affected.
 
 ---
 

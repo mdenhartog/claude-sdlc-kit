@@ -42,7 +42,7 @@ Every feature leaves one traceable chain in the repo; each artefact names its pr
 External tools (Jira, Claude Docs, Confluence) may mirror the chain; the repo copy is authoritative. `cleanup-gate` checks that the chain of the feature is complete; GAMP 5 projects add the validation package to the review record.
 
 ## External skills in the flow
-**gstack** (garrytan/gstack, MIT) is installed globally and pinned with `scripts/install-gstack.ps1`; the flow uses only this selection:
+**gstack** (garrytan/gstack, MIT) is installed globally and pinned with `scripts/install-gstack.mjs`; the flow uses only this selection:
 | Phase | gstack skill | Role |
 |---|---|---|
 | 1 Spec | `/office-hours` | reframes the idea with forcing questions before the spec is written |
@@ -63,6 +63,7 @@ Not used from gstack (the kit covers these, and two backbones would conflict): `
 - When the feature touches another application (API, webhook, events): use the skill `api-integration` in phase 3 (contract first, both sides).
 - When the feature is GxP relevant (decision-gate area `gxp`): run the `gamp5-validation` track alongside every phase — URS in phase 1, risk assessment in phase 2, scenarios in phase 4, automated evidence in phases 5/7, the validation package in phase 8 and IQ/OQ/PQ + QA approval in phase 9. Add `validation-lead` to the round tables.
 - A decision that is not in the spec or an ADR is not yours to make: `decision-gate`.
+- When the project has a Control Room (`.sdlc/control-room.json`): report every phase change and unit result, and at a gate the autonomy level stops at with nobody at the terminal, create the gate there, notify and end the run (skill `control-room`). Production is a human gate at every autonomy level.
 - A gate fails ⇒ go back to the phase that caused the problem, do not "quickly fix" it in the current phase.
 - After every phase: one status line to the user (phase, result, next step) and update app-memory when something was decided.
 - When in doubt about the phase: ask the user, do not choose silently.

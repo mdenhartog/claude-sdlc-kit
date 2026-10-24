@@ -1,0 +1,218 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phases 0-1 — from intent to an approved spec",
+    "locale": "en",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "own-words",
+        "label": "Your words first",
+        "focus": [
+          "intent",
+          "brainstorm",
+          "po",
+          "spec"
+        ],
+        "note": "The intent stays in the originator's words; brainstorming and the product owner turn it into testable criteria."
+      },
+      {
+        "id": "challenge",
+        "label": "Scope challenged",
+        "focus": [
+          "office-hours",
+          "ceo-review",
+          "po"
+        ],
+        "note": "gstack /office-hours and /plan-ceo-review question the idea and its scope before the spec is fixed."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "out",
+      "label": "Where it lands"
+    },
+    {
+      "id": "you",
+      "label": "You (originator)"
+    },
+    {
+      "id": "agents",
+      "label": "Claude Code + agents"
+    },
+    {
+      "id": "gstack",
+      "label": "gstack (optional)",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p0",
+      "label": "0 Intent",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "p1",
+      "label": "1 Spec",
+      "fromCol": 1,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "route-phase",
+      "label": "Routing",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "intent",
+    "brainstorm",
+    "po",
+    "spec",
+    "approve",
+    "route"
+  ],
+  "nodes": [
+    {
+      "id": "intent",
+      "lane": "you",
+      "col": 0,
+      "type": "frontend",
+      "label": "Intent",
+      "sublabel": "INT-nnn, own words"
+    },
+    {
+      "id": "approve",
+      "lane": "you",
+      "col": 4,
+      "type": "security",
+      "label": "Approve spec",
+      "sublabel": "your gate"
+    },
+    {
+      "id": "brainstorm",
+      "lane": "agents",
+      "col": 1,
+      "type": "backend",
+      "label": "Brainstorm",
+      "sublabel": "superpowers"
+    },
+    {
+      "id": "po",
+      "lane": "agents",
+      "col": 2,
+      "type": "backend",
+      "label": "Product owner",
+      "sublabel": "value, scope"
+    },
+    {
+      "id": "spec",
+      "lane": "agents",
+      "col": 3,
+      "type": "backend",
+      "label": "Spec",
+      "sublabel": "Given/When/Then"
+    },
+    {
+      "id": "office-hours",
+      "lane": "gstack",
+      "col": 1,
+      "type": "external",
+      "label": "/office-hours",
+      "sublabel": "forcing questions"
+    },
+    {
+      "id": "ceo-review",
+      "lane": "gstack",
+      "col": 2,
+      "type": "external",
+      "label": "/plan-ceo",
+      "sublabel": "scope challenge"
+    },
+    {
+      "id": "signal",
+      "lane": "out",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Signal",
+      "sublabel": "SIG-nnn from Learn"
+    },
+    {
+      "id": "route",
+      "lane": "out",
+      "col": 5,
+      "type": "database",
+      "label": "Route",
+      "sublabel": "repo, Docs or Jira"
+    }
+  ],
+  "edges": [
+    {
+      "from": "intent",
+      "to": "brainstorm"
+    },
+    {
+      "from": "brainstorm",
+      "to": "po"
+    },
+    {
+      "from": "po",
+      "to": "spec"
+    },
+    {
+      "from": "spec",
+      "to": "approve",
+      "label": "traces to INT"
+    },
+    {
+      "from": "approve",
+      "to": "route",
+      "variant": "emphasis"
+    },
+    {
+      "from": "signal",
+      "to": "intent",
+      "label": "new intent",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "office-hours",
+      "to": "brainstorm",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "ceo-review",
+      "to": "po",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Intent is yours",
+      "items": [
+        "Claude only helps complete the template",
+        "Production signals arrive here as new intents",
+        "You confirm it says what you mean"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Spec you can test",
+      "items": [
+        "Every criterion is Given/When/Then",
+        "Every criterion traces to the intent",
+        "Nothing is written outside the repo without your approval of the target"
+      ]
+    }
+  ]
+}

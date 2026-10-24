@@ -94,6 +94,8 @@
     "lucide-react": null,
     "clsx": null,
     "tailwind-merge": null,
+    "a2a-sdk": "guardrail-a2a",
+    "@a2a-js/sdk": "guardrail-a2a",
     "grpcio": "guardrail-grpc",
     "grpcio-tools": "guardrail-grpc",
     "grpcio-health-checking": "guardrail-grpc",

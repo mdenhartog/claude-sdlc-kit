@@ -26,6 +26,7 @@ One contract is the single source of truth. Both sides are generated from it and
 | Web/mobile client, partner or public API, CRUD | **REST + JSON** | OpenAPI 3.1 | `guardrail-openapi` |
 | Internal service-to-service, high throughput, streaming, strict typing | **gRPC** (or Connect for browser reach) | `.proto` + Buf | `guardrail-grpc` |
 | Decoupled, many subscribers, eventual consistency, spikes | **Events** on a broker | AsyncAPI 3 + CloudEvents | `guardrail-async-events` |
+| Delegate a task to another AI agent, or let other agents call yours (multi-turn, long-running, streaming) | **A2A** (Agent2Agent 1.0) — tools and data for one agent stay MCP (`guardrail-fastmcp`) | Agent Card (`contracts/a2a/<agent>/agent-card.json`), signed | `guardrail-a2a` (+ `guardrail-grpc` for its gRPC binding) |
 | Notify a third party / receive from a SaaS | **Webhooks** | OpenAPI 3.1 `webhooks` + Standard Webhooks | `guardrail-webhooks` |
 | Flexible read queries for many UIs | GraphQL — only with an ADR (adds a guardrail via `/sdlc:add-guardrail graphql`) | SDL | — |
 

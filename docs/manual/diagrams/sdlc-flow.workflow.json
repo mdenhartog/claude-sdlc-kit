@@ -2,57 +2,315 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "claude-sdlc-kit — from idea to production",
+    "title": "claude-sdlc-kit — from intent to production and back",
     "locale": "en",
     "quality_profile": "standard",
     "views": [
-      { "id": "happy-path", "label": "Idea to production", "focus": ["spec", "threat", "design", "build", "challenge", "verify", "pr", "approve"], "note": "The main path every feature follows, with a gate after each phase." },
-      { "id": "your-decisions", "label": "Where you decide", "focus": ["decide", "prototype", "approve", "threat", "design", "pr"], "note": "Choices pop up at the decision gate; production always needs your approval." },
-      { "id": "quality-loop", "label": "Findings become tests", "focus": ["build", "challenge", "finding", "verify"], "note": "Every finding from red vs blue becomes a failing test before it is fixed." }
+      {
+        "id": "happy-path",
+        "label": "Intent to production",
+        "focus": [
+          "intent",
+          "spec",
+          "threat",
+          "design",
+          "build",
+          "challenge",
+          "verify",
+          "pr",
+          "approve",
+          "learn"
+        ],
+        "note": "The main path every feature follows, with a gate after each phase."
+      },
+      {
+        "id": "your-decisions",
+        "label": "Where you decide",
+        "focus": [
+          "decide",
+          "prototype",
+          "approve",
+          "threat",
+          "design",
+          "pr"
+        ],
+        "note": "Choices pop up at the decision gate; production always needs your approval."
+      },
+      {
+        "id": "quality-loop",
+        "label": "Findings become tests",
+        "focus": [
+          "build",
+          "challenge",
+          "finding",
+          "verify"
+        ],
+        "note": "Every finding from red vs blue becomes a failing test before it is fixed."
+      }
     ]
   },
   "lanes": [
-    { "id": "you", "label": "You (decisions + approvals)" },
-    { "id": "agents", "label": "Claude Code + agents" },
-    { "id": "gates", "label": "Automated gates" },
-    { "id": "loop", "label": "Findings", "variant": "exception" }
+    {
+      "id": "you",
+      "label": "You (decisions + approvals)"
+    },
+    {
+      "id": "agents",
+      "label": "Claude Code + agents"
+    },
+    {
+      "id": "gates",
+      "label": "Automated gates"
+    },
+    {
+      "id": "loop",
+      "label": "Findings",
+      "variant": "exception"
+    }
   ],
   "phases": [
-    { "id": "specify", "label": "Specify", "fromCol": 0, "toCol": 1 },
-    { "id": "shape", "label": "Design", "fromCol": 2, "toCol": 2, "variant": "emphasis" },
-    { "id": "build-phase", "label": "Build + challenge", "fromCol": 3, "toCol": 4, "variant": "emphasis" },
-    { "id": "ship", "label": "Ship", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+    {
+      "id": "specify",
+      "label": "Intent + spec",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "shape",
+      "label": "Design",
+      "fromCol": 2,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "build-phase",
+      "label": "Build, challenge, verify",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "ship",
+      "label": "Ship + learn",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "dashed"
+    }
   ],
-  "mainPath": ["spec", "threat", "design", "build", "challenge", "verify", "pr", "approve"],
+  "mainPath": [
+    "intent",
+    "spec",
+    "threat",
+    "design",
+    "build",
+    "challenge",
+    "verify",
+    "pr",
+    "approve",
+    "learn"
+  ],
   "nodes": [
-    { "id": "decide", "lane": "you", "col": 1, "type": "security", "label": "Decision gate", "sublabel": "you choose → ADR" },
-    { "id": "prototype", "lane": "you", "col": 2, "type": "frontend", "label": "Prototype", "sublabel": "optional 3a", "tag": "Claude Design" },
-    { "id": "approve", "lane": "you", "col": 5, "type": "security", "label": "Approve prod", "sublabel": "human gate" },
-    { "id": "spec", "lane": "agents", "col": 0, "type": "frontend", "label": "Spec", "sublabel": "Given/When/Then" },
-    { "id": "threat", "lane": "agents", "col": 1, "type": "security", "label": "Threat model", "sublabel": "STRIDE + UX" },
-    { "id": "design", "lane": "agents", "col": 2, "type": "backend", "label": "Design", "sublabel": "contracts + tokens" },
-    { "id": "build", "lane": "agents", "col": 3, "type": "backend", "label": "Units + TDD", "sublabel": "worktree per unit" },
-    { "id": "pr", "lane": "agents", "col": 5, "type": "cloud", "label": "PR + release", "sublabel": "preview → staging" },
-    { "id": "challenge", "lane": "gates", "col": 3, "type": "security", "label": "Red vs blue", "sublabel": "attack + review" },
-    { "id": "verify", "lane": "gates", "col": 4, "type": "backend", "label": "Verify", "sublabel": "tests, scans, e2e" },
-    { "id": "finding", "lane": "loop", "col": 3, "type": "messagebus", "label": "Failing test", "sublabel": "reproduce first" }
+    {
+      "id": "intent",
+      "lane": "you",
+      "col": 0,
+      "type": "frontend",
+      "label": "Intent",
+      "sublabel": "your own words"
+    },
+    {
+      "id": "decide",
+      "lane": "you",
+      "col": 1,
+      "type": "security",
+      "label": "Decision gate",
+      "sublabel": "you choose → ADR"
+    },
+    {
+      "id": "prototype",
+      "lane": "you",
+      "col": 2,
+      "type": "frontend",
+      "label": "Prototype",
+      "sublabel": "optional 3a",
+      "tag": "Claude Design"
+    },
+    {
+      "id": "approve",
+      "lane": "you",
+      "col": 5,
+      "type": "security",
+      "label": "Approve prod",
+      "sublabel": "human gate"
+    },
+    {
+      "id": "spec",
+      "lane": "agents",
+      "col": 0,
+      "type": "frontend",
+      "label": "Spec",
+      "sublabel": "Given/When/Then"
+    },
+    {
+      "id": "threat",
+      "lane": "agents",
+      "col": 1,
+      "type": "security",
+      "label": "Threat model",
+      "sublabel": "STRIDE + UX"
+    },
+    {
+      "id": "design",
+      "lane": "agents",
+      "col": 2,
+      "type": "backend",
+      "label": "Design",
+      "sublabel": "contracts + tokens"
+    },
+    {
+      "id": "build",
+      "lane": "agents",
+      "col": 3,
+      "type": "backend",
+      "label": "Units + TDD",
+      "sublabel": "worktree per unit"
+    },
+    {
+      "id": "pr",
+      "lane": "agents",
+      "col": 4,
+      "type": "cloud",
+      "label": "PR + staging",
+      "sublabel": "preview → staging"
+    },
+    {
+      "id": "challenge",
+      "lane": "gates",
+      "col": 3,
+      "type": "security",
+      "label": "Red vs blue",
+      "sublabel": "attack + review"
+    },
+    {
+      "id": "verify",
+      "lane": "gates",
+      "col": 4,
+      "type": "backend",
+      "label": "Verify",
+      "sublabel": "tests, scans, e2e"
+    },
+    {
+      "id": "finding",
+      "lane": "loop",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Failing test",
+      "sublabel": "reproduce first"
+    },
+    {
+      "id": "learn",
+      "lane": "agents",
+      "col": 5,
+      "type": "cloud",
+      "label": "Learn",
+      "sublabel": "signals → intent"
+    }
   ],
   "edges": [
-    { "from": "spec", "to": "threat" },
-    { "from": "threat", "to": "design" },
-    { "from": "design", "to": "build" },
-    { "from": "build", "to": "challenge", "variant": "emphasis" },
-    { "from": "challenge", "to": "verify" },
-    { "from": "verify", "to": "pr", "label": "green" },
-    { "from": "pr", "to": "approve", "variant": "security" },
-    { "from": "threat", "to": "decide", "label": "open choice", "role": "branch" },
-    { "from": "design", "to": "prototype", "role": "branch", "variant": "dashed" },
-    { "from": "challenge", "to": "finding", "label": "finding", "role": "error", "variant": "security" },
-    { "from": "decide", "to": "design", "label": "ADR", "role": "branch", "variant": "dashed" }
+    {
+      "from": "intent",
+      "to": "spec"
+    },
+    {
+      "from": "spec",
+      "to": "threat"
+    },
+    {
+      "from": "threat",
+      "to": "design"
+    },
+    {
+      "from": "design",
+      "to": "build"
+    },
+    {
+      "from": "build",
+      "to": "challenge",
+      "variant": "emphasis"
+    },
+    {
+      "from": "challenge",
+      "to": "verify"
+    },
+    {
+      "from": "verify",
+      "to": "pr",
+      "label": "green"
+    },
+    {
+      "from": "pr",
+      "to": "approve",
+      "variant": "security"
+    },
+    {
+      "from": "threat",
+      "to": "decide",
+      "label": "open choice",
+      "role": "branch"
+    },
+    {
+      "from": "design",
+      "to": "prototype",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "challenge",
+      "to": "finding",
+      "label": "finding",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "decide",
+      "to": "design",
+      "label": "ADR",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "approve",
+      "to": "learn",
+      "label": "in production"
+    }
   ],
   "cards": [
-    { "dot": "emerald", "title": "One path, hard gates", "items": ["Every feature passes the same phases", "A failing gate sends work back to the phase that caused it", "Production needs your explicit approval"] },
-    { "dot": "rose", "title": "Challenged from all sides", "items": ["Round table reviews specs and designs in parallel", "Red vs blue attacks the code", "Every finding becomes a failing test first"] },
-    { "dot": "cyan", "title": "Remembered decisions", "items": ["Open choices pop up at the decision gate", "Answers become ADRs in docs/memory", "Only relevant memory is loaded per task"] }
+    {
+      "dot": "emerald",
+      "title": "One path, hard gates",
+      "items": [
+        "Every feature passes the same phases",
+        "A failing gate sends work back to the phase that caused it",
+        "Production needs your explicit approval"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Challenged from all sides",
+      "items": [
+        "Round table reviews specs and designs in parallel",
+        "Red vs blue attacks the code",
+        "Every finding becomes a failing test first"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Remembered decisions",
+      "items": [
+        "Open choices pop up at the decision gate",
+        "Answers become ADRs in docs/memory",
+        "Only relevant memory is loaded per task"
+      ]
+    }
   ]
 }

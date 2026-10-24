@@ -1,0 +1,189 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phase 2 — threat model, decisions and the round table",
+    "locale": "en",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "roundtable",
+        "label": "Round table",
+        "focus": [
+          "stride",
+          "roundtable",
+          "moderator",
+          "approve"
+        ],
+        "note": "Reviewers work in parallel without seeing each other; the moderator merges agreement, conflicts and open questions."
+      },
+      {
+        "id": "decisions",
+        "label": "Open choices",
+        "focus": [
+          "stride",
+          "decide",
+          "adr"
+        ],
+        "note": "A trigger in the spec without an ADR stops the flow: you choose, the answer becomes an ADR."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "out",
+      "label": "Recorded in the repo"
+    },
+    {
+      "id": "you",
+      "label": "You"
+    },
+    {
+      "id": "agents",
+      "label": "Claude Code + agents"
+    },
+    {
+      "id": "review",
+      "label": "Round table (parallel)",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "model",
+      "label": "Model threats",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "challenge",
+      "label": "Challenge",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "gate",
+      "label": "Gate",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "security"
+    }
+  ],
+  "mainPath": [
+    "stride",
+    "roundtable",
+    "moderator",
+    "approve",
+    "criteria"
+  ],
+  "nodes": [
+    {
+      "id": "decide",
+      "lane": "you",
+      "col": 1,
+      "type": "security",
+      "label": "Decision gate",
+      "sublabel": "you choose"
+    },
+    {
+      "id": "approve",
+      "lane": "you",
+      "col": 4,
+      "type": "security",
+      "label": "Approve",
+      "sublabel": "your gate"
+    },
+    {
+      "id": "stride",
+      "lane": "agents",
+      "col": 0,
+      "type": "security",
+      "label": "STRIDE",
+      "sublabel": "trust boundaries"
+    },
+    {
+      "id": "moderator",
+      "lane": "agents",
+      "col": 3,
+      "type": "backend",
+      "label": "Moderator",
+      "sublabel": "one synthesis"
+    },
+    {
+      "id": "roundtable",
+      "lane": "review",
+      "col": 2,
+      "type": "security",
+      "label": "Round table",
+      "sublabel": "security, UX, PO, QA"
+    },
+    {
+      "id": "adr",
+      "lane": "out",
+      "col": 1,
+      "type": "database",
+      "label": "ADR",
+      "sublabel": "docs/memory"
+    },
+    {
+      "id": "criteria",
+      "lane": "out",
+      "col": 5,
+      "type": "database",
+      "label": "Criteria",
+      "sublabel": "security G/W/T"
+    }
+  ],
+  "edges": [
+    {
+      "from": "stride",
+      "to": "roundtable"
+    },
+    {
+      "from": "roundtable",
+      "to": "moderator",
+      "label": "blind reviews"
+    },
+    {
+      "from": "moderator",
+      "to": "approve"
+    },
+    {
+      "from": "approve",
+      "to": "criteria",
+      "variant": "emphasis"
+    },
+    {
+      "from": "stride",
+      "to": "decide",
+      "label": "open choice",
+      "role": "branch"
+    },
+    {
+      "from": "decide",
+      "to": "adr",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Security as tests",
+      "items": [
+        "STRIDE per feature with data classification",
+        "Mitigations become acceptance criteria",
+        "Those criteria become failing tests in phase 5"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Independent voices",
+      "items": [
+        "Reviewers do not see each other's output",
+        "The moderator lists agreement, conflicts and open questions",
+        "You approve the synthesis"
+      ]
+    }
+  ]
+}

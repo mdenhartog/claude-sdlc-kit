@@ -14,7 +14,7 @@ description: >
 ## How it works
 1. **Detect** a decision point: a trigger from the catalog below appears in a spec, plan, code or user question.
 2. **Recall**: search `docs/memory/index.md` for the `area` tag. If a valid (not superseded) ADR exists → follow it and mention it briefly ("per ADR-0007: Keycloak").
-3. **No ADR** → stop work on that part and ask the question (AskUserQuestion; in headless runs a question document, see the Control Room proposal) with:
+3. **No ADR** → stop work on that part and ask the question (AskUserQuestion; in a run without a person at the terminal: a question in the Control Room, skill `control-room`, mode question) with:
    - 2–4 options, the recommended option first marked "(Recommended)"
    - per option: what it is, consequences for security, cost, lock-in, complexity, team skills
    - what does not have to be decided now (deferral is allowed: an ADR with status `deferred` and a trigger for later)
@@ -30,7 +30,7 @@ description: >
 | knowledge | knowledge base, wiki, MCP server, company docs | none / MCP server(s) read-only / graphify | `.mcp.json` or connector, security review |
 | mobile-target | app, iOS, Android, offline, push | via `mobile-target` (Expo / Capacitor / responsive web/PWA only) | guardrail-expo-react-native / -capacitor, -maestro |
 | design-process | prototype, mock-up, clickable demo, share a design | no prototype / prototype in Claude Desktop (route A) / prototype built by Claude Code (route B) | skill `clickable-prototype` |
-| api-style | integration, connect, API, other application, webhook, event, gRPC | via `api-integration` (REST+OpenAPI / gRPC / events+AsyncAPI / webhooks) + auth (client credentials / mTLS / HMAC) | guardrail-openapi / -grpc / -async-events / -webhooks + guardrail-api-client |
+| api-style | integration, connect, API, other application, webhook, event, gRPC, agent-to-agent, A2A, delegate to an agent | via `api-integration` (REST+OpenAPI / gRPC / events+AsyncAPI / webhooks / A2A) + auth (client credentials / mTLS / HMAC) | guardrail-openapi / -grpc / -async-events / -webhooks / -a2a + guardrail-api-client |
 | source-control | repository, GitHub, Bitbucket, pipelines, pull request | GitHub (Actions) / Bitbucket Cloud (Pipelines) / Bitbucket Data Center (Bamboo or Jenkins) — via `project-setup` | CI and release templates, `git-workflow` |
 | model-routing | tokens, cost, local model, Ollama, offline, cheaper model | routing only / + local Ollama session for light tasks / + LiteLLM gateway (hybrid) | skill `model-routing`, `scripts/claude-local.ps1` |
 | hosting | production, cluster, cloud | AKS / EKS / GKE / on-prem K8s | guardrail-kubernetes, -helm |

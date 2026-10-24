@@ -1,0 +1,43 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phase 10 — production signals become new intents",
+    "locale": "en",
+    "quality_profile": "standard",
+    "views": [
+      { "id": "loop", "label": "Close the loop", "focus": ["signals", "triage", "sig", "intent"], "note": "Every actionable signal becomes a new intent, so the next feature starts from what production showed." }
+    ]
+  },
+  "lanes": [
+    { "id": "prod", "label": "Production" },
+    { "id": "agents", "label": "Claude Code + agents" },
+    { "id": "out", "label": "Recorded in the repo" }
+  ],
+  "phases": [
+    { "id": "observe", "label": "Observe", "fromCol": 0, "toCol": 1 },
+    { "id": "record", "label": "Record", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "next", "label": "Next loop", "fromCol": 4, "toCol": 4, "variant": "dashed" }
+  ],
+  "mainPath": ["signals", "triage", "sig", "intent", "phase0"],
+  "nodes": [
+    { "id": "signals", "lane": "prod", "col": 0, "type": "cloud", "label": "Signals", "sublabel": "alerts, errors, evals" },
+    { "id": "triage", "lane": "agents", "col": 1, "type": "backend", "label": "Triage", "sublabel": "production-signals" },
+    { "id": "sig", "lane": "out", "col": 2, "type": "database", "label": "SIG-nnn", "sublabel": "signal record" },
+    { "id": "intent", "lane": "agents", "col": 3, "type": "frontend", "label": "New intent", "sublabel": "INT-nnn" },
+    { "id": "ignore", "lane": "out", "col": 3, "type": "database", "label": "Ignore", "sublabel": "with a reason" },
+    { "id": "postmortem", "lane": "out", "col": 4, "type": "security", "label": "Postmortem", "sublabel": "ADR for incidents" },
+    { "id": "phase0", "lane": "agents", "col": 4, "type": "frontend", "label": "Phase 0", "sublabel": "next feature" }
+  ],
+  "edges": [
+    { "from": "signals", "to": "triage" },
+    { "from": "triage", "to": "sig" },
+    { "from": "sig", "to": "intent", "label": "actionable" },
+    { "from": "intent", "to": "phase0", "variant": "emphasis" },
+    { "from": "sig", "to": "ignore", "label": "not actionable", "role": "branch", "variant": "dashed" },
+    { "from": "sig", "to": "postmortem", "label": "incident", "role": "branch", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Nothing gets lost", "items": ["Alerts, incidents, error tracking, metrics, feedback and evals", "Each signal gets a record", "Each actionable one gets an intent"] }
+  ]
+}

@@ -14,7 +14,7 @@ const read = (...parts) => readFileSync(path.join(...parts), "utf8");
 const PROCESS_SKILLS = [
   "sdlc-flow", "spec-decomposition", "threat-model", "secure-by-design", "rebuild-not-patch", "cleanup-gate",
   "adversarial-review", "decision-gate", "identity-architecture", "mobile-target", "api-integration",
-  "clickable-prototype", "gamp5-validation", "project-setup", "production-signals", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
+  "clickable-prototype", "gamp5-validation", "project-setup", "control-room", "production-signals", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
 ];
 
 function unquote(value) {
@@ -113,6 +113,27 @@ const data = {
   principles: guides.principles, quickstart: guides.quickstart, guides: guides.guides, finder: guides.finder,
   troubleshooting: guides.troubleshooting, faq: guides.faq, externalTools: guides.externalTools,
 };
+
+// Drill-down diagrams: every phase of sdlc-flow opens exactly one detail diagram (archify specs in
+// docs/manual/diagrams/flow-<id>.workflow.json, rendered with `archify deliver`).
+const FLOW_DIAGRAMS = [
+  { id: "spec", title: "Intent and spec", phases: ["0", "1"] },
+  { id: "threat", title: "Threat model and round table", phases: ["2"] },
+  { id: "design", title: "Design and prototype", phases: ["3", "3a"] },
+  { id: "build", title: "Units, TDD and red vs blue", phases: ["4", "5", "6"] },
+  { id: "ship", title: "Verify, PR and release", phases: ["7", "8", "9"] },
+  { id: "learn", title: "Production signals", phases: ["10"] },
+];
+for (const phase of data.phases) {
+  const owners = FLOW_DIAGRAMS.filter((d) => d.phases.includes(phase["#"]));
+  if (owners.length !== 1) throw new Error(`phase ${phase["#"]} must have exactly one detail diagram (has ${owners.length})`);
+}
+for (const d of FLOW_DIAGRAMS) {
+  for (const ext of [".workflow.json", ".html"]) {
+    if (!existsSync(path.join(MANUAL, "diagrams", `flow-${d.id}${ext}`))) throw new Error(`missing docs/manual/diagrams/flow-${d.id}${ext}`);
+  }
+}
+data.flowDiagrams = FLOW_DIAGRAMS;
 
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const html = read(MANUAL, "template.html").replace("/*__MANUAL_DATA__*/null", json);

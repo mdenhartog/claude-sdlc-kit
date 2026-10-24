@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phases 4-6 — units, TDD and red vs blue",
+    "locale": "en",
+    "quality_profile": "standard",
+    "views": [
+      { "id": "tdd", "label": "One unit, test first", "focus": ["worktree", "red", "green", "refactor", "tdd-guard", "git-guard"], "note": "Own worktree per unit: failing test, smallest passing code, refactor, commit. Hooks enforce the order." },
+      { "id": "challenge", "label": "Critics in parallel", "focus": ["refactor", "critics", "red", "moderator"], "note": "Critics attack independently; each finding returns as a failing test. After three rounds the moderator decides." }
+    ]
+  },
+  "lanes": [
+    { "id": "plan", "label": "Plan + decide" },
+    { "id": "unit", "label": "Per unit (own worktree)" },
+    { "id": "hooks", "label": "Hooks (automatic)" },
+    { "id": "critics", "label": "Critics (parallel, blind)", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "p4", "label": "4 Decompose", "fromCol": 0, "toCol": 0 },
+    { "id": "p5", "label": "5 Build (TDD)", "fromCol": 1, "toCol": 4, "variant": "emphasis" },
+    { "id": "p6", "label": "6 Challenge", "fromCol": 5, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": ["units", "worktree", "red", "green", "refactor", "critics"],
+  "nodes": [
+    { "id": "units", "lane": "plan", "col": 0, "type": "frontend", "label": "Plan units", "sublabel": "one job + test list", "tag": "spec-decomposition" },
+    { "id": "moderator", "lane": "plan", "col": 5, "type": "security", "label": "Moderator", "sublabel": "decides after round 3" },
+    { "id": "worktree", "lane": "unit", "col": 1, "type": "backend", "label": "Worktree", "sublabel": "parallel if independent" },
+    { "id": "red", "lane": "unit", "col": 2, "type": "security", "label": "Failing test", "sublabel": "shown red first" },
+    { "id": "green", "lane": "unit", "col": 3, "type": "backend", "label": "Minimal code", "sublabel": "until green" },
+    { "id": "refactor", "lane": "unit", "col": 4, "type": "backend", "label": "Refactor", "sublabel": "then commit" },
+    { "id": "tdd-guard", "lane": "hooks", "col": 3, "type": "messagebus", "label": "TDD guard", "sublabel": "no code without a test" },
+    { "id": "git-guard", "lane": "hooks", "col": 4, "type": "messagebus", "label": "Git guard", "sublabel": "no main, no force push" },
+    { "id": "critics", "lane": "critics", "col": 5, "type": "security", "label": "Red vs blue", "sublabel": "red-team, review, /cso" }
+  ],
+  "edges": [
+    { "from": "units", "to": "worktree" },
+    { "from": "worktree", "to": "red" },
+    { "from": "red", "to": "green", "label": "red" },
+    { "from": "green", "to": "refactor", "label": "green" },
+    { "from": "refactor", "to": "critics", "variant": "emphasis" },
+    { "from": "tdd-guard", "to": "green", "label": "guards", "role": "branch", "variant": "dashed" },
+    { "from": "git-guard", "to": "refactor", "label": "guards", "role": "branch", "variant": "dashed" },
+    { "from": "critics", "to": "red", "label": "finding = failing test", "role": "return", "variant": "security", "route": "bottom-channel" },
+    { "from": "critics", "to": "moderator", "label": "still open", "role": "branch" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Test first, always", "items": ["The TDD guard blocks production code without a test change", "Red is shown before green in the commit history", "Dev agents load only their active guardrails"] },
+    { "dot": "rose", "title": "Challenged before it converges", "items": ["Critics review independently and in parallel", "A finding is reproduced as a failing test before the fix", "At most three rounds, then the moderator decides"] },
+    { "dot": "cyan", "title": "Parallel without collisions", "items": ["One worktree and branch per unit", "Only units marked independent run in parallel", "No two agents touch the same files"] }
+  ]
+}

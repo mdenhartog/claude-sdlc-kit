@@ -10,11 +10,13 @@ Stack: Python + FastAPI (backend) · Vite + React + TypeScript + Tailwind (respo
 
 ## Install
 
-```powershell
+Works on **Windows, Linux and macOS**: every kit script is Node (`node scripts/<name>.mjs`), hooks are Node, and generated projects run CI on Ubuntu. Needs Git, Node 24+, Docker, uv, pnpm and pre-commit.
+
+```bash
 # 1. Once: gstack (pinned, optional but recommended for design and plan challenge; needs Bun)
-.\scripts\install-gstack.ps1
+node scripts/install-gstack.mjs
 # 2. New project from the template
-.\scripts\new-project.ps1 -Name "My App" -Mobile expo -Gxp   # -Mobile expo|capacitor|none, -Gxp optional, -GitHost github|bitbucket
+node scripts/new-project.mjs --name "My App" --mobile expo --gxp   # --mobile expo|capacitor|none, --gxp optional, --git-host github|bitbucket
 # 3. Open the project folder in Claude Code; the plugins from .claude/settings.json are offered
 # 4. In Claude Code:
 /claude-hud:setup
@@ -49,15 +51,15 @@ Every phase has a **gate**; see the skill `sdlc-flow`. Choices that have not bee
 
 | Part | Content |
 |---|---|
-| **Process skills** | `project-setup` (setup wizard), `production-signals` (phase 10: production → new intent), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
+| **Process skills** | `project-setup` (setup wizard), `control-room` (unattended runs, approvals from the phone), `production-signals` (phase 10: production → new intent), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
 | **Guardrails** (one per language/framework/tool) | see [`plugins/sdlc/guardrails/catalog.md`](plugins/sdlc/guardrails/catalog.md) |
 | **Agents** | round table: `product-owner`, `architect`, `security-architect`, `ux-critic`, `qa-strategist` → `moderator` · build: `backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`, `ui-designer` · red vs blue: `red-team`, `code-reviewer` (+ skill `security-reviewer`) |
-| **Commands** | `/sdlc:setup` (start here), `/sdlc:signals`, `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
+| **Commands** | `/sdlc:setup` (start here), `/sdlc:control-room`, `/sdlc:signals`, `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
 | **External tools** | Superpowers (v7.0.1), gstack selected skills (pinned commit), UI/UX Pro Max (v2.15.0), frontend-design, Expo skills, Claude HUD (v0.13.0) for session monitoring, Playwright MCP — see the manual's *External tools* |
-| **Model routing** | cheapest model per task with automatic escalation (`model-routing`, `scout` agent on Haiku); optional local Ollama session for light tasks (`scripts/claude-local.ps1`) |
+| **Model routing** | cheapest model per task with automatic escalation (`model-routing`, `scout` agent on Haiku); optional local Ollama session for light tasks (`scripts/claude-local.mjs`) |
 | **GAMP 5** | optional validation track: URS, risk assessment, scenario YAML, Playwright evidence per step, audit-ready package with SHA-256 manifest (`-Gxp`) |
 | **Hooks** | TDD guard, git guard, dependency watch, stop check — active only in projects with `.sdlc/project.json` |
-| **Project template** | see `templates/project`; verified end to end by `scripts/smoketest.ps1` |
+| **Project template** | see `templates/project`; verified end to end by `scripts/smoketest.mjs` |
 
 ## Extending
 - **New language, framework, IdP or external system**: `/sdlc:add-guardrail <name>`.
@@ -65,6 +67,6 @@ Every phase has a **gate**; see the skill `sdlc-flow`. Choices that have not bee
 - **Major upgrade** of a framework: the same command rebuilds the guardrail.
 
 ## Working on the kit
-See [`CLAUDE.md`](CLAUDE.md). Tests: `node --test "plugins/sdlc/hooks/tests/*.test.mjs"` and `.\scripts\smoketest.ps1`.
+See [`CLAUDE.md`](CLAUDE.md). Tests: `node --test "plugins/sdlc/hooks/tests/*.test.mjs"` `node --test "scripts/tests/*.test.mjs"`, `node scripts/smoketest.mjs` and, in a Linux container, `node scripts/linux-smoketest.mjs`.
 
-Provenance of carried-over skills: [`MAPPING.md`](MAPPING.md). Licences: [`THIRD_PARTY.md`](THIRD_PARTY.md). Proposal for headless runs: [`docs/proposals/headless-control-room.md`](docs/proposals/headless-control-room.md).
+Provenance of carried-over skills: [`MAPPING.md`](MAPPING.md). Licences: [`THIRD_PARTY.md`](THIRD_PARTY.md). Headless runs and the Control Room: [`docs/proposals/headless-control-room.md`](docs/proposals/headless-control-room.md).

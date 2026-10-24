@@ -1,0 +1,239 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phases 3 and 3a — design and the optional prototype",
+    "locale": "en",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "system",
+        "label": "Design system",
+        "focus": [
+          "designer",
+          "consult",
+          "tokens"
+        ],
+        "note": "The first feature sets the design system; later features reuse the tokens for web and mobile."
+      },
+      {
+        "id": "prototype",
+        "label": "Clickable prototype",
+        "focus": [
+          "prototype",
+          "shotgun",
+          "triage",
+          "handoff"
+        ],
+        "note": "Optional: a clickable demo in Claude Design or built here; every review comment is triaged before hand-off."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "you",
+      "label": "You + reviewers"
+    },
+    {
+      "id": "gstack",
+      "label": "Design tools",
+      "variant": "exception"
+    },
+    {
+      "id": "agents",
+      "label": "Claude Code + agents"
+    },
+    {
+      "id": "out",
+      "label": "Recorded in the repo"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p3",
+      "label": "3 Design",
+      "fromCol": 0,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "p3a",
+      "label": "3a Prototype (optional)",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "architect",
+    "designer",
+    "tokens",
+    "approve",
+    "prototype",
+    "triage",
+    "handoff"
+  ],
+  "nodes": [
+    {
+      "id": "approve",
+      "lane": "you",
+      "col": 3,
+      "type": "security",
+      "label": "Approve",
+      "sublabel": "round table + you"
+    },
+    {
+      "id": "prototype",
+      "lane": "you",
+      "col": 4,
+      "type": "frontend",
+      "label": "Prototype",
+      "sublabel": "click + comment"
+    },
+    {
+      "id": "architect",
+      "lane": "agents",
+      "col": 0,
+      "type": "backend",
+      "label": "Architect",
+      "sublabel": "contracts"
+    },
+    {
+      "id": "designer",
+      "lane": "agents",
+      "col": 1,
+      "type": "frontend",
+      "label": "UI designer",
+      "sublabel": "no generic AI look"
+    },
+    {
+      "id": "tokens",
+      "lane": "agents",
+      "col": 2,
+      "type": "frontend",
+      "label": "Tokens",
+      "sublabel": "web + mobile"
+    },
+    {
+      "id": "triage",
+      "lane": "agents",
+      "col": 5,
+      "type": "backend",
+      "label": "Triage",
+      "sublabel": "every comment"
+    },
+    {
+      "id": "consult",
+      "lane": "gstack",
+      "col": 1,
+      "type": "external",
+      "label": "/design-cons.",
+      "sublabel": "+ ui-ux-pro-max"
+    },
+    {
+      "id": "plan-review",
+      "lane": "gstack",
+      "col": 2,
+      "type": "external",
+      "label": "/plan-design",
+      "sublabel": "joins round table"
+    },
+    {
+      "id": "shotgun",
+      "lane": "gstack",
+      "col": 4,
+      "type": "external",
+      "label": "/design-shot.",
+      "sublabel": "variants"
+    },
+    {
+      "id": "adr",
+      "lane": "out",
+      "col": 0,
+      "type": "database",
+      "label": "ADR",
+      "sublabel": "+ archify diagram"
+    },
+    {
+      "id": "handoff",
+      "lane": "out",
+      "col": 5,
+      "type": "database",
+      "label": "Hand-off",
+      "sublabel": "docs/design"
+    }
+  ],
+  "edges": [
+    {
+      "from": "architect",
+      "to": "designer"
+    },
+    {
+      "from": "designer",
+      "to": "tokens"
+    },
+    {
+      "from": "tokens",
+      "to": "approve"
+    },
+    {
+      "from": "approve",
+      "to": "prototype",
+      "label": "optional",
+      "variant": "dashed"
+    },
+    {
+      "from": "prototype",
+      "to": "triage",
+      "label": "comments"
+    },
+    {
+      "from": "triage",
+      "to": "handoff",
+      "variant": "emphasis"
+    },
+    {
+      "from": "architect",
+      "to": "adr",
+      "role": "branch"
+    },
+    {
+      "from": "consult",
+      "to": "designer",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "plan-review",
+      "to": "approve",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "shotgun",
+      "to": "prototype",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One source of design",
+      "items": [
+        "Tokens in packages/tokens feed Tailwind and the mobile theme",
+        "Guardrails forbid values outside the tokens",
+        "Brand assets from setup are used as input"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Prototype before code",
+      "items": [
+        "Route A: Design artifact in Claude Desktop",
+        "Route B: built here and shared",
+        "Hand-off lists screens, states and decisions"
+      ]
+    }
+  ]
+}

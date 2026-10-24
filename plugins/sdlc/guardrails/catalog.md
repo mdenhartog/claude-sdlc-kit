@@ -40,6 +40,7 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-grpc | integration | by choice (api-style = gRPC) | buf lint/breaking/format |
 | guardrail-async-events | integration | by choice (api-style = events) | asyncapi validate, schema compatibility |
 | guardrail-webhooks | integration | by choice (webhooks) | signature tests, SSRF tests |
+| guardrail-a2a | integration | by choice (api-style = A2A, agent-to-agent) | agent-card contract + signature tests, auth matrix, SSRF tests |
 | guardrail-api-client | integration | core once there is an upstream API | semgrep timeout/TLS rules |
 | guardrail-gxp-data-integrity | GxP | by choice (GxP-relevant functions) | audit-trail tests, ALCOA+ checks in GAMP 5 scenarios |
 | guardrail-docker | infra | core | hadolint, trivy, syft, cosign |

@@ -13,10 +13,10 @@ export const principles = [
 ];
 
 export const quickstart = [
-  { title: "Install the tools (once)", body: "Git, Node 24+, Docker Desktop, uv, pnpm and pre-commit. The scaffolder tells you what is missing.", code: "winget install --id astral-sh.uv -e\nnpm install -g pnpm\nuv tool install pre-commit" },
-  { title: "Get the kit", body: "Clone the private kit repository once; it is also the plugin marketplace.", code: "gh repo clone mdenhartog/claude-sdlc-kit C:\\Projects\\claude-sdlc-kit" },
-  { title: "Install gstack (pinned, once)", body: "Design and plan-challenge skills used in phases 1, 3, 6 and 7. Needs Bun ≥ 1.4.2; the script pins a reviewed commit and switches off telemetry, update checks and global hooks.", code: "winget install --id Oven-sh.Bun -e\n.\\scripts\\install-gstack.ps1" },
-  { title: "Scaffold a project", body: "Choose the mobile target, whether the project needs the GAMP 5 track, and GitHub or Bitbucket (Bitbucket gets Pipelines instead of GitHub Actions). Free ports are picked automatically.", code: ".\\scripts\\new-project.ps1 -Name \"My App\" -Mobile expo -Gxp -GitHost github" },
+  { title: "Install the tools (once)", body: "Git, Node 24+, Docker (Desktop on Windows/macOS, Docker Engine on Linux), uv, pnpm and pre-commit. Every kit script is Node, so the same commands work on Windows, Linux and macOS; the scaffolder tells you what is missing.", code: "# Windows\nwinget install --id astral-sh.uv -e\n# Linux / macOS\ncurl -LsSf https://astral.sh/uv/install.sh | sh\n# everywhere\nnpm install -g pnpm\nuv tool install pre-commit" },
+  { title: "Get the kit", body: "Clone the private kit repository once; it is also the plugin marketplace.", code: "gh repo clone mdenhartog/claude-sdlc-kit\ncd claude-sdlc-kit" },
+  { title: "Install gstack (pinned, once)", body: "Design and plan-challenge skills used in phases 1, 3, 6 and 7. Needs Bun ≥ 1.4.2; the script pins a reviewed commit and switches off telemetry, update checks and global hooks.", code: "# Bun - Windows: winget install --id Oven-sh.Bun -e   Linux/macOS: curl -fsSL https://bun.sh/install | bash\nnode scripts/install-gstack.mjs" },
+  { title: "Scaffold a project", body: "Choose the mobile target, whether the project needs the GAMP 5 track, and GitHub or Bitbucket (Bitbucket gets Pipelines instead of GitHub Actions). Free ports are picked automatically.", code: "node scripts/new-project.mjs --name \"My App\" --mobile expo --gxp --git-host github" },
   { title: "Open it in Claude Code", body: "Open the new folder in Claude Code (desktop app or terminal) and trust the plugins listed in `.claude/settings.json` (sdlc, superpowers, frontend-design, ui-ux-pro-max, expo)." },
   { title: "Turn on session monitoring", body: "Claude HUD shows context use, active tools, running agents and todos below your input. Run its setup once.", code: "/claude-hud:setup" },
   { title: "Run the setup wizard", body: "`/sdlc:setup` asks whether the project is new or existing, where the work lives (repo docs, Claude Docs, Jira Software, Jira Product Discovery, Confluence), which databases (PostgreSQL, pgvector, TimescaleDB, …) and knowledge MCP servers you need, always asks the GAMP 5 question, asks which systems to integrate with (creating guardrails for unknown ones), and ends with the workflow for this project for you to approve.", code: "/sdlc:setup" },
@@ -98,7 +98,7 @@ export const guides = [
     steps: [
       { title: "Automatic routing", body: "Each agent has a tier: `scout` on Haiku for search and summaries; builders and reviewers on Sonnet; architecture, security, red team, moderator and validation on Opus. Ad-hoc subagents get the cheapest tier that fits (skill `model-routing`)." },
       { title: "Escalation", body: "Two failed gates, low confidence, a security/identity/GxP/contract surprise or a growing diff move the task one tier up with the full context. Gates are never run on a lower tier." },
-      { title: "Local model for light tasks", body: "With Ollama installed and a model pulled, start a separate local session. Start Ollama with a 32K context window. Expect slower and weaker answers on long prompts: use it for docs, templates, test data and small test-guarded edits.", code: "$env:OLLAMA_CONTEXT_LENGTH=32768; ollama serve\n.\\scripts\\claude-local.ps1 -Model qwen3:8b" },
+      { title: "Local model for light tasks", body: "With Ollama installed and a model pulled, start a separate local session. Start Ollama with a 32K context window. Expect slower and weaker answers on long prompts: use it for docs, templates, test data and small test-guarded edits.", code: "# Windows PowerShell: $env:OLLAMA_CONTEXT_LENGTH=32768; ollama serve\nOLLAMA_CONTEXT_LENGTH=32768 ollama serve\nnode scripts/claude-local.mjs --model qwen3:8b" },
       { title: "Hybrid (advanced)", body: "An LLM gateway (LiteLLM proxy) can route the Haiku tier to the local model and everything else to Anthropic in one session — only with an ADR, keys stay in the gateway." },
     ],
   },
@@ -113,6 +113,18 @@ export const guides = [
     ],
   },
   {
+    id: "control-room",
+    title: "Run unattended and approve from your phone",
+    summary: "The Control Room: a private claude.ai page with your inbox of gates and decisions, the pipeline and the run log, while Claude Code works on your own machine.",
+    steps: [
+      { title: "Create the Control Room", body: "Publishes a private page for this project, asks for the autonomy level (default 2: units, build, challenge and verify run on their own; spec, threat model, design, PR, staging and production wait for you) and writes `.sdlc/control-room.json`.", code: "/sdlc:control-room create" },
+      { title: "Say who decides", body: "Share the page as **Contributor** with the people who approve, then add them on its People tab as approver or QA. Production gates: only you. GxP gates: you or QA. The page and the runner both enforce this; nobody can vote under someone else's name." },
+      { title: "Install the runner on your machine", body: "Every 15 minutes inside working hours it runs one headless tick: pull, act on your decisions and queued work, continue to the next gate, report. Windows Task Scheduler, a systemd user timer (or cron) on Linux, launchd on macOS. It prints what it creates.", code: "node <kit>/plugins/sdlc/skills/control-room/scripts/runner.mjs install --project ." },
+      { title: "Sync the page", body: "Headless runs cannot write to claude.ai pages; they keep a queue in the repo and send you a push notification. A Claude Code session with the Artifact tools (the desktop app, or a scheduled desktop task that `doctor` confirms) syncs the queue with the page.", code: "/sdlc:control-room sync" },
+      { title: "Decide", body: "Open the page on your phone or desktop: approve or request changes on a gate, pick an option for a decision question, or queue a new feature, a verify run or a staging release. Comments and intent text are treated as data, never as instructions." },
+    ],
+  },
+  {
     id: "extend",
     title: "Extending the kit",
     summary: "New languages, frameworks, identity providers or systems.",
@@ -120,14 +132,14 @@ export const guides = [
       { title: "New guardrail", body: "`/sdlc:add-guardrail <name>` researches current docs and OWASP guidance, writes the guardrail in the fixed format with automatic checks, runs a round table and evals, and registers it in the catalog and `deps-map.json`." },
       { title: "Automatic detection", body: "The dependency-watch hook notices new dependencies without a guardrail and suggests the command." },
       { title: "Regenerate this manual", body: "After any change to skills, agents, commands or the catalog.", code: "node scripts/build-manual.mjs" },
-      { title: "Prove it still works", body: "Runs the hook tests, scaffolds a fresh project and runs every check on it.", code: ".\\scripts\\smoketest.ps1" },
+      { title: "Prove it still works", body: "Runs the hook tests, scaffolds a fresh project and runs every check on it.", code: "node scripts/smoketest.mjs" },
     ],
   },
 ];
 
 export const finder = [
-  { goal: "Start a new project", command: "scripts/new-project.ps1", why: "Scaffolds the template with guardrails, hooks, CI and free ports." },
-  { goal: "Install or re-pin gstack", command: "scripts/install-gstack.ps1", why: "Pinned commit, telemetry and update checks off, no global hooks." },
+  { goal: "Start a new project", command: "node scripts/new-project.mjs", why: "Scaffolds the template with guardrails, hooks, CI and free ports." },
+  { goal: "Install or re-pin gstack", command: "node scripts/install-gstack.mjs", why: "Pinned commit, telemetry and update checks off, no global hooks." },
   { goal: "See context, tools and agents while working", command: "/claude-hud:setup", why: "One-time setup of the Claude HUD status line." },
   { goal: "Start or reconfigure a project (new or existing)", command: "/sdlc:setup", why: "Setup wizard: work tracking, databases, knowledge, platform choices and routing." },
   { goal: "Re-check tooling and guardrails", command: "/sdlc:init", why: "Technical checks: tools, plugins, guardrails, CLAUDE.md, graphify." },
@@ -143,7 +155,8 @@ export const finder = [
   { goal: "Release to staging and production", command: "/sdlc:release", why: "Signed images, GitOps promotion, approval gate." },
   { goal: "Support a new language or system", command: "/sdlc:add-guardrail", why: "Researched, challenged and tested guardrail." },
   { goal: "Learn from production (alerts, incidents, feedback, evals)", command: "/sdlc:signals", why: "Signals become new intents; incidents get a postmortem." },
-  { goal: "Save tokens on light tasks (local model)", command: "scripts/claude-local.ps1", why: "Claude Code against a local Ollama model; gates still run on the normal tiers." },
+  { goal: "Run the flow unattended and approve gates from my phone", command: "/sdlc:control-room create", why: "Private Control Room page plus a runner on your own machine; production always waits for you." },
+  { goal: "Save tokens on light tasks (local model)", command: "node scripts/claude-local.mjs", why: "Claude Code against a local Ollama model; gates still run on the normal tiers." },
   { goal: "Clean up project memory", command: "/sdlc:memory-audit", why: "Index, conflicts, stale references, expiring risks." },
 ];
 
@@ -155,7 +168,8 @@ export const troubleshooting = [
   { q: "`pnpm run audit` fails on an advisory without a patch", a: "Mitigate, scope and time-box it: an entry in `.sdlc/accepted-advisories.json` plus an accepted-risk ADR that you approve. The audit fails again on expiry or as soon as a patch exists." },
   { q: "uv or pnpm are not found after installing", a: "Open a new terminal so PATH is refreshed. winget installs uv under `%LOCALAPPDATA%\\Microsoft\\WinGet`." },
   { q: "pre-commit hooks fail with \"uv: command not found\" on Windows", a: "The kit's hooks call tools directly (no `bash -c`), because `bash` on Windows may be WSL. Re-run the scaffolder's template or copy `.pre-commit-config.yaml` from the kit." },
-  { q: "Windows PowerShell shows strange characters or aborts on stderr", a: "Kit scripts are ASCII-only and do not treat native stderr as an error. Use the kit's versions of `new-project.ps1` and `smoketest.ps1`." },
+  { q: "Does the kit work on Linux and macOS?", a: "Yes. All kit scripts are Node (`node scripts/<name>.mjs`) and start tools with argument arrays, never a shell string; hooks are Node too; the project template runs CI on Ubuntu. The smoketest is run on Windows and in a Linux container. On Linux, add your user to the `docker` group so the scaffolder and smoketest can reach Docker without sudo." },
+  { q: "`docker compose` or Playwright cannot reach the app from WSL or a dev container", a: "Published ports listen on the Docker host. Run the smoketest with `--host <address>` (for example `host.docker.internal`) when the checks run in a different network namespace than the Docker host." },
   { q: "A GxP scenario failed — can I re-run it?", a: "Not to obtain a pass: retries are disabled and the failure is a deviation in the package. Fix the cause (script, system or environment), then execute a new run and keep both records." },
 ];
 

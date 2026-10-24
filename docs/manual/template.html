@@ -127,6 +127,12 @@ ol.steps li.done h3, ol.steps li.done label { color: var(--ink-2); text-decorati
 /* diagrams */
 .diagram { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
 .diagram iframe { display: block; width: 100%; height: min(78vh, 760px); border: 0; }
+.drill { margin-top: 12px; align-items: center; }
+.drill span { color: var(--ink-2); font-size: .88rem; margin-right: 4px; }
+.drill a { text-decoration: none; display: inline-flex; align-items: center; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 22px 0 10px; font-size: .92rem; color: var(--ink-2); }
+.crumbs a { color: var(--accent); }
+.crumbs b { color: var(--ink); }
 .diagram .bar { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--ink-2); }
 
 /* finder */
@@ -186,6 +192,7 @@ dialog.search li small { display: block; color: var(--ink-2); }
         <iframe src="diagrams/sdlc-flow.html" title="Diagram: the SDLC flow from spec to production approval" loading="lazy"></iframe>
         <div class="bar"><span>Diagram made with the kit's archify skill — pan, zoom and use the guided views.</span><a href="diagrams/sdlc-flow.html" target="_blank" rel="noopener">Open full screen</a></div>
       </div>
+      <nav class="chips drill" id="drill" aria-label="Open a phase in detail"></nav>
     </section>
 
     <section class="doc" id="start" aria-labelledby="h-start">
@@ -223,6 +230,7 @@ dialog.search li small { display: block; color: var(--ink-2); }
       <label class="toggle"><input type="checkbox" id="gxp-toggle"> Show the GAMP 5 track for GxP-relevant features</label>
       <div class="phase-strip" role="tablist" aria-label="Phases" id="phase-strip"></div>
       <div class="phase-detail" id="phase-detail" role="tabpanel" aria-live="polite"></div>
+      <div id="phase-diagram"></div>
     </section>
 
     <section class="doc" id="commands" aria-labelledby="h-cmd">
@@ -423,16 +431,53 @@ dialog.search li small { display: block; color: var(--ink-2); }
       detail.append(el("article", { class: "card gxp" }, el("h3", {}, "GAMP 5 track"),
         g.length ? g.map((row) => el("div", { html: md(`${row["GAMP 5 activity"]}\n\n**Artefact:** ${row["Artefact (in `validation/`)"] ?? ""}\n\n**Gate:** ${row.Gate}`) })) : el("p", { class: "empty" }, "No separate GAMP 5 activity in this phase.")));
     }
+    renderPhaseDiagram(p);
   };
-  $("#phase-strip").append(...DATA.phases.map((p, i) => el("button", { type: "button", role: "tab", onclick: () => { currentPhase = i; store.set("phase", i); renderPhase(); },
+  // Level 1: the detail diagram of the selected phase, with a breadcrumb back to the overview.
+  const diagramFor = (num) => DATA.flowDiagrams.find((d) => d.phases.includes(num));
+  let shownDiagram = null;
+  const renderPhaseDiagram = (p) => {
+    const d = diagramFor(p["#"]);
+    if (!d || d.id === shownDiagram) return;
+    shownDiagram = d.id;
+    const src = `diagrams/flow-${d.id}.html`;
+    $("#phase-diagram").replaceChildren(
+      el("nav", { class: "crumbs", "aria-label": "Diagram level" },
+        el("a", { href: "#overview" }, "Overview"), "›", el("b", {}, d.title), el("span", {}, `(phases ${d.phases.join(", ")})`),
+        gxpToggle.checked ? el("a", { href: "#gamp5" }, "· GAMP 5 evidence diagram") : null),
+      el("div", { class: "diagram" },
+        el("iframe", { src, title: `Diagram: ${d.title}`, loading: "lazy" }),
+        el("div", { class: "bar" }, el("span", {}, "Detail diagram made with archify — pan, zoom and use the guided views."), el("a", { href: src, target: "_blank", rel: "noopener" }, "Open full screen"))),
+    );
+  };
+  const selectPhase = (i, { updateHash = true } = {}) => {
+    currentPhase = i; store.set("phase", i); renderPhase();
+    const d = diagramFor(DATA.phases[i]["#"]);
+    if (updateHash && d) history.replaceState(null, "", `#flow/${d.id}`);
+  };
+  $("#phase-strip").append(...DATA.phases.map((p, i) => el("button", { type: "button", role: "tab", onclick: () => selectPhase(i),
     onkeydown: (e) => {
       if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
-      currentPhase = (currentPhase + (e.key === "ArrowRight" ? 1 : DATA.phases.length - 1)) % DATA.phases.length;
-      store.set("phase", currentPhase); renderPhase(); $("#phase-strip").children[currentPhase].focus();
+      selectPhase((currentPhase + (e.key === "ArrowRight" ? 1 : DATA.phases.length - 1)) % DATA.phases.length);
+      $("#phase-strip").children[currentPhase].focus();
     } }, el("b", {}, p["#"]), p.Phase)));
-  gxpToggle.addEventListener("change", () => { store.set("gxp", gxpToggle.checked); renderPhase(); });
+  gxpToggle.addEventListener("change", () => { store.set("gxp", gxpToggle.checked); shownDiagram = null; renderPhase(); });
   if (currentPhase >= DATA.phases.length) currentPhase = 0;
-  renderPhase();
+  // Deep links: #flow/<diagram id> (e.g. #flow/build) or #flow/<phase number> (e.g. #flow/5).
+  const openDeepLink = () => {
+    const m = /^#flow\/([\w-]+)$/.exec(location.hash);
+    if (!m) return false;
+    const byPhase = DATA.phases.findIndex((p) => p["#"] === m[1]);
+    const d = DATA.flowDiagrams.find((x) => x.id === m[1]);
+    const index = byPhase >= 0 ? byPhase : d ? DATA.phases.findIndex((p) => p["#"] === d.phases[0]) : -1;
+    if (index < 0) return false;
+    selectPhase(index, { updateHash: false });
+    $("#flow").scrollIntoView();
+    return true;
+  };
+  window.addEventListener("hashchange", openDeepLink);
+  if (!openDeepLink()) renderPhase();
+  $("#drill").append(el("span", {}, "Open in detail:"), ...DATA.flowDiagrams.map((d) => el("a", { class: "chip", href: `#flow/${d.id}` }, d.title)));
 
   // --- commands ---------------------------------------------------------------------------
   $("#goal").append(el("option", { value: "" }, "Choose a goal…"), ...DATA.finder.map((f, i) => el("option", { value: String(i) }, f.goal)));

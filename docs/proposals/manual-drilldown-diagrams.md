@@ -1,6 +1,6 @@
 # Proposal: drill-down flow diagrams in the manual
 
-Status: **requested by the user, planned — not built yet** (2026-10-24).
+Status: **built, 2026-10-24** — six detail diagrams (`docs/manual/diagrams/flow-*.workflow.json`) plus the updated overview; the phase explorer opens them with a breadcrumb and deep links `#flow/<id>` or `#flow/<phase>`; `build-manual.mjs` fails when a phase has no diagram.
 
 ## Problem
 The current SDLC diagram is too high-level. In particular the build phase is not visible as the separate process it is: units in worktrees, subagents, the TDD loop, and the critics (red-team, code-reviewer, security-reviewer, gstack `/cso`) that challenge the work before it converges.

@@ -9,7 +9,7 @@ Rule of this kit: **only free open-source components with a verifiable licence.*
 | archify | tt-a1i (Archify) | MIT — see `plugins/sdlc/skills/archify/LICENSE` + `THIRD_PARTY_NOTICES.md` |
 | helm-chart-builder | alirezarezvani/claude-skills | MIT (skill frontmatter) |
 | karpathy-guidelines | community | MIT (skill frontmatter) |
-| graphify (graphify-windows) | Windows variant from Ignite.io; upstream licence still to be confirmed before this repository is made public | — |
+| graphify | from Ignite.io, made cross-platform (bash setup block for Linux, macOS and Git Bash); upstream licence still to be confirmed before this repository is made public | — |
 | web-design-guidelines, react-native-skills | vercel-labs/agent-skills @ 063bee9 (no Claude marketplace, therefore vendored; see `NOTICE.md` per skill). Note: web-design-guidelines fetches its rules from raw.githubusercontent.com/vercel-labs/web-interface-guidelines (MIT) at every review | MIT |
 | security-reviewer, blackbox-pentest, guardrail-llm (formerly coding-guardrail), monitoring-alerting-expert, integration-expert | own skills from Ignite.io | own work |
 
@@ -30,7 +30,7 @@ Note: the official `superpowers-marketplace` cannot be pinned (its plugin source
 
 | Tool | Repository | Pin | Licence | Configuration |
 |---|---|---|---|---|
-| gstack | garrytan/gstack | commit `00100f1` (version 1.91.186.0) via `scripts/install-gstack.ps1` | MIT | telemetry off, update check off, no auto-upgrade, no team mode, no global Stop/plan hooks, design detector off; only the skills listed in `sdlc-flow` §External skills are used; its "/browse for all browsing" CLAUDE.md rule is not added. Requires Bun ≥ 1.4.2 and Git Bash. |
+| gstack | garrytan/gstack | commit `00100f1` (version 1.91.186.0) via `scripts/install-gstack.mjs` | MIT | telemetry off, update check off, no auto-upgrade, no team mode, no global Stop/plan hooks, design detector off; only the skills listed in `sdlc-flow` §External skills are used; its "/browse for all browsing" CLAUDE.md rule is not added. Requires Bun ≥ 1.4.2 and Git Bash. |
 
 ## Added to generated projects by the scaffolder (latest compatible versions)
 Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the GAMP 5 option adds `yaml` (eemeli/yaml, ISC, no dependencies) for reading the scenario files; Bitbucket projects release with `commit-and-tag-version` (ISC, pinned in the pipeline).
@@ -38,7 +38,7 @@ Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the 
 ## Optional local models
 | Tool | Licence | Use |
 |---|---|---|
-| Ollama | MIT | local model for light tasks via its Anthropic-compatible API (`scripts/claude-local.ps1`) |
+| Ollama | MIT | local model for light tasks via its Anthropic-compatible API (`scripts/claude-local.mjs`) |
 | LiteLLM proxy | MIT (outside `enterprise/`, which is not used) | optional gateway for hybrid routing (local + Anthropic) — only with an ADR |
 
 ## Rejected

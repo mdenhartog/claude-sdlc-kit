@@ -1,6 +1,17 @@
-# Proposal: Headless SDLC runs with a Control Room artifact
+# Headless SDLC runs with a Control Room artifact
 
-Status: **proposal — not built**. Decisions marked ❓ are yours.
+Status: **built (steps 0–4 and 6 of §6), 2026-10-24** — skill `control-room`, command `/sdlc:control-room`. Step 5 (remote tools and the Ask tab) is not built yet. The sections below the decision record are the original proposal, kept for context.
+
+## Decision record (2026-10-24)
+| Question | Decision |
+|---|---|
+| Where the runner lives | **Only on the user's own machine**: `runner.mjs install` creates a Task Scheduler task (Windows), a systemd user timer or cron entry (Linux) or a launchd agent (macOS); every tick is one `claude -p "/sdlc:control-room tick"` with a tool allowlist, a turn limit and a lock. No cloud routine, no GitHub Actions runner. |
+| Autonomy | **Level 2** by default: phases 4–7 run on their own when green; spec, threat model, design/prototype, PR merge, staging and production stop at a gate. |
+| Who approves | **The owner plus named people**: approvers for ordinary gates, questions and queued work; **production: owner only; GxP: owner or QA**. Enforced by db rules (`votes/{self}`, owner-only shared state) and again by `queue.mjs apply`. |
+| Notifications | **Push only** (PushNotification). |
+| Spike result | Headless `claude -p` has **no Artifact/ArtifactData tools** (only PushNotification). So every runner writes a repo-local queue (`.sdlc/control-room/`), and any session that has the Artifact tools syncs it with the Control Room. Whether a scheduled Claude Desktop task has those tools is checked by `/sdlc:control-room doctor` in its first run (creating a test task from here was not permitted). |
+| Verified | Control Room published with the rules; batch sync of features, runs, gates and questions; a Contributor cannot write shared state or vote under another id; a Viewer reads nothing. |
+
 
 ## 1. Goal
 Run the kit's SDLC (largely) unattended, and follow and steer it from **one place**: a private claude.ai artifact — the *Control Room* — that you open in Claude Desktop, the browser or on your phone. Claude Code does the work and feeds the Control Room; you react there (approve gates, answer decision-gate questions, comment, start work), also remotely.
