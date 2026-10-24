@@ -214,11 +214,16 @@ details > summary::-webkit-details-marker { display: none; }
     for (const t of TABS) $(`#view-${t}`).hidden = t !== tab;
     document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   };
-  document.querySelectorAll("nav.tabs a").forEach((a) => a.addEventListener("click", (e) => {
+  // Handlers for the page's static markup are delegated from document: the viewer may replace those
+  // nodes after this script ran (it preserves form state that way), which drops listeners bound to them.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("nav.tabs a[data-tab]");
+    if (!a) return;
     e.preventDefault();
     showTab(a.dataset.tab);
     try { history.replaceState(null, "", `#${a.dataset.tab}`); } catch { /* the viewer may refuse; state stays in the page */ }
-  }));
+  });
+  window.addEventListener("hashchange", () => showTab(location.hash.replace("#", "")));
 
   // --- rendering -------------------------------------------------------------------------------
   async function renderHeader() {
@@ -345,7 +350,9 @@ details > summary::-webkit-details-marker { display: none; }
   const renderAll = () => { renderHeader(); renderInbox(); renderFeatures(); renderRuns(); renderCommands(); renderPeople(); };
 
   // --- start-work forms ------------------------------------------------------------------------
-  document.querySelectorAll("#view-start form").forEach((form) => form.addEventListener("submit", async (e) => {
+  document.addEventListener("submit", async (e) => {
+    const form = e.target.closest && e.target.closest("#view-start form[data-type]");
+    if (!form) return;
     e.preventDefault();
     // The result also stays visible below the form, so it can be read back after the toast is gone.
     const result = form.querySelector(".result") || form.appendChild(el("p", { class: "note result", role: "status" }));
@@ -361,18 +368,17 @@ details > summary::-webkit-details-marker { display: none; }
       await STATE.db.doc(`votes/${STATE.me.id}/commands/${id}`).set({ type: form.dataset.type, params, at: new Date().toISOString() });
       form.reset(); report(`Queued as ${id}. Claude Code starts it on its next run.`);
     } catch (err) { report(`Not queued (${(err && err.code) || (err && err.message) || "error"}). Check the fields and try again.`); }
-  }));
+  });
 
   // --- people search (owner) -------------------------------------------------------------------
-  const search = $("#people-search");
-  search.addEventListener("focus", () => search.dispatchEvent(new Event("input")));
-  search.addEventListener("input", async () => {
+  const searchPeople = async (input) => {
     if (!STATE.user || !STATE.me.isOwner) return;
-    const hits = await STATE.user.search(search.value);
+    const hits = await STATE.user.search(input.value);
     $("#people-hits").replaceChildren(...hits.filter((h) => !h.isMe).map((h) => el("div", { class: "row" }, el("span", {}, h.name),
       el("button", { type: "button", onclick: () => saveRoles("approvers", h.id, true) }, "Add as approver"),
       el("button", { type: "button", onclick: () => saveRoles("qa", h.id, true) }, "Add as QA"))));
-  });
+  };
+  for (const type of ["input", "focusin"]) document.addEventListener(type, (e) => { if (e.target && e.target.id === "people-search") searchPeople(e.target); });
 
   // --- data ----------------------------------------------------------------------------------
   const listen = (q, fn) => q.onSnapshot(fn, () => { /* terminal error: keep the last view */ });
