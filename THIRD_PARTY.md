@@ -33,7 +33,7 @@ Note: the official `superpowers-marketplace` cannot be pinned (its plugin source
 | gstack | garrytan/gstack | commit `00100f1` (version 1.91.186.0) via `scripts/install-gstack.ps1` | MIT | telemetry off, update check off, no auto-upgrade, no team mode, no global Stop/plan hooks, design detector off; only the skills listed in `sdlc-flow` §External skills are used; its "/browse for all browsing" CLAUDE.md rule is not added. Requires Bun ≥ 1.4.2 and Git Bash. |
 
 ## Added to generated projects by the scaffolder (latest compatible versions)
-Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the GAMP 5 option adds `yaml` (eemeli/yaml, ISC, no dependencies) for reading the scenario files.
+Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the GAMP 5 option adds `yaml` (eemeli/yaml, ISC, no dependencies) for reading the scenario files; Bitbucket projects release with `commit-and-tag-version` (ISC, pinned in the pipeline).
 
 ## Rejected
 

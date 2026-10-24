@@ -35,6 +35,14 @@ Ask in rounds of at most four questions (AskUserQuestion), recommendation first.
 | **Confluence** (extra) | PRD/URS pages; the repo keeps the traceable copy | organisation documents in Confluence |
 Ask also: the Jira project key(s) / Confluence space / Claude Docs folder, and who approves specs.
 
+## Round 1b — Source control host (decision area `source-control`)
+| Host | CI | Pull requests and protection | Release | Notes |
+|---|---|---|---|---|
+| **GitHub** (default) | GitHub Actions (`.github/workflows/ci.yml`, `release.yml`) | PR template, branch protection, merge queue, required checks | release-please + GHCR, cosign keyless | the kit's marketplace lives on GitHub |
+| **Bitbucket Cloud** | Bitbucket Pipelines (`bitbucket-pipelines.yml` from `templates/optional/bitbucket`) | branch restrictions on `main` (no direct push, PR required), merge checks (min. approvals, passing builds, no open tasks), squash merge as default strategy; PR description template via repository settings | `release` custom pipeline: `commit-and-tag-version` (conventional commits → version + CHANGELOG + tag), image push to the chosen registry, cosign with a key from secured repository variables | Renovate supports Bitbucket; secrets as *secured* repository/deployment variables |
+| **Bitbucket Data Center** | Bitbucket Pipelines is not available — use Bamboo or Jenkins; the kit's pipeline steps are the reference to port | branch permissions + merge checks (required builds and approvers) | same release steps in the chosen CI | Jira links via the Jira integration |
+Scaffolder: `-GitHost github | bitbucket`. The chosen host also decides how the plugin marketplace is reached (`extraKnownMarketplaces` `github` source, or `git` source with the Bitbucket URL when the kit is mirrored there). Commit conventions, worktrees, hooks (`git-guard`) and the TDD flow are host-independent.
+
 ## Round 2 — Data and knowledge (decision area `database`, `knowledge`)
 | Need | Options (recommended first) | Guardrail |
 |---|---|---|
@@ -78,6 +86,7 @@ Always ask as well: light/dark mode, accessibility level (WCAG 2.2 AA default), 
 |---|---|---|---|
 | 0 | New, scaffolded, existing or reconfigure? | — | `setup.projectKind` |
 | 1 | Where do specs, stories, PRDs and URS live; Jira/Confluence/Claude Docs targets; who approves specs? | repo docs | ADR `work-tracking`, routing table |
+| 1b | Where is the code hosted? GitHub / Bitbucket Cloud / Bitbucket Data Center; repository and project key; who may merge | GitHub | ADR `source-control`, CI and release templates |
 | 2 | Relational database? | PostgreSQL | ADR `database` |
 | 3 | Vector search needed? Which store? | none / pgvector | ADR `database`, guardrail |
 | 4 | Time series needed? Which store? | none / TimescaleDB | ADR `database`, guardrail |

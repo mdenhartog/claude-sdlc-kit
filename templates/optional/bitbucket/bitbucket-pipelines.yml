@@ -1,0 +1,126 @@
+# CI and release for Bitbucket Cloud (skill git-workflow). Mirrors .github/workflows/ci.yml + release.yml.
+# Secrets: secured repository/deployment variables (REGISTRY, REGISTRY_USER, REGISTRY_PASSWORD,
+# COSIGN_PRIVATE_KEY, COSIGN_PASSWORD) — never in this file. Branch restrictions and merge checks
+# (passing builds, approvals, no direct push to main) are set in the repository settings.
+image: node:24-bookworm-slim
+
+definitions:
+  caches:
+    pnpm: .pnpm-store
+    uv: ~/.cache/uv
+  services:
+    docker:
+      memory: 3072
+  steps:
+    - step: &backend
+        name: backend (lint, types, security, tests)
+        image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+        caches: [uv]
+        script:
+          - cd backend
+          - uv sync --frozen
+          - uv run ruff check .
+          - uv run ruff format --check .
+          - uv run pyright
+          - uv run bandit -q -c pyproject.toml -r app
+          - uv run vulture
+          - uv run xenon --max-absolute B --max-modules A --max-average A app
+          - uv run deptry .
+          - uv run pytest
+          - uv run pip-audit
+    - step: &web
+        name: web (tokens, lint, types, tests, knip, audit)
+        caches: [pnpm]
+        script:
+          - corepack enable
+          - pnpm config set store-dir .pnpm-store
+          - pnpm install --frozen-lockfile
+          - node packages/tokens/build.mjs --check
+          - pnpm -r lint
+          - pnpm -r typecheck
+          - pnpm -r test
+          - pnpm knip
+          - pnpm run audit
+    - step: &security
+        name: security (semgrep, gitleaks, trivy config)
+        services: [docker]
+        script:
+          - docker run --rm -e SEMGREP_SEND_METRICS=off -v "$BITBUCKET_CLONE_DIR:/src" semgrep/semgrep:1.182.0 semgrep scan --config p/owasp-top-ten --config p/secrets --config .semgrep/ --error
+          - docker run --rm -v "$BITBUCKET_CLONE_DIR:/repo" zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner
+          - docker run --rm -v "$BITBUCKET_CLONE_DIR:/src" aquasec/trivy:0.76.1 config --exit-code 1 --severity HIGH,CRITICAL /src
+    - step: &images
+        name: images (hadolint, build, trivy)
+        services: [docker]
+        script:
+          - docker run --rm -i hadolint/hadolint:v2.15.1 < backend/Dockerfile
+          - docker run --rm -i hadolint/hadolint:v2.15.1 < apps/web/Dockerfile
+          - docker build -t local/api:ci backend
+          - docker build -t local/web:ci -f apps/web/Dockerfile .
+          - docker save local/api:ci local/web:ci -o images.tar
+          - docker run --rm -v "$BITBUCKET_CLONE_DIR:/work" aquasec/trivy:0.76.1 image --input /work/images.tar --exit-code 1 --ignore-unfixed --severity HIGH,CRITICAL
+    - step: &helm
+        name: helm (lint, render, kubeconform)
+        services: [docker]
+        script:
+          - docker run --rm -v "$BITBUCKET_CLONE_DIR/deploy:/deploy" alpine/helm:3.19.0 lint --strict /deploy/charts/app -f /deploy/envs/local/values.yaml
+          - docker run --rm -v "$BITBUCKET_CLONE_DIR/deploy:/deploy" alpine/helm:3.19.0 template app /deploy/charts/app -f /deploy/envs/local/values.yaml > render.yaml
+          - docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0-alpine -strict -summary - < render.yaml
+    - step: &e2e
+        name: e2e (prod-like stack + Playwright, GAMP 5 package when validation/ exists)
+        image: mcr.microsoft.com/playwright:v1.64.1-noble
+        services: [docker]
+        size: 2x
+        caches: [pnpm]
+        script:
+          - apt-get update && apt-get install -y --no-install-recommends docker.io docker-compose-v2
+          - corepack enable && pnpm config set store-dir .pnpm-store && pnpm install --frozen-lockfile
+          - echo "POSTGRES_PASSWORD=ci-$(openssl rand -hex 12)" > .env
+          - docker compose --profile prod-like up -d --build --wait
+          - pnpm --filter web e2e
+          - if [ -f validation/system.yaml ]; then GXP_EXECUTED_BY="ci ($BITBUCKET_STEP_TRIGGERER_UUID)" pnpm --filter web e2e:gxp; fi
+        after-script:
+          - if [ -f validation/system.yaml ]; then pnpm gxp:package && pnpm gxp:verify "validation/packages/$(cat validation/evidence/runs/LATEST)"; fi
+        artifacts:
+          - apps/web/playwright-report/**
+          - validation/packages/**
+
+pipelines:
+  pull-requests:
+    "**":
+      - parallel:
+          - step: *backend
+          - step: *web
+          - step: *security
+      - parallel:
+          - step: *images
+          - step: *helm
+      - step: *e2e
+  branches:
+    main:
+      - parallel:
+          - step: *backend
+          - step: *web
+          - step: *security
+      - step: *images
+  custom:
+    release:
+      # Manual: Pipelines → Run pipeline → custom: release. Version, CHANGELOG and tag from conventional commits.
+      - step:
+          name: version + changelog + tag
+          script:
+            - npx --yes commit-and-tag-version@13.3.0
+            - git push --follow-tags origin main
+      - step:
+          name: signed images with SBOM
+          services: [docker]
+          script:
+            - TAG=$(git describe --tags --abbrev=0)
+            - echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+            - docker build -t "$REGISTRY/api:$TAG" backend && docker push "$REGISTRY/api:$TAG"
+            - docker build -t "$REGISTRY/web:$TAG" -f apps/web/Dockerfile . && docker push "$REGISTRY/web:$TAG"
+            - for n in api web; do docker run --rm -v "$BITBUCKET_CLONE_DIR:/out" anchore/syft:v1.55.0 "$REGISTRY/$n:$TAG" -o spdx-json=/out/sbom-$n.spdx.json; done
+            - echo "$COSIGN_PRIVATE_KEY" > cosign.key
+            - for n in api web; do docker run --rm -e COSIGN_PASSWORD -v "$BITBUCKET_CLONE_DIR:/w" -w /w gcr.io/projectsigstore/cosign:v3.1.4 sign --yes --key cosign.key "$REGISTRY/$n:$TAG"; done
+            - rm -f cosign.key
+          artifacts:
+            - sbom-*.spdx.json

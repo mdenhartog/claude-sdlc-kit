@@ -23,6 +23,7 @@ param(
   [ValidateSet("celery", "redis", "langfuse", "pydantic-ai", "fastmcp", "apscheduler", "llm")][string[]]$Optional = @(),
   [string]$Owner,
   [switch]$Gxp,
+  [ValidateSet("github", "bitbucket")][string]$GitHost = "github",
   [switch]$SkipInstall
 )
 
@@ -123,6 +124,13 @@ New-Item -ItemType Directory -Force -Path $Path | Out-Null
 Copy-Item -Path (Join-Path $Template "*") -Destination $Path -Recurse -Force
 Get-ChildItem $Template -Force -Filter ".*" | ForEach-Object { Copy-Item $_.FullName -Destination $Path -Recurse -Force }
 if ($Mobile -eq "none") { Remove-Item (Join-Path $Path ".claude\rules\mobile.md") -Force }
+if ($GitHost -eq "bitbucket") {
+  Write-Step "Using Bitbucket: Pipelines instead of GitHub Actions"
+  Copy-Item (Join-Path $KitRoot "templates\optional\bitbucket\bitbucket-pipelines.yml") -Destination $Path -Force
+  Move-Item (Join-Path $Path ".github\pull_request_template.md") (Join-Path $Path "docs\pull-request-template.md") -Force
+  Remove-Item -LiteralPath (Join-Path $Path ".github") -Recurse -Force
+  Remove-Item (Join-Path $Path "release-please-config.json"), (Join-Path $Path ".release-please-manifest.json") -Force
+}
 if ($Gxp) {
   Write-Step "Adding the GAMP 5 validation track (validation/, e2e/gxp, scripts/gxp)"
   Copy-Item -Path (Join-Path $KitRoot "templates\optional\gxp\*") -Destination $Path -Recurse -Force
@@ -246,6 +254,11 @@ Write-Host ""
 Write-Host "Done: $Path" -ForegroundColor Green
 Write-Host "Next steps:"
 Write-Host "  1. Open the folder in Claude Code and trust the plugins from .claude/settings.json"
-Write-Host "  2. /sdlc:init   (checks the stack, asks open choices, first graphify run)"
-Write-Host "  3. /sdlc:feature <naam>"
-Write-Host "  Remote: gh repo create $Owner/$Slug --private --source `"$Path`" --push   (only if you want that)"
+Write-Host "  2. /sdlc:setup  (setup wizard: questionnaire, guardrails, project workflow)"
+Write-Host "  3. /sdlc:feature <name>"
+if ($GitHost -eq "bitbucket") {
+  Write-Host "  Remote: create the repository in Bitbucket, then: git remote add origin <url>; git push -u origin main"
+  Write-Host "  Bitbucket settings: branch restrictions on main, merge checks (builds + approvals), squash merge, secured variables; paste docs/pull-request-template.md as default PR description"
+} else {
+  Write-Host "  Remote: gh repo create $Owner/$Slug --private --source `"$Path`" --push   (only if you want that)"
+}

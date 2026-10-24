@@ -14,7 +14,7 @@ Stack: Python + FastAPI (backend) · Vite + React + TypeScript + Tailwind (respo
 # 1. Once: gstack (pinned, optional but recommended for design and plan challenge; needs Bun)
 .\scripts\install-gstack.ps1
 # 2. New project from the template
-.\scripts\new-project.ps1 -Name "My App" -Mobile expo -Gxp   # -Mobile expo|capacitor|none, -Gxp optional
+.\scripts\new-project.ps1 -Name "My App" -Mobile expo -Gxp   # -Mobile expo|capacitor|none, -Gxp optional, -GitHost github|bitbucket
 # 3. Open the project folder in Claude Code; the plugins from .claude/settings.json are offered
 # 4. In Claude Code:
 /claude-hud:setup

@@ -36,6 +36,9 @@ description: >
 - Branch protection on `main`: required checks, 1 approval, up to date, no force push, signed commits, linear history.
 - **Merge queue** on, **squash merge** as the only method; branch deleted after merge; worktree removed.
 
+## Hosting: GitHub or Bitbucket
+The model above is host-independent. On **Bitbucket Cloud**: CI in `bitbucket-pipelines.yml` (same steps as the GitHub workflow), branch restrictions on `main` (no direct push, PR required), merge checks (passing builds, minimum approvals, no open tasks), squash as default merge strategy, the PR description template from `docs/pull-request-template.md` set in repository settings, secrets as secured variables, and releases through the manual `release` custom pipeline (`commit-and-tag-version` → tag + CHANGELOG → signed images with SBOM). **Bitbucket Data Center** has no Pipelines: port the same steps to Bamboo or Jenkins. The choice is made in `project-setup` (ADR `source-control`).
+
 ## Release
 release-please on `main` → release PR with CHANGELOG and SemVer bump → after merge: tag → image build with tag + digest, SBOM, cosign → PR on the GitOps config for **staging** → verification (phase 9) → PR for **production** with the same digest. Rollback = revert of the GitOps PR.
 
