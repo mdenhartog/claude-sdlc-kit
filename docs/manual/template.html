@@ -198,9 +198,13 @@ dialog.search li small { display: block; color: var(--ink-2); }
       <div class="table-wrap" style="margin-bottom:22px"><table><thead><tr><th scope="col">Option</th><th scope="col">Specs and stories</th><th scope="col">Recommended when</th></tr></thead><tbody id="setup-work"></tbody></table></div>
       <h3>3 · Data and knowledge</h3>
       <div class="table-wrap" style="margin-bottom:22px"><table><thead><tr><th scope="col">Need</th><th scope="col">Options (recommended first)</th><th scope="col">Guardrail</th></tr></thead><tbody id="setup-data"></tbody></table></div>
-      <h3>4 · Platform choices</h3>
-      <p>Mobile target, login and identity, GxP relevance, prototype in Claude Design, integrations with other applications, hosting — asked only when relevant; anything else is deferred and the decision gate asks when a spec needs it.</p>
-      <h3>5 · Where each action goes afterwards</h3>
+      <h3>4 · GAMP 5, platform and integrations</h3>
+      <p>The GAMP 5 question is always asked — it decides whether functions may run in production without a QA-approved validation package. Then mobile, login, prototype and hosting (asked when relevant), and every system the application must talk to: for a system the kit does not know yet, the wizard researches it on the web, asks you what the research cannot answer, and creates its guardrail.</p>
+      <h3>The complete questionnaire</h3>
+      <div class="table-wrap" style="margin-bottom:22px"><table><thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Default / recommendation</th><th scope="col">Recorded as</th></tr></thead><tbody id="setup-questions"></tbody></table></div>
+      <h3>5 · Your project's workflow</h3>
+      <p>The last step of every setup generates the workflow for this application — per phase what runs, which tracks apply (GAMP 5, prototype, mobile, integrations), where output goes and who approves — as <code>docs/memory/components/project-workflow.md</code> with a diagram. You approve it; every later <code>/sdlc:feature</code> follows it. Change an answer later with <code>/sdlc:setup reconfigure</code> and the workflow is regenerated.</p>
+      <h3>6 · Where each action goes afterwards</h3>
       <div class="table-wrap"><table><thead><tr id="setup-routing-head"></tr></thead><tbody id="setup-routing"></tbody></table></div>
       <p class="meta">The repo always keeps the authoritative, traceable copy (ADRs, threat models, URS and scenarios); Jira, Confluence and Claude Docs carry the collaboration view.</p>
     </section>
@@ -370,6 +374,7 @@ dialog.search li small { display: block; color: var(--ink-2); }
   $("#setup-situations").append(...DATA.setupSituations.map((s) => el("article", { class: "card" }, el("h3", { html: md(s.Option) }), el("div", { html: md(s["What happens next"]) }))));
   $("#setup-work").append(...DATA.setupWork.map((w) => el("tr", {}, el("td", { html: md(w.Option) }), el("td", { html: md(w["Specs / stories"]) }), el("td", { html: md(w["Recommended when"]) }))));
   $("#setup-data").append(...DATA.setupData.map((d) => el("tr", {}, el("td", { html: md(d.Need) }), el("td", { html: md(d["Options (recommended first)"]) }), el("td", { html: md(d.Guardrail) }))));
+  $("#setup-questions").append(...DATA.setupQuestions.map((q) => el("tr", {}, el("td", {}, q["#"]), el("td", { html: md(q.Question) }), el("td", { html: md(q["Default / recommendation"]) }), el("td", { html: md(q["Recorded as"]) }))));
   const routingCols = Object.keys(DATA.setupRouting[0] ?? {});
   $("#setup-routing-head").append(...routingCols.map((c) => el("th", { scope: "col" }, c)));
   $("#setup-routing").append(...DATA.setupRouting.map((r) => el("tr", {}, routingCols.map((c) => el("td", { html: md(r[c]) })))));

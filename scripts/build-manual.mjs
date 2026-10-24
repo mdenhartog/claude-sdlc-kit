@@ -109,6 +109,7 @@ const data = {
   setupWork: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Option | Specs"),
   setupData: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Need"),
   setupRouting: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Action"),
+  setupQuestions: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "# | Question"),
   principles: guides.principles, quickstart: guides.quickstart, guides: guides.guides, finder: guides.finder,
   troubleshooting: guides.troubleshooting, faq: guides.faq, externalTools: guides.externalTools,
 };

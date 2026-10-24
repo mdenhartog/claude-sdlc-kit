@@ -5,9 +5,10 @@ description: >
   or existing, walks through the setup choices (where specs, stories, URS and PRDs live — repo docs,
   Claude Docs, Jira Software or Jira Product Discovery, Confluence; databases incl. vector and
   time-series; knowledge MCP servers; identity, mobile, GxP, deployment, design process,
-  integrations), records every answer as an ADR plus a routing file so later SDLC actions go to the
-  right place, activates the matching guardrails, and for an existing project first scans the code
-  and imports existing requirements. Use when a project starts, when the user runs /sdlc:setup or
+  integrations), always asks the GAMP 5 question, asks which systems to integrate with and creates
+  guardrails for unknown systems by web research and questions, records every answer as an ADR,
+  generates the project-specific workflow and routing that the whole flow follows, and for an
+  existing project first scans the code and imports existing requirements. Use when a project starts, when the user runs /sdlc:setup or
   /sdlc:init, when they want to reconfigure where work goes, or when they adopt the kit in an
   existing codebase.
 ---
@@ -19,9 +20,9 @@ Ask in rounds of at most four questions (AskUserQuestion), recommendation first.
 ## Round 0 — Which situation?
 | Option | What happens next |
 |---|---|
-| **New project, empty folder** | run the kit's `scripts/new-project.ps1` with the options from rounds 1–3 (ask before running), then continue here |
+| **New project, empty folder** | run the kit's `scripts/new-project.ps1` with the options from the questionnaire (ask before running), then continue here |
 | **New project, already scaffolded** | continue with round 1 |
-| **Existing codebase, adopt the kit** | run *Existing-project onboarding* (below) first, then rounds 1–3 with the detected values pre-filled |
+| **Existing codebase, adopt the kit** | run *Existing-project onboarding* (below) first, then the questionnaire with the detected values pre-filled |
 | **Reconfigure** | show the current `.sdlc/project.json` + ADRs and ask only what the user wants to change |
 
 ## Round 1 — Where does the work live? (decision area `work-tracking`)
@@ -45,8 +46,40 @@ Ask also: the Jira project key(s) / Confluence space / Claude Docs folder, and w
 | Knowledge for Claude | none · MCP server(s) (company wiki, Confluence, Drive, an internal docs MCP) · graphify knowledge graph | registered in `.mcp.json` or as a connector; read-only by default |
 Prefer extensions of the one Postgres (pgvector, TimescaleDB) until scale or isolation needs justify a separate store — fewer moving parts to secure and back up.
 
-## Round 3 — Platform choices (existing decision areas)
-Mobile target (`mobile-target`), identity (`identity-architecture`), GxP relevance (`gamp5-validation`), design process (`clickable-prototype`), integrations with other applications (`api-integration`), hosting/GitOps (`guardrail-kubernetes`). Ask only what is relevant now; the rest may be `deferred` (the decision gate asks again when a spec needs it).
+## Round 3 — GAMP 5 validation (always asked, decision area `gxp`)
+GAMP 5 decides whether functions may be executed in production at all, so it is never skipped or deferred:
+1. Does the system create, change or use GxP records or support GxP decisions? (yes / no / partly — which functions)
+2. If yes or partly: GAMP software category (3 / 4 / 5), 21 CFR Part 11 and/or EU Annex 11 applicable, who the QA approver is.
+3. Consequence: yes/partly ⇒ the GAMP 5 track (`gamp5-validation`) is switched on for those functions, `validation/` is added (scaffolder `-Gxp` or `templates/optional/gxp`), and the production gate requires the QA-approved validation package. No ⇒ recorded as an ADR with the reason; it is asked again when a spec touches GxP triggers.
+
+## Round 4 — Platform choices
+Mobile target (`mobile-target`), login and identity (`identity-architecture`), design process — Claude Design prototype yes/no (`clickable-prototype`), hosting/GitOps (`guardrail-kubernetes`). Ask only what is relevant now; the rest may be `deferred` (the decision gate asks again when a spec needs it).
+
+## Round 5 — Systems to integrate with (decision area `api-style`)
+1. Ask which systems the application must talk to (ERP, CRM, LIMS, MES, identity provider, payment, e-mail, document management, other internal applications, …) and, per system: direction (we call it / it calls us / events), the interface it offers (REST, SOAP, gRPC, events, files, database), environment (cloud / on-prem), data classification.
+2. Check each system against `guardrails/catalog.md` and `deps-map.json`. **Unknown system ⇒ create its guardrail now** with `guardrail-author`:
+   - research on the internet: the vendor's official API documentation, authentication methods, rate limits, versioning and deprecation policy, SDKs and their licences, known security advisories, sandbox/test environments;
+   - ask the user what the research cannot answer: which version/edition is used, which modules, test environment and credentials process (never the secrets themselves), owner of the integration on the other side, SLAs, data that may (not) be exchanged;
+   - result: `guardrail-<system>` in the fixed format, challenged by the round table, registered in the catalog and in `.sdlc/project.json`.
+3. Each integration gets an entry in the workflow (below) so the first feature that needs it runs through `api-integration` (contract first, both sides secured).
+
+## The complete questionnaire (top to bottom)
+| # | Question | Default / recommendation | Recorded as |
+|---|---|---|---|
+| 0 | New, scaffolded, existing or reconfigure? | — | `setup.projectKind` |
+| 1 | Where do specs, stories, PRDs and URS live; Jira/Confluence/Claude Docs targets; who approves specs? | repo docs | ADR `work-tracking`, routing table |
+| 2 | Relational database? | PostgreSQL | ADR `database` |
+| 3 | Vector search needed? Which store? | none / pgvector | ADR `database`, guardrail |
+| 4 | Time series needed? Which store? | none / TimescaleDB | ADR `database`, guardrail |
+| 5 | Cache, queue or full-text search? | none | ADR, guardrail |
+| 6 | Knowledge MCP servers for Claude? | none (graphify always) | ADR `knowledge`, `.mcp.json` |
+| 7 | GxP relevance, GAMP category, Part 11 / Annex 11, QA approver | must be answered | ADR `gxp`, `validation/system.yaml` |
+| 8 | Mobile app? Expo / Capacitor / responsive web | responsive web | ADR `mobile-target` |
+| 9 | Login, users, roles, IdP | deferred until a spec needs it | ADR `identity` |
+| 10 | Clickable prototype in Claude Design before building? | per feature | ADR `design-process` |
+| 11 | Which systems to integrate with — per system interface, direction, environment, data | none | ADR `api-style`, `guardrail-<system>` |
+| 12 | Hosting: Kubernetes (cluster, registry, GitOps) | Kubernetes, choices deferred | ADR `hosting` |
+| 13 | Autonomy: where must Claude stop for your approval beyond the fixed gates? | fixed gates only | ADR `process` |
 
 ## Recording the answers
 1. One ADR per decision (`app-memory` format) + index lines.
@@ -63,6 +96,22 @@ Mobile target (`mobile-target`), identity (`identity-architecture`), GxP relevan
 3. `docs/memory/components/work-routing.md`: the routing table below, filled in for this project.
 4. Guardrails activated in CLAUDE.md; missing ones created with `/sdlc:add-guardrail`.
 5. Compose/config changes (e.g. the pgvector or TimescaleDB Postgres image, an MCP server in `.mcp.json`) are proposed as a diff and applied after approval, test-first where code is involved.
+
+## Generate the project workflow (last step of every setup)
+Directly after the answers are recorded, write the workflow **this** application follows, so every later phase knows what to do, skip or add:
+1. `.sdlc/project.json` gets a `workflow` block, e.g.:
+```json
+"workflow": {
+  "phases": { "prototype": "per-feature", "gxpTrack": "on:batch-release,audit-trail", "mobile": "expo", "release": "kubernetes" },
+  "integrations": [{ "system": "sap-s4", "guardrail": "guardrail-sap-s4", "style": "rest", "firstFeature": null }],
+  "routing": { "specs": "jira-software", "discovery": "jira-product-discovery" },
+  "extraApprovals": ["design"],
+  "productionGate": ["user", "qa:validation-package"]
+}
+```
+2. `docs/memory/components/project-workflow.md`: the phase table of `sdlc-flow` rewritten for this project — per phase what runs, which tracks apply (GAMP 5, prototype, integrations, mobile), where the output goes (routing) and who approves. Render it as an archify workflow diagram next to it.
+3. `sdlc-flow` reads this file at the start of every feature; changing an answer later re-runs this step (supersede the ADR, regenerate the workflow).
+4. Show the user the generated workflow and ask for approval before the first `/sdlc:feature`.
 
 ## Routing — where each SDLC action goes
 | Action | repo docs | Claude Docs | Jira Software | Jira Product Discovery |
