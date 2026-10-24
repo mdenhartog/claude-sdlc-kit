@@ -1,0 +1,11 @@
+{
+  "name": "{{PROJECT_SLUG}}",
+  "private": true,
+  "packageManager": "pnpm@{{PNPM_VERSION}}",
+  "scripts": {
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "knip": "knip"
+  }
+}

@@ -1,0 +1,48 @@
+# Custom rules backing the kit's guardrails. Add a rule here when a guardrail's NEVER item can be
+# detected statically (guardrail-author step 3).
+rules:
+  - id: kit-token-in-web-storage
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Tokens horen niet in localStorage/sessionStorage (guardrail-oauth2-oidc, guardrail-react)."
+    pattern-either:
+      - pattern: localStorage.setItem($KEY, ...)
+      - pattern: sessionStorage.setItem($KEY, ...)
+    metavariable-regex:
+      metavariable: $KEY
+      regex: (?i).*token.*
+
+  - id: kit-tls-verification-disabled
+    languages: [python]
+    severity: ERROR
+    message: "Certificaatvalidatie uitzetten is verboden (guardrail-tls-certificates)."
+    pattern-either:
+      - pattern: httpx.$CLIENT(..., verify=False, ...)
+      - pattern: requests.$METHOD(..., verify=False, ...)
+
+  - id: kit-module-level-loader-option
+    languages: [python]
+    severity: ERROR
+    message: "Loader-opties niet op module-niveau definiëren (guardrail-sqlalchemy-alembic)."
+    pattern-either:
+      - pattern: $X = selectinload(...)
+      - pattern: $X = joinedload(...)
+    paths:
+      include: ["backend/app/**"]
+
+  - id: kit-mutation-schema-without-forbid
+    languages: [python]
+    severity: WARNING
+    message: "Request-schema's voor mutaties hebben model_config = ConfigDict(extra='forbid') nodig (guardrail-pydantic)."
+    patterns:
+      - pattern: |
+          class $NAME(BaseModel):
+              ...
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: .*(Create|Update|Patch)$
+      - pattern-not: |
+          class $NAME(BaseModel):
+              ...
+              model_config = ConfigDict(..., extra="forbid", ...)
+              ...

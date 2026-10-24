@@ -69,7 +69,7 @@
     "nativewind": "guardrail-tailwind",
     "vitest": "guardrail-vitest-rtl",
     "@vitest/coverage-v8": "guardrail-vitest-rtl",
-    "vitest-axe": "guardrail-a11y",
+    "axe-core": "guardrail-a11y",
     "@testing-library/react": "guardrail-vitest-rtl",
     "@testing-library/user-event": "guardrail-vitest-rtl",
     "@testing-library/jest-dom": "guardrail-vitest-rtl",

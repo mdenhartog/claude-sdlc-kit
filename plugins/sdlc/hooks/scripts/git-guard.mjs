@@ -29,7 +29,7 @@ if (isPush && /\s(--force|-f)(\s|$)/.test(command) && !/--force-with-lease/.test
 
 if (isCommit) {
   try {
-    execFileSync("gitleaks", ["protect", "--staged", "--no-banner", "--redact"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    execFileSync("gitleaks", ["git", "--pre-commit", "--staged", "--redact", "--no-banner"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
   } catch (err) {
     if (err.code === "ENOENT") process.exit(0); // gitleaks not installed; pre-commit still covers it
     block(`git-guard (sdlc-kit): gitleaks vond mogelijke secrets in de staged wijzigingen. Verwijder ze, gebruik de secret store en commit opnieuw.

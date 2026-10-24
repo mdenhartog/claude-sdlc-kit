@@ -29,7 +29,7 @@ description: >
 
 ## Automatische check
 - `eslint-plugin-jsx-a11y` (web), `eslint-plugin-react-native-a11y` (mobiel).
-- `vitest-axe` op componenten; `@axe-core/playwright` op pagina's; Vercel `web-design-guidelines`-review in fase 7.
+- `axe-core` op componenten via de helper `src/test/axe.ts` (`color-contrast` uit in jsdom; contrast toetst Playwright); `@axe-core/playwright` op pagina's; Vercel `web-design-guidelines`-review in fase 7.
 
 ## Bron
 react-frontend-expert §Non-Negotiables 2 (WCAG 2.1 AA → opgewaardeerd naar 2.2), §Patterns (`useId`), §Quick Decision Rules (modal, date, icon).

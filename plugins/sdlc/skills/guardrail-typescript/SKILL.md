@@ -10,7 +10,7 @@ description: >
 # Guardrail: TypeScript
 
 ## Scope & versies
-Laatste stabiele TypeScript (web-check bij `/sdlc:init`). Geldt voor `apps/web`, `apps/mobile` en `packages/*`.
+Laatste stabiele TypeScript **die typescript-eslint ondersteunt** — controleer bij `/sdlc:init` de peerDependencies (`npm view typescript-eslint peerDependencies`). Stand 2026-10: TypeScript 7 nog niet ondersteund ⇒ `typescript@~6.0`; ESLint 9 omdat jsx-a11y ESLint 10 nog niet ondersteunt. Geldt voor `apps/web`, `apps/mobile` en `packages/*`.
 
 ## MUST
 - tsconfig-baseline (in `packages/tsconfig/base.json`):

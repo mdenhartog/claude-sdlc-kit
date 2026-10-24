@@ -15,7 +15,7 @@ description: >
 - Testbestand naast de component: `Name.test.tsx`; factories in `src/test/factories/`; netwerk via **MSW**.
 - Queries in volgorde van voorkeur: `getByRole` (met `name`) → `getByLabelText` → `getByText` → `getByTestId` (laatste redmiddel).
 - `@testing-library/user-event` voor interactie, nooit `fireEvent` voor gebruikersgedrag.
-- Per component minimaal: render, interactie, loading/error/empty, randgevallen, a11y (`vitest-axe`).
+- Per component minimaal: render, interactie, loading/error/empty, randgevallen, a11y (`expectNoAxeViolations` uit `src/test/axe.ts`, op basis van `axe-core`).
 - Beide takken van conditionele handlers testen (niet alleen "is aangeroepen").
 - Let op: `getByLabelText` matcht ook `aria-label` op niet-formulierelementen — specificeer de rol als het ertoe doet.
 - Een module die I/O-client en pure helpers mengt: mock alleen de I/O, importeer pure helpers echt (`vi.importActual`).
