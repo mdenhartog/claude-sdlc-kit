@@ -157,21 +157,23 @@ function allowed(roles, uid, kind) {
   return (roles.approvers ?? []).includes(uid);
 }
 
-function validCommand(type, params) {
+/** Why a command is refused, or null when it is valid. The reason is fixed text, never echoed input. */
+function commandProblem(type, params) {
   const spec = COMMANDS[type];
-  if (!spec || typeof params !== "object" || params === null) return false;
-  if (Object.keys(params).some((k) => !(k in spec))) return false;
-  return Object.entries(spec).every(([k, ok]) => ok(params[k]));
+  if (!spec) return "unknown command type";
+  if (typeof params !== "object" || params === null) return "invalid parameters";
+  if (Object.keys(params).some((k) => !(k in spec))) return "invalid parameters";
+  return Object.entries(spec).every(([k, ok]) => ok(params[k])) ? null : "invalid parameters";
 }
 
 /**
  * Validates votes pulled from the Control Room and records the decisions that pass.
- * Returns only what is NEW in this call: { gates, answers, commands }.
+ * Returns only what is NEW in this call: { gates, answers, commands, rejected }.
  */
 export function applyInbox(root, { roles, votes }) {
   const file = dir(root, "decisions.json");
   const decisions = readJson(file, { gates: {}, answers: {}, commands: {} });
-  const fresh = { gates: [], answers: [], commands: [] };
+  const fresh = { gates: [], answers: [], commands: [], rejected: [] };
   const voters = Object.entries(votes ?? {});
 
   for (const gateFile of readdirSync(dir(root, "gates")).filter((f) => f.endsWith(".json"))) {
@@ -212,7 +214,14 @@ export function applyInbox(root, { roles, votes }) {
   for (const [uid, v] of voters) {
     for (const [cid, command] of Object.entries(v?.commands ?? {})) {
       if (!ID.test(cid) || decisions.commands[cid] || !allowed(roles, uid, "command")) continue;
-      if (!validCommand(command?.type, command?.params)) continue;
+      const problem = commandProblem(command?.type, command?.params);
+      if (problem) {
+        // Shown on the page so the person sees why; the refused parameters are not stored.
+        decisions.commands[cid] = { type: COMMANDS[command?.type] ? command.type : "unknown", by: uid, at: String(command?.at ?? now()), status: "rejected", reason: problem };
+        enqueue(root, `commands/${cid}`, { type: decisions.commands[cid].type, status: "rejected", reason: problem, by: uid });
+        fresh.rejected.push({ id: cid, ...decisions.commands[cid] });
+        continue;
+      }
       const record = { type: command.type, params: command.params, by: uid, at: String(command.at ?? now()), status: "accepted", untrustedText: (FREE_TEXT[command.type] ?? []).some((k) => command.params[k] !== undefined) };
       decisions.commands[cid] = record;
       enqueue(root, `commands/${cid}`, { type: record.type, status: record.status, by: uid });

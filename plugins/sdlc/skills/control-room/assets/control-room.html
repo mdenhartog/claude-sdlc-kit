@@ -322,8 +322,10 @@ details > summary::-webkit-details-marker { display: none; }
   function renderCommands() {
     const mine = Object.entries(STATE.myCommands).sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)));
     $("#my-commands").replaceChildren(...(mine.length ? mine.map(([id, c]) => {
-      const s = STATE.commands[id]?.status || "queued";
-      return el("div", { class: "row" }, el("span", { class: `pill${s === "done" ? " ok" : s === "failed" ? " bad" : " wait"}` }, s), el("b", {}, c.type), el("span", {}, Object.values(c.params || {})[0] || ""), el("span", { class: "who" }, when(c.at)));
+      const known = STATE.commands[id] || {};
+      const s = known.status || "queued";
+      return el("div", { class: "row" }, el("span", { class: `pill${s === "done" ? " ok" : s === "failed" || s === "rejected" ? " bad" : " wait"}` }, s), el("b", {}, c.type), el("span", {}, Object.values(c.params || {})[0] || ""), el("span", { class: "who" }, when(c.at)),
+        known.reason || known.note ? el("span", { class: "note" }, known.reason || known.note) : null);
     }) : [el("p", { class: "note" }, "Nothing queued yet.")]));
   }
 

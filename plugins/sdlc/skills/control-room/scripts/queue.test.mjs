@@ -145,6 +145,27 @@ test("the CLI reads a JSON inbox file", async () => {
   assert.equal(JSON.parse(out).gates[0].id, "g1");
 });
 
+test("invalid commands from allowed people are rejected visibly, once, with a reason", () => {
+  const votes = { [OWNER]: vote({}, {}, {
+    bad: { type: "start-feature", params: { name: "cz\\x\\c\\zc" }, at: "t" },
+    odd: { type: "run-shell", params: { cmd: "x" }, at: "t" },
+  }) };
+  const result = applyInbox(root, { roles, votes });
+  assert.deepEqual(result.commands, []);
+  assert.deepEqual(result.rejected.map((c) => [c.id, c.reason]).sort(), [["bad", "invalid parameters"], ["odd", "unknown command type"]]);
+  const mirrored = listOutbox(root).find((i) => i.path === "commands/bad").data;
+  assert.equal(mirrored.status, "rejected");
+  assert.equal(mirrored.reason, "invalid parameters");
+  assert.deepEqual(applyInbox(root, { roles, votes }).rejected, [], "rejected once");
+  assert.equal(status(root).acceptedCommands.length, 0);
+});
+
+test("commands from people who may not queue work are ignored, not mirrored", () => {
+  const result = applyInbox(root, { roles, votes: { [STRANGER]: vote({}, {}, { s1: { type: "rerun-verify", params: { branch: "main" }, at: "t" } }) } });
+  assert.deepEqual([result.commands, result.rejected], [[], []]);
+  assert.equal(listOutbox(root).length, 0);
+});
+
 test("accepted commands are mirrored for the page and can be finished", () => {
   applyInbox(root, { roles, votes: { [OWNER]: vote({}, {}, { c9: { type: "rerun-verify", params: { branch: "feat/notes" }, at: "t" } }) } });
   assert.equal(listOutbox(root).find((i) => i.path === "commands/c9").data.status, "accepted");

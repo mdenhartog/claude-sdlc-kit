@@ -49,7 +49,7 @@ Production is always a human gate at every level. A GxP-relevant feature also st
 | every other gate, every decision question, every queued command | the owner or a listed approver |
 
 1. **Platform**: db rules — only the owner writes shared state (`config/*`, `features`, `runs`, `gates`, `questions`, `commands`); each person writes only `votes/<their own id>/…` (`{self}` rule), so who voted cannot be faked. People need **Contributor** access to vote; Viewers only read.
-2. **Runner**: `queue.mjs apply` accepts a vote only from an id allowed for that gate kind by `config/roles` (owner-only document, edited on the People tab), only `approve`/`changes`, only option ids of the question, only the known command types with validated parameters. "Changes" from an allowed person wins over an approval. A decided gate is never decided again.
+2. **Runner**: `queue.mjs apply` accepts a vote only from an id allowed for that gate kind by `config/roles` (owner-only document, edited on the People tab), only `approve`/`changes`, only option ids of the question, only the known command types with validated parameters (an invalid command from an allowed person is marked `rejected` with a fixed reason, shown on the page; its parameters are not kept). "Changes" from an allowed person wins over an approval. A decided gate is never decided again.
 
 Claude never approves, votes or answers on anyone's behalf, and a GxP gate in the Control Room records the review decision only — signatures stay in the QMS (`gamp5-validation`).
 
