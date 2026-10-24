@@ -4,9 +4,9 @@ paths:
   - "packages/**"
 ---
 
-# Web-regels (alleen geladen bij werk in apps/web of packages)
+# Web rules (loaded only when working in apps/web or packages)
 
-- Lees `apps/web/CLAUDE.md`; laad de web-guardrails die bij het bestand horen.
-- Elke component: loading, error, empty en success; toetsenbord en screenreader werken.
-- Alleen tokens; nieuwe waarde ⇒ eerst token in `packages/tokens/tokens.json`.
-- Data alleen via hooks in `src/api/<domein>/*.queries.ts`.
+- Read `apps/web/CLAUDE.md`; load the web guardrails that belong to the file.
+- Every component: loading, error, empty and success; keyboard and screen reader work.
+- Tokens only; a new value ⇒ a token in `packages/tokens/tokens.json` first.
+- Data only through hooks in `src/api/<domain>/*.queries.ts`.

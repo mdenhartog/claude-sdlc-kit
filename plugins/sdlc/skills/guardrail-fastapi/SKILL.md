@@ -1,7 +1,7 @@
 ---
 name: guardrail-fastapi
 description: >
-  Coding guardrail for FastAPI backends: app factory and lifespan, routers, service layer,
+  Coding guardrail for FastAPI backends: app factory and lifespan, router discovery, service layer,
   dependency injection, authorization per route, error mapping, pagination, idempotency,
   rate limiting and outbound HTTP clients. Load when creating, reviewing or testing FastAPI
   endpoints or services in a project whose CLAUDE.md lists guardrail-fastapi as active.
@@ -9,14 +9,14 @@ description: >
 
 # Guardrail: FastAPI
 
-## Scope & versies
-FastAPI + uvicorn[standard] + httpx + slowapi, altijd laatste stabiele versie. Combineer met guardrail-python, guardrail-pydantic, guardrail-sqlalchemy-alembic.
+## Scope & versions
+FastAPI + uvicorn[standard] + slowapi (+ httpx for outbound calls and tests), always the latest stable version. Combine with guardrail-python, guardrail-pydantic, guardrail-sqlalchemy-alembic.
 
-## Structuur (layer-based)
+## Structure (layer-based)
 ```
-app/main.py          # app factory, lifespan, middleware, exception handlers
+app/main.py          # app factory + discover_routers(); business routes under /api
 app/config.py        # pydantic-settings
-app/dependencies.py  # gedeelde Depends: db, auth, http-client
+app/dependencies.py  # shared Depends: db, auth, http client
 app/routers/{domain}.py
 app/services/{domain}_service.py
 app/schemas/{domain}.py
@@ -25,41 +25,41 @@ app/core/{exceptions,security,logging,constants}.py
 ```
 
 ## MUST
-- Route handlers en services zijn `async def`; services bevatten businesslogica, routers vertalen alleen HTTP ↔ domein.
-- Services raisen domein-exceptions; exception-handlers mappen naar HTTP-status + gestructureerde detail (zie `references/patterns.md`).
-- Dependency injection via `Depends` voor services, db-sessie, auth en `httpx.AsyncClient` (nooit inline aanmaken).
-- **Elke route heeft een expliciete authZ-dependency** (`Depends(require_role(...))` of `Depends(public)`); ontbreekt hij, dan faalt de route-inventaris-test.
-- `response_model` op elke route; nooit ORM-objecten of ongetypeerde dicts teruggeven.
-- Paginatie met `limit`/`offset` of cursor, altijd `total`/`has_more`; harde max op `limit`.
-- Mutaties accepteren een `Idempotency-Key`-header waar dubbel uitvoeren schade doet.
-- Rate limiting via slowapi voor auth- en schrijf-endpoints.
-- Routers automatisch mounten (afgeleid uit `app/routers/`), met een test dat elke router gemount is.
-- `/healthz` (liveness) en `/readyz` (readiness) voor Kubernetes-probes.
+- Route handlers and services are `async def`; services hold business logic, routers only translate HTTP ↔ domain.
+- Services raise domain exceptions; exception handlers map them to HTTP status + structured detail (see `references/patterns.md`).
+- Dependency injection via `Depends` for services, db session, auth and `httpx.AsyncClient` (never create inline).
+- **Every route has an explicit authZ dependency** (`Depends(require_role(...))` or `Depends(public)`); without it the route inventory test fails.
+- `response_model` on every route; never return ORM objects or untyped dicts.
+- Business routes live under `/api` (only the `/healthz` and `/readyz` probes are outside); routers are mounted from `discover_routers()`, which the inventory test also uses — never rely on FastAPI internals.
+- Pagination with `limit`/`offset` or a cursor, always `total`/`has_more`; a hard max on `limit`.
+- Mutations accept an `Idempotency-Key` header where running twice does harm.
+- Rate limiting via slowapi for auth and write endpoints.
+- `/healthz` (liveness) and `/readyz` (readiness) for Kubernetes probes.
 
 ## NEVER
-| Anti-pattern | Alternatief |
+| Anti-pattern | Alternative |
 |---|---|
-| `HTTPException` in services | domein-exception, mapping in handler |
-| route zonder auth-dependency | expliciet `public` of rol-check |
-| `httpx.AsyncClient()` inline | via `Depends`, context manager |
-| sync DB/IO in async route | async driver of `run_in_threadpool` |
-| ruwe exception-tekst naar client | generieke melding + correlatie-id |
-| CORS `allow_origins=["*"]` met credentials | origin-allowlist uit settings |
+| `HTTPException` in services | domain exception, mapping in a handler |
+| route without auth dependency | explicit `public` or a role check |
+| `httpx.AsyncClient()` inline | via `Depends`, context manager, explicit timeout |
+| sync DB/IO in an async route | async driver or `run_in_threadpool` |
+| raw exception text to the client | generic message + correlation id |
+| CORS `allow_origins=["*"]` with credentials | origin allowlist from settings |
 
-## Security-regels
-- OWASP API Top 10: object-level authZ (IDOR) in de service controleren, niet alleen de rol; mass assignment voorkomen met aparte Create/Update-schema's (`extra="forbid"`).
-- Security-headers middleware (HSTS, X-Content-Type-Options, CSP `frame-ancestors`); `TrustedHostMiddleware` in productie.
-- Limiet op request-body; timeouts op uitgaande calls; SSRF: uitgaande URL's tegen een allowlist.
-- `/docs` en `/openapi.json` uit in productie of achter auth.
-- Tokens valideren volgens guardrail-jwt en guardrail-oauth2-oidc.
+## Security rules
+- OWASP API Top 10: object-level authZ (IDOR) checked in the service, not only the role; mass assignment prevented with separate Create/Update schemas (`extra="forbid"`).
+- Security headers middleware (HSTS, X-Content-Type-Options, CSP `frame-ancestors`); `TrustedHostMiddleware` in production.
+- Request body limit; timeouts on outbound calls; SSRF: outbound URLs against an allowlist.
+- `/docs` and `/openapi.json` off in production or behind auth.
+- Tokens validated per guardrail-jwt and guardrail-oauth2-oidc.
 
-## Test-regels (TDD)
-- Per endpoint minimaal: happy path, elke foutstatus (400/401/403/404/409/422), autorisatie per rol, randgevallen (zie guardrail-pytest).
-- Route-inventaris-test: alle routes in `app.routes` hebben een auth-dependency en een `response_model`.
+## Test rules (TDD)
+- Per endpoint at least: happy path, every error status (400/401/403/404/409/422), authorization per role, edge cases (see guardrail-pytest).
+- Route inventory test: every discovered route has an auth dependency, a `response_model` and the `/api` prefix.
 
-## Automatische check
-- Semgrep `p/fastapi` + `p/owasp-top-ten`; custom regel "route zonder auth-dependency".
-- Contracttest: gegenereerde OpenAPI vergeleken met gecommitte `openapi.json` (breaking change ⇒ ADR + rebuild-not-patch).
+## Automatic check
+- Semgrep `p/owasp-top-ten` + kit rules; the route inventory test.
+- Contract test: the generated OpenAPI is compared with the committed contract when the API is consumed by another application (guardrail-openapi; breaking change ⇒ ADR + rebuild-not-patch).
 
-## Bron
+## Source
 python-backend-expert §Project Structure, §Non-Negotiables 2/3, §Patterns (DI, idempotency, pagination), §Quick Decision Rules; references/patterns.md (exceptions, router).

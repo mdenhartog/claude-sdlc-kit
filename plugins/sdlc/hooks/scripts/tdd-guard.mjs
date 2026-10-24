@@ -25,6 +25,6 @@ const changed = (git(["status", "--porcelain", "--untracked-files=all"], root) |
 
 if (changed.some((p) => TEST.test(toPosix(p)))) process.exit(0);
 
-block(`TDD-guard (sdlc-kit): je wijzigt productiecode (${rel}) maar er is nog geen gewijzigde of nieuwe test in de working tree.
-Schrijf eerst de falende test voor het acceptatiecriterium (guardrail-pytest / guardrail-vitest-rtl), draai hem en toon dat hij faalt; daarna mag de implementatie.
-Is dit bewust geen TDD-situatie (bv. pure refactor met bestaande groene tests)? Zeg dat tegen de gebruiker; uitzetten kan alleen met .sdlc/tdd-guard-off + ADR.`);
+block(`TDD-guard (sdlc-kit): you are changing production code (${rel}) but there is no changed or new test in the working tree yet.
+First write the failing test for the acceptance criterion (guardrail-pytest / guardrail-vitest-rtl), run it and show that it fails; then implement.
+Is this deliberately not a TDD situation (e.g. a pure refactor with existing green tests)? Tell the user; the guard can only be switched off with .sdlc/tdd-guard-off + an ADR.`);

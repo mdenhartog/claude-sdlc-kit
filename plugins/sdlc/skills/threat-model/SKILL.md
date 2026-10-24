@@ -8,34 +8,34 @@ description: >
   external integrations or new infrastructure.
 ---
 
-# Threat-model (STRIDE)
+# Threat model (STRIDE)
 
-## Stappen
-1. **Scope** — welke spec/feature, welke componenten (web, mobiel, API, DB, IdP, derde partijen, infra).
-2. **Data-classificatie** — per gegeven: publiek / intern / vertrouwelijk / persoonsgegeven / bijzonder persoonsgegeven / geheim (credentials, sleutels). AVG-relevantie noteren.
-3. **Data-flow-diagram** met trust boundaries via `archify` (data-flow): browser/app ↔ ingress ↔ API ↔ DB/IdP/externe API.
-4. **STRIDE per element dat een grens kruist**:
-   - **S**poofing — authenticatie (guardrail-oauth2-oidc, guardrail-jwt)
-   - **T**ampering — integriteit, input-validatie, TLS
-   - **R**epudiation — audit-logging van wie wat deed
-   - **I**nformation disclosure — autorisatie (IDOR), lekken in logs/fouten/URL's, encryptie
-   - **D**enial of service — rate limiting, limieten, timeouts, resource quotas
-   - **E**levation of privilege — rollen, object-level checks, admin-paden, container/K8s-rechten
-5. **Risico** per dreiging: kans (L/M/H) × impact (L/M/H); mitigatie of expliciete acceptatie (acceptatie = ADR, eigenaar = gebruiker).
-6. **Security-acceptatiecriteria** — elke mitigatie wordt een Given/When/Then-criterium in de spec (bv. "Given gebruiker A, When A vraagt factuur van B op, Then 404"). Die worden tests in fase 5.
-7. Koppel aan **OWASP ASVS L2** (web/API) en **MASVS** (mobiel): noteer de relevante requirement-ids.
+## Steps
+1. **Scope** — which spec/feature, which components (web, mobile, API, DB, IdP, third parties, infra).
+2. **Data classification** — per data item: public / internal / confidential / personal data / special-category personal data / secret (credentials, keys). Note GDPR relevance.
+3. **Data-flow diagram** with trust boundaries via `archify` (data flow): browser/app ↔ ingress ↔ API ↔ DB/IdP/external API.
+4. **STRIDE per element that crosses a boundary**:
+   - **S**poofing — authentication (guardrail-oauth2-oidc, guardrail-jwt)
+   - **T**ampering — integrity, input validation, TLS
+   - **R**epudiation — audit logging of who did what
+   - **I**nformation disclosure — authorization (IDOR), leaks in logs/errors/URLs, encryption
+   - **D**enial of service — rate limiting, limits, timeouts, resource quotas
+   - **E**levation of privilege — roles, object-level checks, admin paths, container/K8s permissions
+5. **Risk** per threat: likelihood (L/M/H) × impact (L/M/H); mitigation or explicit acceptance (acceptance = ADR, owner = the user).
+6. **Security acceptance criteria** — every mitigation becomes a Given/When/Then criterion in the spec (e.g. "Given user A, When A requests invoice of B, Then 404"). They become tests in phase 5.
+7. Map to **OWASP ASVS L2** (web/API) and **MASVS** (mobile): note the relevant requirement ids.
 
 ## Output: `docs/security/<feature>-stride.md`
 ```markdown
-# Threat-model: <feature>
-## Scope · ## Data-classificatie (tabel) · ## Diagram (link archify-HTML)
-## Dreigingen
-| id | element | STRIDE | dreiging | kans | impact | mitigatie | criterium | ASVS/MASVS |
-## Geaccepteerde risico's (met ADR-link)
-## Open vragen → decision-gate
+# Threat model: <feature>
+## Scope · ## Data classification (table) · ## Diagram (link to archify HTML)
+## Threats
+| id | element | STRIDE | threat | likelihood | impact | mitigation | criterion | ASVS/MASVS |
+## Accepted risks (with ADR link)
+## Open questions → decision-gate
 ```
 
-## Regels
-- Een feature zonder threat-model gaat niet naar fase 3.
-- "Geen risico" is geen antwoord; minimaal elk STRIDE-type expliciet beoordelen.
-- Bij wijziging van een bestaande feature: threat-model bijwerken met een delta-sectie (komt ook in de PR-template).
+## Rules
+- A feature without a threat model does not go to phase 3.
+- "No risk" is not an answer; assess at least every STRIDE type explicitly.
+- When changing an existing feature: update the threat model with a delta section (also part of the PR template).

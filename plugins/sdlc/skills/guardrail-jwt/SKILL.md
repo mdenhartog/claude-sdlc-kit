@@ -9,28 +9,28 @@ description: >
 
 # Guardrail: JWT
 
-## MUST — validatie (backend)
-- Gebruik een onderhouden library (Python: `PyJWT[crypto]` of `joserfc`; niet zelf parsen).
-- **Algoritme-allowlist** passend bij de IdP (bv. `RS256`/`ES256`/`EdDSA`); `alg` uit de header nooit blind vertrouwen; `none` altijd geweigerd; HS/RS-verwarring onmogelijk maken.
-- Valideer altijd: handtekening, `iss` (exact), `aud` (deze API), `exp`, `nbf`, `iat` (met ≤ 60 s clock skew), en waar relevant `azp`/`scope`/`typ`.
-- Publieke sleutels via JWKS van de IdP, gecachet met TTL; bij onbekende `kid` één keer verversen (rotatie), daarna weigeren.
-- Validatie in één gedeelde dependency (`core/security.py`), gebruikt door elke beveiligde route.
+## MUST — validation (backend)
+- Use a maintained library (Python: `PyJWT[crypto]` or `joserfc`; never parse by hand).
+- **Algorithm allowlist** matching the IdP (e.g. `RS256`/`ES256`/`EdDSA`); never trust `alg` from the header blindly; `none` always rejected; HS/RS confusion impossible.
+- Always validate: signature, `iss` (exact), `aud` (this API), `exp`, `nbf`, `iat` (≤ 60 s clock skew), and where relevant `azp`/`scope`/`typ`.
+- Public keys from the IdP's JWKS, cached with a TTL; on an unknown `kid` refresh once (rotation), then reject.
+- Validation in one shared dependency (`core/security.py`), used by every protected route.
 
-## MUST — uitgifte (alleen als de app zelf tokens uitgeeft, met ADR)
-- Asymmetrische sleutels; private key in een secret store/KMS, nooit in Git of image.
-- Access-tokens kort (5–15 min); refresh-tokens met **rotatie en hergebruikdetectie** (hergebruik ⇒ hele familie intrekken).
-- Sleutelrotatie gepland en gedocumenteerd; oude sleutel blijft in JWKS tot alle tokens verlopen zijn.
+## MUST — issuing (only when the app issues tokens itself, with an ADR)
+- Asymmetric keys; the private key in a secret store/KMS, never in Git or an image.
+- Short access tokens (5–15 min); refresh tokens with **rotation and reuse detection** (reuse ⇒ revoke the whole family).
+- Key rotation planned and documented; the old key stays in the JWKS until all its tokens have expired.
 
 ## NEVER
-- Gevoelige data (PII, rechten die vaak wijzigen) in claims — JWT's zijn leesbaar.
-- Tokens loggen (ook niet gedeeltelijk) of in URL's zetten.
-- Verlopen tokens accepteren "voor het gemak" in een andere omgeving.
+- Sensitive data (PII, frequently changing permissions) in claims — JWTs are readable.
+- Logging tokens (not even partially) or putting them in URLs.
+- Accepting expired tokens "for convenience" in another environment.
 
-## Test-regels (TDD)
-- Tests met lokaal gegenereerde testsleutels: geldig token, verkeerde handtekening, `alg: none`, verkeerde `iss`/`aud`, verlopen, `nbf` in toekomst, onbekende `kid` (JWKS-refresh), ontbrekende scope.
+## Test rules (TDD)
+- Tests with locally generated test keys: valid token, wrong signature, `alg: none`, wrong `iss`/`aud`, expired, `nbf` in the future, unknown `kid` (JWKS refresh), missing scope.
 
-## Automatische check
-- Semgrep `p/jwt` (o.a. `jwt-none-alg`, `unverified-jwt-decode`); gitleaks op private keys.
+## Automatic check
+- Semgrep `p/jwt` (incl. `jwt-none-alg`, `unverified-jwt-decode`); gitleaks for private keys.
 
-## Bron
-Nieuw (kit); RFC 8725 (JWT BCP), OWASP JWT Cheat Sheet.
+## Source
+New (kit); RFC 8725 (JWT BCP), OWASP JWT Cheat Sheet.

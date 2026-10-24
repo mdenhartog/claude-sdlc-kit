@@ -8,30 +8,30 @@ description: >
   change.
 ---
 
-# Mobiel target
+# Mobile target
 
-## Beslisregel (aanbeveling, de gebruiker kiest via decision-gate)
-| Vraag | → Expo/RN | → Capacitor | → alleen PWA |
+## Decision rule (a recommendation; the user chooses via the decision-gate)
+| Question | → Expo/RN | → Capacitor | → PWA only |
 |---|---|---|---|
-| Native gevoel, animaties, performance belangrijk? | ✔ | | |
-| Veel device-API's (camera, BLE, achtergrondtaken, push)? | ✔ | ~ (plugins) | ✗ |
-| Webapp al compleet en moet "ook in de store"? | | ✔ | |
-| Eén UI-codebase voor web en mobiel belangrijkst? | | ✔ | ✔ |
-| Geen store-aanwezigheid nodig? | | | ✔ |
+| Native feel, animations, performance important? | ✔ | | |
+| Many device APIs (camera, BLE, background tasks, push)? | ✔ | ~ (plugins) | ✗ |
+| Web app already complete and must "also be in the store"? | | ✔ | |
+| One UI codebase for web and mobile most important? | | ✔ | ✔ |
+| No store presence needed? | | | ✔ |
 
-## Monorepo (beide routes)
+## Monorepo (both routes)
 ```
-apps/web          # Vite + React (+ capacitor.config.ts bij Capacitor)
-apps/mobile       # Expo Router (alleen bij Expo)
-packages/tokens   # design tokens → Tailwind (web) en NativeWind (mobiel)
-packages/api-client # gegenereerd uit FastAPI OpenAPI (types + Zod)
-packages/core     # gedeelde pure logica (validatie, formatters)
-packages/tsconfig # gedeelde TS-config
+apps/web          # Vite + React (+ capacitor.config.ts for Capacitor)
+apps/mobile       # Expo Router (Expo only)
+packages/tokens   # design tokens → Tailwind (web) and NativeWind (mobile)
+packages/api-client # generated from the FastAPI OpenAPI (types + Zod)
+packages/core     # shared pure logic (validation, formatters)
+packages/tsconfig # shared TS config
 ```
-pnpm workspaces; geen businesslogica dupliceren tussen web en mobiel.
+pnpm workspaces; no duplicated business logic between web and mobile.
 
-## Security-baseline (MASVS)
-Secure storage voor tokens · login via system browser + PKCE · TLS verplicht, pinning volgens threat-model · geen secrets in de bundle · deep links gevalideerd · gevoelige schermen afgeschermd in app-switcher · MobSF-scan per release.
+## Security baseline (MASVS)
+Secure storage for tokens · login via system browser + PKCE · TLS mandatory, pinning per threat model · no secrets in the bundle · validated deep links · sensitive screens hidden in the app switcher · MobSF scan per release · build-time packages proven absent from the bundle (`pnpm run check:mobile-bundle`).
 
 ## Output
-ADR (area `mobile-target`), geactiveerde guardrails: `guardrail-expo-react-native` óf `guardrail-capacitor`, plus `guardrail-maestro`, `guardrail-a11y`, `guardrail-tailwind`, `guardrail-tanstack-query`.
+ADR (area `mobile-target`), activated guardrails: `guardrail-expo-react-native` or `guardrail-capacitor`, plus `guardrail-maestro`, `guardrail-a11y`, `guardrail-tailwind`, `guardrail-tanstack-query`.

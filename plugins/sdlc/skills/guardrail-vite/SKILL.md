@@ -10,33 +10,33 @@ description: >
 # Guardrail: Vite
 
 ## MUST
-- Alleen **niet-geheime** build-time config in `VITE_*`; alles in `import.meta.env.VITE_*` is publiek zichtbaar in de bundle.
-- Runtime-config (API-URL per omgeving) via een `/config.json` die door de container/ingress geserveerd wordt — build once, promote (zelfde image naar staging en productie).
-- Path alias `@` → `/src` in `vite.config.ts` en tsconfig.
-- Productiebuild zonder sourcemaps op de publieke server (of alleen geüpload naar error-tracking).
-- CSP zonder `unsafe-inline`/`unsafe-eval` in productie; nonce/hash waar nodig (zie `references/security.md`).
-- Statische assets met content-hash en lange cache; `index.html` zonder cache.
-- Dependencies: lockfile gecommit, `pnpm audit`/`npm audit` in CI, Renovate/Dependabot voor updates.
+- Only **non-secret** build-time config in `VITE_*`; everything in `import.meta.env.VITE_*` is publicly visible in the bundle.
+- Runtime config (API URL per environment) via a `/config.json` served by the container/ingress — build once, promote (the same image goes to staging and production).
+- Path alias `@` → `./src` in `vite.config.ts` and tsconfig.
+- Production build without source maps on the public server (or only uploaded to error tracking).
+- CSP without `unsafe-inline`/`unsafe-eval` in production; nonce/hash where needed (see `references/security.md` and `apps/web/nginx.conf`).
+- Static assets with a content hash and long caching; `index.html` not cached.
+- Dependencies: lockfile committed, `pnpm run audit` in CI, Renovate for updates.
 
 ## NEVER
-- `process.env` in client-code.
-- API-keys, client secrets of tokens in `.env`-bestanden die in de bundle komen.
-- `define` gebruiken om geheimen in te bakken.
-- Third-party scripts van CDN zonder Subresource Integrity.
+- `process.env` in client code.
+- API keys, client secrets or tokens in `.env` files that end up in the bundle.
+- `define` to bake secrets into the build.
+- Third-party scripts from a CDN without Subresource Integrity.
 
-## Security-regels
-- Security-headers op de webserver/ingress: CSP, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`.
-- `.env*` in `.gitignore` behalve `.env.example`; gitleaks in pre-commit.
+## Security rules
+- Security headers at the web server/ingress: CSP, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+- `.env*` in `.gitignore` except `.env.example`; gitleaks in pre-commit.
 
-## Test-regels (TDD)
-- Build-test in CI: `vite build` + check dat de bundle geen strings bevat die op secrets lijken (gitleaks op `dist/`).
-- Playwright-test die de CSP-header controleert tegen de prod-like container.
+## Test rules (TDD)
+- Build test in CI: `vite build` + gitleaks on `dist/`.
+- A Playwright test that checks the CSP header against the prod-like container (template: `e2e/home.spec.ts`).
 
-## Automatische check
-- gitleaks op `dist/`; `knip`; bundle-size budget (`rollup-plugin-visualizer` of size-limit) als CI-gate.
+## Automatic check
+- gitleaks; `knip`; a bundle-size budget (size-limit) as a CI gate once the app grows.
 
-## Referenties
+## References
 `references/security.md` — env vars, CSP, dependency security.
 
-## Bron
+## Source
 react-frontend-expert §Non-Negotiables 3 (secrets, CSP, audit), §Quick Decision Rules (config/env); references/security.md §4–6.

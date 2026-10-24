@@ -6,8 +6,8 @@ paths:
   - ".github/workflows/**"
 ---
 
-# Infra-regels (alleen geladen bij werk aan deploy, Dockerfiles, compose of CI)
+# Infra rules (loaded only when working on deploy, Dockerfiles, compose or CI)
 
-- Laad guardrail-docker, guardrail-compose, guardrail-kubernetes, guardrail-helm en guardrail-tls-certificates waar van toepassing.
-- Eerst de check (hadolint, Trivy, kubeconform, kube-linter, checkov, helm test), dan de config.
-- Geen secrets in Git; productie alleen via GitOps-PR na expliciet akkoord.
+- Load guardrail-docker, guardrail-compose, guardrail-kubernetes, guardrail-helm and guardrail-tls-certificates where applicable.
+- The check first (hadolint, Trivy, kubeconform, kube-linter, checkov, helm test), then the config.
+- No secrets in Git; production only through a GitOps PR after explicit approval.

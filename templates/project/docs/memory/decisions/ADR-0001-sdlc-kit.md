@@ -1,6 +1,6 @@
 ---
 id: ADR-0001
-title: Ontwikkelproces: claude-sdlc-kit
+title: Development process: claude-sdlc-kit
 status: accepted
 area: process
 tags: [sdlc, tdd, security]
@@ -8,15 +8,15 @@ date: {{DATE}}
 guardrails: []
 ---
 ## Context
-Het project wordt gebouwd met Claude Code en moet test-driven, secure by design en onderhoudbaar zijn, met besluiten die vastgelegd en terugvindbaar zijn.
+The project is built with Claude Code and must be test-driven, secure by design and maintainable, with decisions that are recorded and easy to find.
 
-## Besluit
-We volgen de SDLC van de claude-sdlc-kit (plugin `sdlc`, versie {{KIT_VERSION}}): spec → threat-model → ontwerp → units → TDD → challenge → verify → PR → release, met de guardrails uit de root-CLAUDE.md.
+## Decision
+We follow the SDLC of the claude-sdlc-kit (plugin `sdlc`, version {{KIT_VERSION}}): spec → threat model → design → (optional) prototype → units → TDD → challenge → verify → PR → release, with the guardrails listed in the root CLAUDE.md. All artefacts are written in English.
 
-## Gevolgen
-- Elke feature heeft een spec, threat-model en plan in `docs/`.
-- Hooks dwingen TDD, branch-werk en dependency-guardrails af.
-- Afwijken van een fase of guardrail vraagt een nieuw ADR.
+## Consequences
+- Every feature has a spec, threat model and plan in `docs/`.
+- Hooks enforce TDD, branch-based work and dependency guardrails.
+- Deviating from a phase or guardrail requires a new ADR.
 
-## Alternatieven
-- Ad-hoc werken met losse prompts — afgewezen: niet herhaalbaar, geen borging van security en tests.
+## Alternatives
+- Ad-hoc work with loose prompts — rejected: not repeatable, no assurance of security and tests.

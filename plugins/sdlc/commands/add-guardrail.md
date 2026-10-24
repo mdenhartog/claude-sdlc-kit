@@ -1,10 +1,10 @@
 ---
 description: Create (or rebuild after a major upgrade) a coding guardrail for a new language, framework, tool, identity provider or external system.
-argument-hint: "<naam, bv. go | kotlin | keycloak | stripe | postgresql>"
+argument-hint: "<name, e.g. go | kotlin | keycloak | stripe | postgresql>"
 ---
 
-Maak een guardrail voor "$ARGUMENTS" met de skill `guardrail-author`: intake → onderzoek (actuele officiële docs en OWASP) → genereren in de vaste opbouw → overlapcheck → rondetafel → evals (3 scenario's) → registreren in de catalogus en in de CLAUDE.md van dit project.
+Create a guardrail for "$ARGUMENTS" with the skill `guardrail-author`: intake → research (current official docs and OWASP) → generate in the fixed structure → overlap check → round table → evals (3 scenarios) → register in the catalog, `deps-map.json` and this project's CLAUDE.md.
 
-Bestaat `guardrail-$ARGUMENTS` al: behandel het als herziening (rebuild), vraag naar de nieuwe versie en vat de verschillen samen.
+If `guardrail-$ARGUMENTS` already exists: treat it as a revision (rebuild), ask for the new version and summarise the differences.
 
-De guardrail komt in de kit-repo (`claude-sdlc-kit`, `plugins/sdlc/skills/`); open daar een branch en PR. Werk je niet in de kit-repo, vraag dan het pad naar de lokale clone.
+The guardrail goes into the kit repository (`claude-sdlc-kit`, `plugins/sdlc/skills/`), written in English; open a branch and a PR there. If you are not working in the kit repository, ask for the path to the local clone.

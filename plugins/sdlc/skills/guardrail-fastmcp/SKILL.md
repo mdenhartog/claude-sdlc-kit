@@ -6,28 +6,28 @@ description: >
   CLAUDE.md lists guardrail-fastmcp as active and you build or review an MCP server.
 ---
 
-# Guardrail: FastMCP (optioneel)
+# Guardrail: FastMCP (optional)
 
 ## MUST
-- Server in `app/mcp/server.py` met lifespan voor gedeelde resources (DB, http-client); tools in `app/mcp/tools/`, resources in `app/mcp/resources/`.
-- `@mcp.tool` met Pydantic input-schema; `@mcp.resource("entity://{id}/aspect")` alleen voor read-only data.
-- Keuze tool vs resource vs FastAPI-endpoint volgens de beslistabel in `references/fastmcp.md`.
-- Transport: `stdio` lokaal; `streamable_http` voor remote multi-client (met auth).
-- Fouten via de gedeelde error-helper, nooit stacktraces naar de client.
+- Server in `app/mcp/server.py` with a lifespan for shared resources (DB, HTTP client); tools in `app/mcp/tools/`, resources in `app/mcp/resources/`.
+- `@mcp.tool` with a Pydantic input schema; `@mcp.resource("entity://{id}/aspect")` only for read-only data.
+- Choose tool vs resource vs FastAPI endpoint with the decision table in `references/fastmcp.md`.
+- Transport: `stdio` locally; `streamable_http` for remote multi-client use (with auth).
+- Errors through the shared error helper, never stack traces to the client.
 
 ## NEVER
-- Tools die meer rechten hebben dan de aanroepende gebruiker.
-- Onbegrensde resultaten (altijd paginatie/limiet).
+- Tools with more rights than the calling user.
+- Unbounded results (always pagination/limit).
 
-## Security-regels
-- Remote transport alleen met OAuth2 (guardrail-oauth2-oidc) en TLS.
-- Tool-beschrijvingen bevatten geen instructies die een LLM kunnen misleiden; input altijd valideren (tool poisoning, prompt injection via resources).
+## Security rules
+- Remote transport only with OAuth2 (guardrail-oauth2-oidc) and TLS.
+- Tool descriptions contain no instructions that could mislead an LLM; always validate input (tool poisoning, prompt injection via resources).
 
-## Test-regels (TDD)
-- Per tool: geldige input, ongeldige input, autorisatie-weigering; in-memory client voor tests.
+## Test rules (TDD)
+- Per tool: valid input, invalid input, authorization denial; an in-memory client for tests.
 
-## Referenties
-`references/fastmcp.md` — volledige setup, tools, resources, transport, naming, kwaliteitschecklist.
+## References
+`references/fastmcp.md` — full setup, tools, resources, transport, naming, quality checklist.
 
-## Bron
+## Source
 python-backend-expert §Quick Decision Rules (MCP); references/fastmcp.md.

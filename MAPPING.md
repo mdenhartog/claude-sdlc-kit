@@ -1,46 +1,46 @@
-# MAPPING — waar de Ignite expert-skills naartoe zijn gegaan
+# MAPPING — where the Ignite expert skills went
 
-`python-backend-expert` en `react-frontend-expert` uit Ignite.io zijn opgesplitst in losse guardrails en bestaan niet meer in de kit. Elke regel heeft precies één nieuwe plek.
+`python-backend-expert` and `react-frontend-expert` from Ignite.io were split into separate guardrails and no longer exist in the kit. Every rule has exactly one new home.
 
-## SKILL.md-secties
+## SKILL.md sections
 
-| Bron | Sectie | Nieuwe plek |
+| Source | Section | New location |
 |---|---|---|
-| python-backend-expert | Version Policy, Stack | `guardrail-python` (Scope & versies); optionele pakketten → eigen optionele guardrails |
-| python-backend-expert | PEP Compliance, Tooling (ruff/mypy), Import Ordering | `guardrail-python` (MUST, Automatische check — mypy vervangen door pyright strict) |
-| python-backend-expert | Project Structure | `guardrail-fastapi` (Structuur); `app/agents` → `guardrail-pydantic-ai`; `app/mcp` → `guardrail-fastmcp` |
-| python-backend-expert | Non-Negotiable 1 Typing | `guardrail-python`; Pydantic-deel → `guardrail-pydantic`; SQLAlchemy-deel → `guardrail-sqlalchemy-alembic` |
+| python-backend-expert | Version Policy, Stack | `guardrail-python` (Scope & versions); optional packages → their own optional guardrails |
+| python-backend-expert | PEP Compliance, Tooling (ruff/mypy), Import Ordering | `guardrail-python` (MUST, Automatic check — mypy replaced by pyright strict) |
+| python-backend-expert | Project Structure | `guardrail-fastapi` (Structure); `app/agents` → `guardrail-pydantic-ai`; `app/mcp` → `guardrail-fastmcp` |
+| python-backend-expert | Non-Negotiable 1 Typing | `guardrail-python`; Pydantic part → `guardrail-pydantic`; SQLAlchemy part → `guardrail-sqlalchemy-alembic` |
 | python-backend-expert | Non-Negotiable 2 Async | `guardrail-fastapi` + `guardrail-sqlalchemy-alembic` |
-| python-backend-expert | Non-Negotiable 3 Error Handling | `guardrail-python` (hiërarchie) + `guardrail-fastapi` (HTTP-mapping) |
+| python-backend-expert | Non-Negotiable 3 Error Handling | `guardrail-python` (hierarchy) + `guardrail-fastapi` (HTTP mapping) |
 | python-backend-expert | Non-Negotiable 4 Logging | `guardrail-python` |
-| python-backend-expert | Non-Negotiable 5 Langfuse ("ALWAYS") | `guardrail-langfuse` — nu **optioneel** |
+| python-backend-expert | Non-Negotiable 5 Langfuse ("ALWAYS") | `guardrail-langfuse` — now **optional** |
 | python-backend-expert | Non-Negotiable 6 Docstrings | `guardrail-python` |
-| python-backend-expert | Non-Negotiable 7 Test & Import Maintenance | `guardrail-python` (Test-regels) + `guardrail-pydantic` (validators) + `guardrail-pytest` |
+| python-backend-expert | Non-Negotiable 7 Test & Import Maintenance | `guardrail-python` (Test rules) + `guardrail-pydantic` (validators) + `guardrail-pytest` |
 | python-backend-expert | Mapping params onto third-party settings | `guardrail-pydantic-ai` |
 | python-backend-expert | Celery Retry-Exhaustion | `guardrail-celery` |
-| python-backend-expert | Patterns & Anti-patterns | `guardrail-python` (algemeen), `guardrail-fastapi` (DI, idempotency, paginatie), `guardrail-pydantic` (`extra='forbid'`), `guardrail-sqlalchemy-alembic` (Column, loader-constante, registratielijst) |
-| python-backend-expert | Code Generation Patterns | `sdlc-flow` + `spec-decomposition` (alle lagen per unit, test-first) |
-| python-backend-expert | Quick Decision Rules | verdeeld over fastapi / pydantic / sqlalchemy-alembic / pytest / apscheduler / fastmcp / pydantic-ai |
-| react-frontend-expert | Stack | `guardrail-typescript` + `guardrail-react` (versies: altijd laatste stabiele, check bij init); Ignite-specifieke libs (react-select, fullcalendar, phone-input) vervallen — via `/sdlc:add-guardrail` per project |
+| python-backend-expert | Patterns & Anti-patterns | `guardrail-python` (general), `guardrail-fastapi` (DI, idempotency, pagination), `guardrail-pydantic` (`extra='forbid'`), `guardrail-sqlalchemy-alembic` (Column, loader constant, registration list) |
+| python-backend-expert | Code Generation Patterns | `sdlc-flow` + `spec-decomposition` (all layers per unit, test first) |
+| python-backend-expert | Quick Decision Rules | spread over fastapi / pydantic / sqlalchemy-alembic / pytest / apscheduler / fastmcp / pydantic-ai |
+| react-frontend-expert | Stack | `guardrail-typescript` + `guardrail-react` (versions: always latest compatible, checked at init); Ignite-specific libs (react-select, fullcalendar, phone input) dropped — add per project via `/sdlc:add-guardrail` |
 | react-frontend-expert | TypeScript Standards | `guardrail-typescript` |
-| react-frontend-expert | React Standards (components, hooks, state, imports) | `guardrail-react`; fetch/uploads → `guardrail-tanstack-query` |
+| react-frontend-expert | React Standards (components, hooks, state, imports) | `guardrail-react`; fetching/uploads → `guardrail-tanstack-query` |
 | react-frontend-expert | Project Structure | `guardrail-react` + `guardrail-tanstack-query` (api/) + `guardrail-react-router` (router/) |
 | react-frontend-expert | Non-Negotiable 1 TS Strict | `guardrail-typescript` |
-| react-frontend-expert | Non-Negotiable 2 Accessibility | `guardrail-a11y` (opgewaardeerd naar WCAG 2.2 AA) |
-| react-frontend-expert | Non-Negotiable 3 Security | `guardrail-react` (XSS, CSRF, tokens, redirect) + `guardrail-vite` (secrets, CSP, audit) + `guardrail-oauth2-oidc` (tokenopslag/BFF) |
+| react-frontend-expert | Non-Negotiable 2 Accessibility | `guardrail-a11y` (upgraded to WCAG 2.2 AA) |
+| react-frontend-expert | Non-Negotiable 3 Security | `guardrail-react` (XSS, CSRF, tokens, redirect) + `guardrail-vite` (secrets, CSP, audit) + `guardrail-oauth2-oidc` (token storage/BFF) |
 | react-frontend-expert | Non-Negotiable 4 Error Handling | `guardrail-react` + `guardrail-tanstack-query` (interceptors) |
 | react-frontend-expert | Non-Negotiable 5 Performance | `guardrail-react` |
-| react-frontend-expert | Non-Negotiable 6 Backend-Contract | `guardrail-tanstack-query` |
+| react-frontend-expert | Non-Negotiable 6 Backend Contract | `guardrail-tanstack-query` |
 | react-frontend-expert | Non-Negotiable 7 Component Docs | `guardrail-react` |
 | react-frontend-expert | Non-Negotiable 8 Safe Verification Workflow | `git-workflow` |
 | react-frontend-expert | Non-Negotiable 9 Copy Fidelity | `guardrail-react` + `guardrail-vitest-rtl` |
 | react-frontend-expert | Patterns & Anti-patterns | `guardrail-react`, `guardrail-typescript`, `guardrail-tanstack-query`, `guardrail-react-router` |
 | react-frontend-expert | Code Generation Rules | `sdlc-flow` + `spec-decomposition` |
-| react-frontend-expert | Quick Decision Rules | verdeeld over react / tanstack-query / react-router / a11y / vitest-rtl |
+| react-frontend-expert | Quick Decision Rules | spread over react / tanstack-query / react-router / a11y / vitest-rtl |
 
-## Referentiebestanden (automatisch gesplitst per `##`-sectie)
+## Reference files (split automatically per `##` section)
 
-| Bronbestand | Sectie | Nieuwe plek |
+| Source file | Section | New location |
 |---|---|---|
 | `python-backend-expert/references/fastmcp.md` | Installation (add to requirements.txt) | `guardrail-fastmcp/references/fastmcp.md` |
 | `python-backend-expert/references/fastmcp.md` | Project structure (layer-based, alongside the existing app/) | `guardrail-fastmcp/references/fastmcp.md` |

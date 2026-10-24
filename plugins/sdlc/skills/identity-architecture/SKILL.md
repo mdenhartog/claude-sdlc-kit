@@ -9,29 +9,29 @@ description: >
   when the identity setup must change.
 ---
 
-# Identity-architectuur
+# Identity architecture
 
-## Vragen die (via decision-gate) beantwoord moeten worden
-1. **Gebruikers** — wie logt in (medewerkers, klanten, partners, machines)? Bestaande directory (Entra ID / Google Workspace)? Self-service registratie?
+## Questions to answer (via the decision-gate)
+1. **Users** — who signs in (employees, customers, partners, machines)? Existing directory (Entra ID / Google Workspace)? Self-service registration?
 2. **IdP** —
-   | Optie | Wanneer | Let op |
+   | Option | When | Watch out |
    |---|---|---|
-   | Keycloak (self-hosted) | volledige controle, data in eigen cluster, geen licentiekosten | zelf beheren, patchen, HA; realm als code |
-   | Okta / Auth0 | snel, enterprise-features, weinig beheer | kosten per gebruiker, vendor lock-in, data-locatie |
-   | Entra ID | organisatie draait al op Microsoft 365 | B2C/External ID voor klanten apart |
-   | Zitadel / Authentik | open source, lichter dan Keycloak | kleinere community |
-   Aanbeveling standaard: **Keycloak** bij eigen K8s en medewerkers/klanten in eigen beheer; **Entra ID** als het om interne medewerkers in een M365-organisatie gaat.
-3. **Web-client** — **BFF met sessiecookie** (aanbevolen) of pure SPA met tokens in geheugen (alleen met reden).
-4. **Mobiel** — Authorization Code + PKCE via system browser; tokens in secure storage; biometrie als ontgrendeling van de lokale sessie (optioneel).
-5. **API's** — access-tokens met audience per API; service-to-service via client-credentials of workload identity; mTLS intern als het threat-model dat vraagt.
-6. **Autorisatie** — RBAC (rollen in token) voor grofmazig, object-level checks in de service; ABAC/policy-engine (OPA/Cedar) alleen bij complexe regels.
-7. **Multi-tenancy** — geen / tenant-claim in token + rij-filter / aparte realms of databases.
-8. **MFA & sessiebeleid** — verplicht voor wie? idle- en absolute timeout; step-up voor gevoelige acties.
-9. **Sleutels & certificaten** — signing keys bij de IdP met rotatie; TLS via cert-manager; pinning op mobiel ja/nee.
-10. **Lokaal & test** — Keycloak-container in compose met test-realm (ook als productie Okta is: of Okta-dev-tenant).
+   | Keycloak (self-hosted) | full control, data in your own cluster, no licence costs | you operate, patch and run it HA; realm as code |
+   | Okta / Auth0 | fast, enterprise features, little operations | cost per user, vendor lock-in, data location |
+   | Entra ID | the organisation already runs on Microsoft 365 | B2C/External ID for customers is separate |
+   | Zitadel / Authentik | open source, lighter than Keycloak | smaller community |
+   Default recommendation: **Keycloak** with your own Kubernetes and employees/customers under your own control; **Entra ID** for internal employees in a Microsoft 365 organisation.
+3. **Web client** — **BFF with a session cookie** (recommended) or a pure SPA with tokens in memory (only with a reason).
+4. **Mobile** — Authorization Code + PKCE via the system browser; tokens in secure storage; biometrics as unlock of the local session (optional).
+5. **APIs** — access tokens with an audience per API; service-to-service via client credentials or workload identity; internal mTLS when the threat model asks for it.
+6. **Authorization** — RBAC (roles in the token) for coarse-grained, object-level checks in the service; ABAC/policy engine (OPA/Cedar) only for complex rules.
+7. **Multi-tenancy** — none / tenant claim in the token + row filter / separate realms or databases.
+8. **MFA and session policy** — mandatory for whom? idle and absolute timeout; step-up for sensitive actions.
+9. **Keys and certificates** — signing keys at the IdP with rotation; TLS via cert-manager; pinning on mobile yes/no.
+10. **Local and test** — a Keycloak container in compose with a test realm (also when production uses Okta: or an Okta dev tenant).
 
 ## Output
-- ADR's in app-memory (area `identity`): één per onderwerp (IdP, client-patroon, autorisatiemodel, tenancy).
-- archify-sequencediagram van de loginflow per client (web, mobiel, service).
-- Guardrails geactiveerd: `guardrail-oauth2-oidc`, `guardrail-jwt`, `guardrail-tls-certificates`, plus `guardrail-<idp>` — bestaat die nog niet, dan direct `/sdlc:add-guardrail <idp>`.
-- Threat-model bijgewerkt (spoofing / elevation of privilege).
+- ADRs in app-memory (area `identity`): one per topic (IdP, client pattern, authorization model, tenancy).
+- An archify sequence diagram of the login flow per client (web, mobile, service).
+- Guardrails activated: `guardrail-oauth2-oidc`, `guardrail-jwt`, `guardrail-tls-certificates`, plus `guardrail-<idp>` — if it does not exist yet, run `/sdlc:add-guardrail <idp>` straight away.
+- Threat model updated (spoofing / elevation of privilege).

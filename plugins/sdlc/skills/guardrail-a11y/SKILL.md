@@ -7,29 +7,29 @@ description: >
   CLAUDE.md lists guardrail-a11y as active.
 ---
 
-# Guardrail: Toegankelijkheid (WCAG 2.2 AA)
+# Guardrail: Accessibility (WCAG 2.2 AA)
 
 ## MUST — web
-- Semantische HTML eerst: `button`, `nav`, `main`, `header`, `footer`, `section`, headings in volgorde.
-- Elk interactief element heeft een toegankelijke naam; inputs gekoppeld aan `<label htmlFor>`; `useId()` voor stabiele ids.
-- Afbeeldingen met `alt` (leeg voor decoratief); iconen met `aria-hidden` of `aria-label`.
-- Custom patronen met juiste `role`, `aria-expanded`, `aria-controls`; dialogen vangen focus en sluiten op Escape.
-- Volledig bedienbaar met toetsenbord; logische focusvolgorde; zichtbare `:focus-visible`.
-- Contrast ≥ 4.5:1 (tekst) en ≥ 3:1 (UI-componenten); kleur nooit als enige drager.
-- Datum/tijd via `Intl.DateTimeFormat`; taal (`lang`) gezet.
-- `prefers-reduced-motion` gerespecteerd.
+- Semantic HTML first: `button`, `nav`, `main`, `header`, `footer`, `section`, headings in order.
+- Every interactive element has an accessible name; inputs linked to `<label htmlFor>`; `useId()` for stable ids.
+- Images with `alt` (empty for decorative); icons with `aria-hidden` or `aria-label`.
+- Custom patterns with the correct `role`, `aria-expanded`, `aria-controls`; dialogs trap focus and close on Escape.
+- Fully operable by keyboard; logical focus order; visible `:focus-visible`.
+- Contrast ≥ 4.5:1 (text) and ≥ 3:1 (UI components); colour never the only carrier.
+- Dates/times via `Intl.DateTimeFormat`; the page `lang` is set.
+- `prefers-reduced-motion` respected.
 
-## MUST — mobiel (RN/Expo, Capacitor)
-- `accessibilityLabel`, `accessibilityRole`, `accessibilityState` op interactieve elementen.
-- Touch targets ≥ 44×44 pt; Dynamic Type / font scaling werkt zonder afkapping.
-- Test met VoiceOver (iOS) en TalkBack (Android) voor kernreizen.
+## MUST — mobile (RN/Expo, Capacitor)
+- `accessibilityLabel`, `accessibilityRole`, `accessibilityState` on interactive elements.
+- Touch targets ≥ 44×44 pt; Dynamic Type / font scaling works without truncation.
+- Test the key journeys with VoiceOver (iOS) and TalkBack (Android).
 
 ## NEVER
-`outline: none` zonder vervanging · `div` met `onClick` als knop · placeholder als enige label · auto-playing media zonder pauze · tijdslimieten zonder verlenging.
+`outline: none` without a replacement · a `div` with `onClick` as a button · a placeholder as the only label · auto-playing media without pause · time limits without extension.
 
-## Automatische check
-- `eslint-plugin-jsx-a11y` (web), `eslint-plugin-react-native-a11y` (mobiel).
-- `axe-core` op componenten via de helper `src/test/axe.ts` (`color-contrast` uit in jsdom; contrast toetst Playwright); `@axe-core/playwright` op pagina's; Vercel `web-design-guidelines`-review in fase 7.
+## Automatic check
+- `eslint-plugin-jsx-a11y` (web), `eslint-plugin-react-native-a11y` (mobile).
+- `axe-core` on components via the helper `src/test/axe.ts` (`color-contrast` off in jsdom; Playwright checks contrast); `@axe-core/playwright` on pages; the Vercel `web-design-guidelines` review in phase 7; token contrast test in `packages/tokens`.
 
-## Bron
-react-frontend-expert §Non-Negotiables 2 (WCAG 2.1 AA → opgewaardeerd naar 2.2), §Patterns (`useId`), §Quick Decision Rules (modal, date, icon).
+## Source
+react-frontend-expert §Non-Negotiables 2 (WCAG 2.1 AA → upgraded to 2.2), §Patterns (`useId`), §Quick Decision Rules (modal, date, icon).

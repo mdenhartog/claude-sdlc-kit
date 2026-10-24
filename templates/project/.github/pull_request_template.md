@@ -1,29 +1,30 @@
-## Wat en waarom
-<!-- één alinea; link naar de spec -->
+## What and why
+<!-- one paragraph; link to the spec -->
 Spec: `docs/specs/…` · Plan: `docs/plans/…`
 
-## Besluiten
-<!-- ADR's die deze PR volgt of toevoegt (docs/memory/decisions/…) -->
+## Decisions
+<!-- ADRs this PR follows or adds (docs/memory/decisions/…) -->
 
-## Threat-model-delta
-<!-- nieuwe/gewijzigde dreigingen en mitigaties, of "geen wijziging aan trust boundaries" met reden -->
+## Threat-model delta
+<!-- new/changed threats and mitigations, or "no change to trust boundaries" with the reason -->
 
-## Units in deze PR
+## Units in this PR
 | Unit | Criteria | Tests | Status |
 |---|---|---|---|
 
-## Testbewijs
-- [ ] Tests aantoonbaar eerst rood, daarna groen (zie commits `test:` → `feat:`)
+## Test evidence
+- [ ] Tests demonstrably red first, then green (see commits `test:` → `feat:`)
 - [ ] Backend: ruff, pyright, bandit, pytest (coverage ≥ 90 %)
-- [ ] Web/mobiel: eslint, tsc, vitest (coverage ≥ 90 %), knip
-- [ ] E2E: Playwright mobiel/tablet/desktop + axe; Maestro (bij mobiel)
+- [ ] Web/mobile: eslint, tsc, vitest (coverage ≥ 90 %), knip, `pnpm run audit`
+- [ ] E2E: Playwright mobile/tablet/desktop + axe; Maestro (for mobile)
+- [ ] GxP-relevant: GAMP 5 scenarios executed, evidence package attached (`validation/packages/…`)
 
 ## Screenshots
-| Mobiel | Tablet | Desktop |
+| Mobile | Tablet | Desktop |
 |---|---|---|
 
-## Challenge (red-vs-blue)
-<!-- samenvatting red-team / security-reviewer / code-reviewer; geen open Critical/High -->
+## Challenge (red vs blue)
+<!-- summary of red-team / security-reviewer / code-reviewer; no open Critical/High -->
 
-## Cleanup-gate
-<!-- rapport: dode code, complexiteit, duplicatie, ASSUMPTION-markers, memory-budget -->
+## Cleanup gate
+<!-- report: dead code, complexity, duplication, ASSUMPTION markers, memory budget -->

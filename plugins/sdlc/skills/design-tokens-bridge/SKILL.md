@@ -1,28 +1,28 @@
 ---
 name: design-tokens-bridge
 description: >
-  Converts the design system produced by the ui-ux-pro-max skill (style, palette, typography,
-  spacing, radius, shadows, motion) into one token source in packages/tokens and generates the
-  Tailwind theme for web/Capacitor and the NativeWind/React Native theme for Expo, with light and
-  dark modes and contrast checks. Use in SDLC phase 3 after the design system is chosen, and
-  whenever a token must be added or changed.
+  Converts the design system produced by the ui-ux-pro-max skill (or an approved clickable
+  prototype) — style, palette, typography, spacing, radius, shadows, motion — into one token source
+  in packages/tokens and generates the Tailwind theme for web/Capacitor and the NativeWind/React
+  Native theme for Expo, with light and dark modes and contrast tests. Use in SDLC phase 3 after
+  the design system is chosen, and whenever a token must be added or changed.
 ---
 
-# Design-tokens-bridge
+# Design tokens bridge
 
-> Deze skill bevat **geen eigen designregels**. Richting en keuzes komen uit `ui-ux-pro-max` (design-system) en `frontend-design` (esthetiek); deze skill vertaalt ze alleen naar code.
+> This skill holds **no design rules of its own**. Direction and choices come from `ui-ux-pro-max` (design system), `frontend-design` (aesthetics) and an approved prototype; this skill only translates them into code.
 
-## Werkwijze
-1. **Design-system kiezen** (eerste feature van een project): laat `ui-ux-pro-max` drie richtingen voorstellen op basis van product, doelgroep en merk; de gebruiker kiest via `decision-gate` (area `design-system`). Leg vast als ADR.
-2. **Tokenbron schrijven**: `packages/tokens/tokens.json` in W3C Design Tokens-formaat:
-   - `color` — semantisch (`surface`, `surface-raised`, `text`, `text-muted`, `primary`, `primary-contrast`, `danger`, `success`, `focus`), elk met `light` en `dark`
-   - `font` — families, schaal (`xs`…`4xl`), gewichten, line-heights
-   - `space`, `radius`, `shadow`, `motion` (duur, easing), `breakpoint`
-3. **Genereren** (script `packages/tokens/build.ts`):
-   - web: CSS-variabelen + Tailwind-theme (`@theme` bij Tailwind v4, `tailwind.preset.ts` bij v3)
-   - mobiel: `nativewind`-preset + `theme.ts` voor React Native
-4. **Controleren**: contrastratio's van tekst/achtergrond-paren (≥ 4.5:1, UI ≥ 3:1) in een test; test faalt bij overtreding.
-5. **Gebruik afdwingen**: guardrail-tailwind (geen arbitrary values).
+## Way of working
+1. **Choose the design system** (first feature of a project): let `ui-ux-pro-max` propose three directions based on product, audience and brand; the user picks via the `decision-gate` (area `design-system`). Record it as an ADR. With an approved prototype (phase 3a), take the tokens from its hand-off.
+2. **Write the token source**: `packages/tokens/tokens.json`:
+   - `color` — semantic (`surface`, `surface-raised`, `text`, `text-muted`, `primary`, `primary-contrast`, `danger`, `success`, `focus`), each with `light` and `dark`
+   - `font` — families (`sans`, `display`), `radius`, and `contrastPairs` to test
+   - extend with `space`, `shadow`, `motion` and `breakpoint` when the design system needs them
+3. **Generate** (`node packages/tokens/build.mjs`):
+   - web: `tokens.css` with a Tailwind v4 `@theme` block and dark-mode overrides
+   - mobile: `theme.native.json` for React Native / NativeWind
+4. **Check**: `contrast.test.mjs` tests every pair in `contrastPairs` (≥ 4.5:1) in light and dark; `build.mjs --check` fails when the generated files are stale (pre-commit + CI).
+5. **Enforce usage**: guardrail-tailwind (no arbitrary values).
 
-## Een token toevoegen of wijzigen
-Nieuwe behoefte ⇒ eerst token in `tokens.json` (met reden in de PR) ⇒ genereren ⇒ gebruiken. Een tokenwijziging die de look verandert = design-ADR (supersede).
+## Adding or changing a token
+New need ⇒ first a token in `tokens.json` (with the reason in the PR) ⇒ generate ⇒ use it. A token change that alters the look = a design ADR (supersede).

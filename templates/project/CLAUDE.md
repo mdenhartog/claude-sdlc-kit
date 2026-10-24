@@ -1,32 +1,36 @@
 # {{PROJECT_NAME}}
 
-Gebouwd met de claude-sdlc-kit. Werk altijd via de skill `sdlc-flow` — start een feature met `/sdlc:feature <naam>`.
+Built with the claude-sdlc-kit. Always work through the skill `sdlc-flow` — start a feature with `/sdlc:feature <name>`.
+
+## Language
+All project artefacts are written in English: code, comments, docs, specs, ADRs, test scenarios, validation evidence, commit messages and PRs.
 
 ## Stack
 - Backend: Python + FastAPI (uv) — `backend/`
 - Web: Vite + React + TypeScript + Tailwind — `apps/web/`
-- Mobiel: {{MOBILE_TARGET}}
-- Gedeeld: `packages/tokens` (design tokens)
-- Lokaal: `docker compose --profile dev up` · productie: Kubernetes via Helm + Argo CD (`deploy/`)
+- Mobile: {{MOBILE_TARGET}}
+- Shared: `packages/tokens` (design tokens)
+- Local: `docker compose --profile dev up` · production: Kubernetes via Helm + Argo CD (`deploy/`)
 
-## Actieve guardrails
+## Active guardrails
 {{ACTIVE_GUARDRAILS}}
 
-Laad een guardrail pas als je code van dat type aanraakt. Nieuwe taal/framework/systeem: `/sdlc:add-guardrail <naam>`.
+Load a guardrail only when you touch code of that type. New language/framework/system: `/sdlc:add-guardrail <name>`.
 
-## Geheugen
-- Besluiten en kennis staan in `docs/memory/` (skill `app-memory`): lees eerst `docs/memory/index.md`, daarna alleen de 1–3 relevante items.
-- Dit bestand blijft ≤ 60 regels; details horen in `docs/memory/` of in de `CLAUDE.md` van een map.
+## Memory
+- Decisions and knowledge live in `docs/memory/` (skill `app-memory`): read `docs/memory/index.md` first, then only the 1–3 relevant items.
+- This file stays ≤ 60 lines; details belong in `docs/memory/` or in a folder's own `CLAUDE.md`.
 
-## Harde regels
-1. TDD: eerst een falende test (de TDD-guard-hook dwingt dit af).
-2. Contract of gedrag verandert ⇒ `rebuild-not-patch`, geen flags of bijgeplakte parameters.
-3. Een keuze zonder ADR ⇒ `decision-gate`; nooit stil kiezen.
-4. Secure by design; geen secrets in code, logs of URL's.
-5. Nooit committen op `main`; één worktree per unit (`git-workflow`).
+## Hard rules
+1. TDD: a failing test first (the TDD-guard hook enforces this).
+2. Contract or behaviour changes ⇒ `rebuild-not-patch`, no flags or bolted-on parameters.
+3. A choice without an ADR ⇒ `decision-gate`; never choose silently.
+4. Secure by design; no secrets in code, logs or URLs.
+5. Never commit on `main`; one worktree per unit (`git-workflow`).
 
-## Commando's
-- Backend-tests: `cd backend && uv run pytest`
-- Web-tests: `pnpm --filter web test`
-- E2E: `docker compose --profile prod-like up -d --build` en daarna `pnpm --filter web e2e`
-- Alles controleren: `/sdlc:verify`
+## Commands
+- Backend tests: `cd backend && uv run pytest`
+- Web tests: `pnpm --filter web test`
+- E2E: `docker compose --profile prod-like up -d --build --wait`, then `pnpm --filter web e2e`
+- Dependency audit: `pnpm run audit`
+- Check everything: `/sdlc:verify`

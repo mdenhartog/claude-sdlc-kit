@@ -6,33 +6,33 @@ description: >
   project's CLAUDE.md lists guardrail-langfuse as active, typically for apps with LLM features.
 ---
 
-# Guardrail: Langfuse / OpenTelemetry (optioneel)
+# Guardrail: Langfuse / OpenTelemetry (optional)
 
-> In Ignite was dit "ALWAYS include". In de kit is het **alleen actief als het project het kiest** (decision-gate: observability).
+> In Ignite this was "ALWAYS include". In the kit it is **active only when the project chooses it** (decision-gate: observability).
 
 ## MUST
-- Initialisatie één keer in `core/tracing.py`, aangeroepen vanuit de FastAPI-lifespan (zie `references/tracing.md`).
-- `@observe(name="{laag}.{domein}.{operatie}")` op servicemethodes en elke LLM/agent-call; input/output bewust en minimaal vastleggen.
-- Trace-id doorgeven aan logs (correlatie) en aan de response-header voor support.
-- Flush bij shutdown.
+- Initialise once in `core/tracing.py`, called from the FastAPI lifespan (see `references/tracing.md`).
+- `@observe(name="{layer}.{domain}.{operation}")` on service methods and every LLM/agent call; record input/output deliberately and minimally.
+- Pass the trace id to logs (correlation) and to a response header for support.
+- Flush on shutdown.
 
 ## NEVER
-- Volledige request-bodies, tokens, wachtwoorden of PII in `input`/`metadata`.
-- Tracing-fouten laten doorbreken naar de gebruiker (tracing is best-effort).
+- Full request bodies, tokens, passwords or PII in `input`/`metadata`.
+- Let tracing errors break through to the user (tracing is best effort).
 
-## Security-regels
-- Langfuse-keys via pydantic-settings `SecretStr`; self-hosted of EU-regio afhankelijk van ADR over dataopslag.
-- Redactie-functie voor velden met PII voordat ze naar de trace gaan.
+## Security rules
+- Langfuse keys via pydantic-settings `SecretStr`; self-hosted or EU region depending on the data-storage ADR.
+- A redaction function for fields with PII before they reach the trace.
 
-## Test-regels (TDD)
-- Test dat de redactie werkt (geen PII in vastgelegde observation).
-- Tracing in tests uitgeschakeld of naar een in-memory exporter.
+## Test rules (TDD)
+- Test that redaction works (no PII in a recorded observation).
+- Tracing disabled in tests or sent to an in-memory exporter.
 
-## Automatische check
-- Semgrep custom regel: `update_current_observation(input=` met `request`/`password`/`token` in het argument.
+## Automatic check
+- Semgrep custom rule: `update_current_observation(input=` with `request`/`password`/`token` in the argument.
 
-## Referenties
-`references/tracing.md` (init, lifespan, decorator-regels, naming, Sentry), `references/traced-service.md` (voorbeeld-service met spans).
+## References
+`references/tracing.md` (init, lifespan, decorator rules, naming, Sentry), `references/traced-service.md` (example service with spans).
 
-## Bron
+## Source
 python-backend-expert §Non-Negotiables 5; references/tracing.md; references/patterns.md §Async Service with Langfuse.

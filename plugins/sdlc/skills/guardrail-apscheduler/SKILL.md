@@ -6,23 +6,23 @@ description: >
   when the project's CLAUDE.md lists guardrail-apscheduler as active.
 ---
 
-# Guardrail: APScheduler (optioneel)
+# Guardrail: APScheduler (optional)
 
 ## MUST
-- `AsyncIOScheduler` gestart en gestopt in de FastAPI-lifespan; jobs geregistreerd vanuit één module.
-- Jobs idempotent; `max_instances=1` en `coalesce=True` tenzij anders beargumenteerd.
-- **Meerdere replica's in Kubernetes**: voorkom dubbele uitvoering met een distributed lock (guardrail-redis) of kies een Kubernetes CronJob (ADR via decision-gate).
-- Logging met job-id en duur; fouten worden gelogd en gemeten, niet ingeslikt.
+- `AsyncIOScheduler` started and stopped in the FastAPI lifespan; jobs registered from one module.
+- Jobs idempotent; `max_instances=1` and `coalesce=True` unless argued otherwise.
+- **Several replicas in Kubernetes**: prevent double execution with a distributed lock (guardrail-redis) or choose a Kubernetes CronJob (ADR via the decision-gate).
+- Logging with job id and duration; errors are logged and measured, not swallowed.
 
 ## NEVER
-- Zware/lange jobs in hetzelfde proces als de API zonder timeout.
-- Tijdzone-naïeve triggers (altijd `timezone=UTC` of expliciete zone).
+- Heavy/long jobs in the same process as the API without a timeout.
+- Timezone-naive triggers (always `timezone=UTC` or an explicit zone).
 
-## Test-regels (TDD)
-- Test de jobfunctie los van de scheduler; één wiring-test dat de job geregistreerd is.
+## Test rules (TDD)
+- Test the job function separately from the scheduler; one wiring test that the job is registered.
 
-## Referenties
-`references/patterns.md` — voorbeeld background task.
+## References
+`references/patterns.md` — example background task.
 
-## Bron
+## Source
 python-backend-expert §Quick Decision Rules (Background job); references/patterns.md §APScheduler Background Task.

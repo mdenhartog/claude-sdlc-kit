@@ -1,6 +1,6 @@
-# Memory-index
+# Memory index
 
-Eén regel per item: `id · titel · area · tags · pad`. Alleen geldige items; vervangen items staan in `archive/` en niet hier. Beheer via de skill `app-memory`.
+One line per item: `id · title · area · tags · path`. Valid items only; superseded items live in `archive/` and not here. Managed with the skill `app-memory`.
 
-- ADR-0001 · Ontwikkelproces: claude-sdlc-kit · area:process · tags:sdlc,tdd,security · decisions/ADR-0001-sdlc-kit.md
-- ADR-0002 · Mobiel target: {{MOBILE_TARGET}} · area:mobile-target · tags:mobile · decisions/ADR-0002-mobile-target.md
+- ADR-0001 · Development process: claude-sdlc-kit · area:process · tags:sdlc,tdd,security · decisions/ADR-0001-sdlc-kit.md
+- ADR-0002 · Mobile target: {{MOBILE_TARGET}} · area:mobile-target · tags:mobile · decisions/ADR-0002-mobile-target.md

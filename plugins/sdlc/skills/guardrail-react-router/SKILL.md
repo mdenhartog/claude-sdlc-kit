@@ -9,26 +9,26 @@ description: >
 # Guardrail: React Router
 
 ## MUST
-- Routes centraal in `src/router/index.tsx` (data router: `createBrowserRouter`), paden als getypeerde constanten in `src/router/paths.ts`.
-- Pagina's lazy geladen, elk met een error element/boundary.
-- Beveiligde routes via `ProtectedRoute` / `RoleGuard` in `src/router/guards/` (zie `references/patterns.md`). De client-guard is UX, **de echte autorisatie gebeurt in de API**.
-- URL-state (filters, paginatie) via `useSearchParams`, gevalideerd met Zod bij inlezen.
-- 404- en "geen toegang"-routes met duidelijke tekst en een weg terug.
+- Routes in one place `src/router/index.tsx` (data router: `createBrowserRouter`), paths as typed constants in `src/router/paths.ts`.
+- Pages lazy loaded, each with an error element/boundary.
+- Protected routes via `ProtectedRoute` / `RoleGuard` in `src/router/guards/` (see `references/patterns.md`). The client guard is UX; **the real authorization happens in the API**.
+- URL state (filters, pagination) via `useSearchParams`, validated with Zod when read.
+- 404 and "no access" routes with clear text and a way back.
 
 ## NEVER
-- `navigate(userInput)` of `<Navigate to={param}>` zonder allowlist-check (open redirect).
-- Gevoelige data in de URL (tokens, PII) — die komt in logs en history.
-- Hardcoded padstrings verspreid door componenten.
+- `navigate(userInput)` or `<Navigate to={param}>` without an allowlist check (open redirect).
+- Sensitive data in the URL (tokens, PII) — it ends up in logs and history.
+- Hard-coded path strings scattered across components.
 
-## Test-regels (TDD)
-- Per guard: toegang toegestaan, geweigerd (redirect naar login), verkeerde rol (403-pagina).
-- Router-integratietest met `createMemoryRouter`.
+## Test rules (TDD)
+- Per guard: access allowed, denied (redirect to login), wrong role (403 page).
+- Router integration test with `createMemoryRouter`.
 
-## Automatische check
-- ESLint `no-restricted-syntax` op string-literal paden in `navigate(`; test die alle `paths.ts`-routes rendert.
+## Automatic check
+- ESLint `no-restricted-syntax` on string-literal paths in `navigate(`; a test that renders every route in `paths.ts`.
 
-## Referenties
-`references/patterns.md` — route-definitie en ProtectedRoute.
+## References
+`references/patterns.md` — route definition and ProtectedRoute.
 
-## Bron
+## Source
 react-frontend-expert §Project Structure (router), §Quick Decision Rules (auth route); references/patterns.md §Route Definition, §ProtectedRoute.

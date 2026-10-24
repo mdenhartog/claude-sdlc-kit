@@ -8,27 +8,27 @@ description: >
   for cleanup.
 ---
 
-# Cleanup-gate
+# Cleanup gate
 
-## Automatische checks (moeten allemaal groen)
-| Check | Tool | Drempel |
+## Automatic checks (all must be green)
+| Check | Tool | Threshold |
 |---|---|---|
-| Dode Python-code | `vulture --min-confidence 80` | 0 |
-| Dode TS-code, ongebruikte exports/deps | `knip` | 0 |
-| Complexiteit Python | `ruff C90` (max 8), `xenon --max-absolute B` | geen overschrijding |
-| Complexiteit TS | ESLint `complexity: 8`, `max-lines-per-function: 60`, `max-depth: 3` | geen overschrijding |
-| Duplicatie | `jscpd --threshold 3` | ≤ 3 % |
-| Uitgecommentarieerde code | ruff `ERA`, ESLint `no-warning-comments` op `TODO`/`FIXME` zonder issue | 0 |
-| Aannames | grep `// ASSUMPTION:` / `# ASSUMPTION:` | 0 open of elk met besluit |
-| Ongebruikte dependencies | `deptry` (Python), `knip` (JS) | 0 |
-| Memory-budget | root `CLAUDE.md` ≤ 60 regels; `docs/memory/index.md` 1 regel per item | binnen budget |
+| Dead Python code | `vulture --min-confidence 80` | 0 |
+| Dead TS code, unused exports/deps | `knip` | 0 |
+| Complexity Python | `ruff C90` (max 8), `xenon --max-absolute B` | no violations |
+| Complexity TS | ESLint `complexity: 8`, `max-lines-per-function: 60`, `max-depth: 3` | no violations |
+| Duplication | `jscpd --threshold 3` | ≤ 3 % |
+| Commented-out code | ruff `ERA`, ESLint `no-warning-comments` on `TODO`/`FIXME` without issue | 0 |
+| Assumptions | grep `// ASSUMPTION:` / `# ASSUMPTION:` | 0 open, or each with a decision |
+| Unused dependencies | `deptry` (Python), `knip` (JS) | 0 |
+| Memory budget | root `CLAUDE.md` ≤ 60 lines; `docs/memory/index.md` one line per item | within budget |
 
-## Handmatige review (code-reviewer-agent)
-- **Doet elke functie wat haar naam en spec zeggen — en niets meer?** Zo niet: dit is geen cleanup maar een contractprobleem ⇒ `rebuild-not-patch`.
-- Eén verantwoordelijkheid per functie/component/module.
-- Geen bijgeplakte flags/optionele parameters (zie rebuild-not-patch).
-- Namen zijn domeintaal uit de spec.
-- Geen verweesde tests, fixtures, mocks, routes, feature flags, migraties-zonder-model.
+## Manual review (code-reviewer agent)
+- **Does every function do what its name and spec say — and nothing more?** If not, this is not cleanup but a contract problem ⇒ `rebuild-not-patch`.
+- One responsibility per function/component/module.
+- No bolted-on flags/optional parameters (see rebuild-not-patch).
+- Names use the domain language of the spec.
+- No orphaned tests, fixtures, mocks, routes, feature flags, migrations without a model.
 
-## Uitkomst
-Rapport in de PR: per check groen/rood, per handmatige bevinding: locatie, probleem, actie (verwijderen / rebuild / accepteren met ADR). Rood ⇒ niet naar fase 8.
+## Outcome
+A report in the PR: per check green/red, per manual finding: location, problem, action (delete / rebuild / accept with ADR). Red ⇒ do not go to phase 8.

@@ -3,33 +3,35 @@ name: guardrail-playwright
 description: >
   Testing guardrail for end-to-end tests with Playwright (web app and Capacitor webview): critical
   user journeys, responsive viewports, accessibility scans, visual snapshots, stable selectors,
-  auth setup and running against prod-like containers or PR previews. Load when writing, reviewing
-  or debugging e2e tests in a project whose CLAUDE.md lists guardrail-playwright as active.
+  auth setup, evidence capture for GAMP 5 scenarios, and running against prod-like containers or
+  PR previews. Load when writing, reviewing or debugging e2e tests in a project whose CLAUDE.md
+  lists guardrail-playwright as active.
 ---
 
 # Guardrail: Playwright (e2e)
 
 ## MUST
-- E2E dekt **kritieke gebruikersreizen** uit de spec (niet elke unit — dat doen unit-tests).
-- Projecten voor drie viewports: `mobile` (bv. Pixel/iPhone device), `tablet`, `desktop`; elke reis draait op alle drie.
-- Selectors: `getByRole`/`getByLabel`/`getByText`; `data-testid` alleen als laatste redmiddel.
-- Auth via `storageState` uit een setup-project met **testaccounts** uit seed/fixtures — nooit echte credentials.
-- `@axe-core/playwright` scan op elke pagina in een reis; 0 serious/critical violations.
-- Visuele snapshots per viewport voor kernschermen; drempel en update alleen via review.
-- Web-first assertions (`await expect(locator).toBeVisible()`), geen `waitForTimeout`.
-- Draait in CI tegen `docker compose --profile prod-like` of de PR-preview-URL; traces en video bij falen als artifact.
-- Security-checks in e2e: response-headers (CSP, HSTS), geen tokens in `localStorage`, logout invalideert sessie.
+- E2E covers the **critical user journeys** from the spec and every flow of an approved prototype (not every unit — unit tests do that).
+- Projects for three viewports: `mobile` (Pixel 7), `tablet` (Galaxy Tab S9), `desktop` (1440×900); every journey runs on all three.
+- Selectors: `getByRole`/`getByLabel`/`getByText`; `data-testid` only as a last resort.
+- Auth via `storageState` from a setup project with **test accounts** from seed/fixtures — never real credentials.
+- `@axe-core/playwright` scan on every page in a journey; 0 serious/critical violations.
+- Visual snapshots per viewport for key screens; threshold and updates only via review.
+- Web-first assertions (`await expect(locator).toBeVisible()`), no `waitForTimeout`.
+- Runs in CI against `docker compose --profile prod-like` or the PR preview URL (`E2E_BASE_URL`); traces and video on failure as artifacts.
+- Security checks in e2e: response headers (CSP, nosniff, Referrer-Policy), no tokens in `localStorage`, logout invalidates the session.
+- **GAMP 5 scenarios** (when the feature is GxP-relevant) use the `gxp` fixture from `e2e/gxp/` so every step produces evidence (see skill `gamp5-validation`).
 
 ## NEVER
-- Tests afhankelijk van volgorde of gedeelde data tussen tests.
-- Productie-URL's of productiedata.
-- `force: true` klikken om flakiness te maskeren.
+- Tests that depend on order or on data shared between tests.
+- Production URLs or production data.
+- `force: true` clicks to hide flakiness.
 
 ## Playwright MCP
-- Tijdens ontwikkeling gebruikt de agent de Playwright MCP om de app echt te bedienen en screenshots per viewport te maken voor de ui-designer/ux-critic-review; bevindingen worden vastgelegd als test.
+- During development the agent uses the Playwright MCP to drive the real app and take screenshots per viewport for the ui-designer/ux-critic review; findings are captured as tests.
 
-## Automatische check
-- `playwright test` in CI (sharded), `--reporter=html` artifact; flaky-detectie via `retries: 1` + rapportage (een retry die slaagt telt als waarschuwing).
+## Automatic check
+- `playwright test` in CI (sharded), HTML report as an artifact; flaky detection via `retries: 1` + reporting (a retry that passes counts as a warning).
 
-## Bron
-Nieuw (kit).
+## Source
+New (kit).

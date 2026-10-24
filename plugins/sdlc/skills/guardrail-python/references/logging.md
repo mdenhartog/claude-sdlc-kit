@@ -1,6 +1,6 @@
 # guardrail-python — logging
 
-> Overgenomen uit de Ignite expert-skills (zie MAPPING.md in de kit-root).
+> Carried over from the Ignite expert skills (see MAPPING.md in the kit root).
 
 ## Logging setup (app/core/logging.py)
 

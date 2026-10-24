@@ -10,22 +10,22 @@ description: >
 # Guardrail: Helm
 
 ## MUST
-- Eén chart per deploybare app in `deploy/charts/<app>`; omgevingswaarden in `deploy/envs/<env>/values.yaml` (GitOps-repo of map).
-- **Secure defaults in `values.yaml`**: alle MUST-regels van guardrail-kubernetes staan standaard aan; omgevingen mogen ze niet uitzetten zonder ADR.
-- `values.schema.json` valideert elke value (types, verplichte velden, enums).
-- Image als `repository` + `digest` (tag alleen informatief).
-- Helpers in `_helpers.tpl` voor namen/labels (`app.kubernetes.io/*`); geen gedupliceerde blokken.
-- `helm test`-hook met een smoke-test (health endpoint).
-- Chartversie (SemVer) los van appVersion; bump bij elke chartwijziging.
-- Dependencies (bv. Postgres-operator) gepind en gelicenseerd gecontroleerd.
+- One chart per deployable app in `deploy/charts/<app>`; environment values in `deploy/envs/<env>/values.yaml` (GitOps repo or folder).
+- **Secure defaults in `values.yaml`**: every MUST rule of guardrail-kubernetes is on by default; environments may not switch them off without an ADR.
+- `values.schema.json` validates every value (types, required fields, enums).
+- Image as `repository` + `digest` (tag only informational).
+- Helpers in `_helpers.tpl` for names/labels (`app.kubernetes.io/*`) and the security contexts; no duplicated blocks.
+- A `helm test` hook with a smoke test (health endpoint).
+- The chart version (SemVer) separate from appVersion; bump on every chart change.
+- Dependencies (e.g. a Postgres operator) pinned and licence-checked.
 
 ## NEVER
-- Secrets als values in Git (verwijs naar ExternalSecret).
-- `tpl` op gebruikersinput; complexe logica in templates (liever meerdere eenvoudige templates).
-- `lookup` voor kernlogica (werkt niet in GitOps-render).
+- Secrets as values in Git (refer to an ExternalSecret).
+- `tpl` on user input; complex logic in templates (prefer several simple templates).
+- `lookup` for core logic (does not work in a GitOps render).
 
-## Automatische check
-- `helm lint --strict`, `helm template | kubeconform -strict`, kube-linter en checkov op de render, `ct lint`/`ct install` op kind in CI.
+## Automatic check
+- `helm lint --strict`, `helm template | kubeconform -strict`, kube-linter and checkov on the render, `ct lint`/`ct install` on kind in CI. The kit's smoketest runs lint + render + kubeconform via Docker.
 
-## Bron
-Nieuw (kit), naast de overgenomen `helm-chart-builder`-skill.
+## Source
+New (kit), next to the carried-over `helm-chart-builder` skill.

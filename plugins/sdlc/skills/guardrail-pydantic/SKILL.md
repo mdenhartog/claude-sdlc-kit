@@ -10,31 +10,31 @@ description: >
 # Guardrail: Pydantic v2 & pydantic-settings
 
 ## MUST
-- `model_config = ConfigDict(...)`, nooit `class Config`.
-- Aparte schema's per richting: `XCreate`, `XUpdate` (alle velden `X | None`), `XResponse` (`from_attributes=True`).
-- **Mutatie-schema's (POST/PUT/PATCH) hebben `extra="forbid"`** — anders verdwijnen velden als `confirm_*`/`force`/`dry_run` stil.
-- Value-objects `frozen=True`; status/type-velden als `str`-Enum.
-- Beperk input: `Field(min_length=, max_length=, ge=, le=, pattern=)`; e-mail via `EmailStr`; URL's via `HttpUrl` + allowlist waar relevant.
-- Alle configuratie via `BaseSettings` met getypeerde velden, `SecretStr` voor geheimen, validatie bij opstart (fail fast).
-- Nieuwe `@model_validator` op settings: grep de hele testtree op `Settings(` en herstel fixtures in dezelfde wijziging.
+- `model_config = ConfigDict(...)`, never `class Config`.
+- Separate schemas per direction: `XCreate`, `XUpdate` (all fields `X | None`), `XResponse` (`from_attributes=True`).
+- **Mutation schemas (POST/PUT/PATCH) have `extra="forbid"`** — otherwise fields like `confirm_*`/`force`/`dry_run` disappear silently.
+- Value objects `frozen=True`; status/type fields as a `str` Enum.
+- Constrain input: `Field(min_length=, max_length=, ge=, le=, pattern=)`; e-mail via `EmailStr`; URLs via `HttpUrl` + allowlist where relevant.
+- All configuration via `BaseSettings` with typed fields, `SecretStr` for secrets, validated at start-up (fail fast).
+- A new `@model_validator` on settings: grep the whole test tree for `Settings(` and fix fixtures in the same change.
 
 ## NEVER
-- Dicts ongevalideerd doorgeven tussen lagen.
-- `model_construct()` op externe input (slaat validatie over).
-- Geheimen loggen via `model_dump()` — gebruik `SecretStr` en `exclude`.
-- `Any` als veldtype zonder reden.
+- Pass unvalidated dicts between layers.
+- `model_construct()` on external input (skips validation).
+- Log secrets via `model_dump()` — use `SecretStr` and `exclude`.
+- `Any` as a field type without a reason.
 
-## Security-regels
-- Validatie gebeurt aan de grens (schema), nooit pas in de service.
-- Response-schema's bevatten alleen velden die de client mag zien (geen wachtwoord-hash, interne ids, tokens).
-- Productie-validator op settings weigert placeholder-secrets en debug-modus.
+## Security rules
+- Validation happens at the boundary (schema), never only in the service.
+- Response schemas contain only fields the client may see (no password hash, internal ids, tokens).
+- A production validator on settings rejects placeholder secrets and debug mode.
 
-## Test-regels (TDD)
-- Per schema: geldige input, elke constraint-overschrijding, onbekend veld (422 bij `forbid`).
-- Hypothesis-strategieën uit schema's voor property-based tests (guardrail-pytest).
+## Test rules (TDD)
+- Per schema: valid input, every constraint violation, unknown field (422 with `forbid`).
+- Hypothesis strategies from schemas for property-based tests (guardrail-pytest).
 
-## Automatische check
-- pyright strict met pydantic-plugin; Semgrep custom regel: request-model zonder `extra="forbid"`.
+## Automatic check
+- pyright strict; Semgrep kit rule `kit-mutation-schema-without-forbid`.
 
-## Bron
+## Source
 python-backend-expert §Typing (Pydantic), anti-pattern `extra='forbid'`, §Quick Decision Rules (Schema, Config), §Test & Import Maintenance (validators); references/patterns.md (schemas, config).

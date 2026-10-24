@@ -7,30 +7,30 @@ description: >
   Always combine with guardrail-llm for input/output safety.
 ---
 
-# Guardrail: Pydantic-AI (optioneel)
+# Guardrail: Pydantic-AI (optional)
 
 ## MUST
-- Elke agent heeft een getypeerd resultaatmodel (Pydantic) en getypeerde deps; agents in `app/agents/{domain}_agent.py`.
-- Tools hebben een Pydantic input-schema en valideren zelf autorisatie (de agent handelt namens een gebruiker, niet als admin).
-- Model en provider komen uit settings (ADR), niet hardcoded.
-- **Settings-mapping valkuil**: dat een key in het settings-type staat bewijst niet dat hij op de wire komt voor de actieve provider. Lees het request-constructiepad van de actieve provider; niet ondersteund → documented passthrough (`extra_body` e.d.). Telemetrie over "toegepaste" settings berekenen uit de daadwerkelijke request, niet uit de config.
-- Timeouts, max tokens en retries expliciet.
+- Every agent has a typed result model (Pydantic) and typed deps; agents live in `app/agents/{domain}_agent.py`.
+- Tools have a Pydantic input schema and check authorization themselves (the agent acts on behalf of a user, not as admin).
+- Model and provider come from settings (ADR), not hard-coded.
+- **Settings-mapping pitfall**: a key being present on the settings type does not prove it reaches the wire for the active provider. Read the active provider's request-construction path; unsupported → the documented passthrough (`extra_body` etc.). Telemetry about "applied" settings is computed from the actual request, not from the config.
+- Explicit timeouts, max tokens and retries.
 
 ## NEVER
-- Ongevalideerde model-output direct gebruiken voor DB-writes, shell, URLs of HTML.
-- Systeemprompt en gebruikersinput concateneren zonder scheiding (zie guardrail-llm).
-- Secrets of PII in prompts tenzij de ADR dat toestaat.
+- Use unvalidated model output directly for DB writes, shell, URLs or HTML.
+- Concatenate the system prompt and user input without separation (see guardrail-llm).
+- Secrets or PII in prompts unless the ADR allows it.
 
-## Security-regels
-- Prompt-injection, excessive agency en data-exfiltratie volgen guardrail-llm (OWASP LLM Top 10).
-- Tool-calls met side effects vereisen bevestiging of een allowlist.
+## Security rules
+- Prompt injection, excessive agency and data exfiltration follow guardrail-llm (OWASP LLM Top 10).
+- Tool calls with side effects require confirmation or an allowlist.
 
-## Test-regels (TDD)
-- Unit-tests met `TestModel`/`FunctionModel` (geen echte API-calls); contracttest op het resultaatmodel.
-- Evals voor kwaliteit apart van unit-tests (vaste dataset, drempel in CI).
+## Test rules (TDD)
+- Unit tests with `TestModel`/`FunctionModel` (no real API calls); a contract test on the result model.
+- Evals for quality separate from unit tests (fixed dataset, threshold in CI).
 
-## Referenties
-`references/patterns.md` — canoniek agent-voorbeeld.
+## References
+`references/patterns.md` — canonical agent example.
 
-## Bron
+## Source
 python-backend-expert §Mapping User/Config Params, §Quick Decision Rules (AI call); references/patterns.md §Pydantic-AI Agent.

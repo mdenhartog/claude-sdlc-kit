@@ -8,28 +8,28 @@ description: >
   guardrail-tls-certificates as active.
 ---
 
-# Guardrail: TLS, certificaten & sleutels
+# Guardrail: TLS, certificates & keys
 
 ## MUST
-- TLS 1.2 minimaal, TLS 1.3 waar mogelijk; moderne cipher-suites (Mozilla "intermediate" profiel).
-- HSTS (`max-age` ≥ 1 jaar, `includeSubDomains`) op alle publieke hosts; HTTP → HTTPS redirect.
-- Certificaten via **cert-manager** (ACME/Let's Encrypt of interne CA) met automatische rotatie; vervaldatum gemonitord met alert ≥ 14 dagen vooraf.
-- Lokaal: self-signed issuer in kind/compose (mkcert), nooit certificaatvalidatie uitzetten in code.
-- Interne service-to-service: mTLS (service mesh of cert-manager-certificaten) als het threat-model dat vraagt (ADR).
-- Mobiel: pinning op public key (SPKI) met backup-pin en rotatieplan, alleen voor de eigen API en alleen als het threat-model dat vereist.
-- Secrets en private keys in een secret store (External Secrets → cloud KMS/Vault); in Kubernetes alleen als `Secret` via die operator, nooit plain in Git.
-- Uitgaande HTTP-clients valideren certificaten (default) en hebben timeouts.
+- TLS 1.2 minimum, TLS 1.3 where possible; modern cipher suites (Mozilla "intermediate" profile).
+- HSTS (`max-age` ≥ 1 year, `includeSubDomains`) on all public hosts; HTTP → HTTPS redirect.
+- Certificates via **cert-manager** (ACME/Let's Encrypt or an internal CA) with automatic rotation; expiry monitored with an alert ≥ 14 days ahead.
+- Locally: a self-signed issuer in kind/compose (mkcert); never disable certificate validation in code.
+- Internal service-to-service: mTLS (service mesh or cert-manager certificates) when the threat model asks for it (ADR).
+- Mobile: pin the public key (SPKI) with a backup pin and a rotation plan, only for our own API and only when the threat model requires it.
+- Secrets and private keys in a secret store (External Secrets → cloud KMS/Vault); in Kubernetes only as a `Secret` via that operator, never plain in Git.
+- Outbound HTTP clients validate certificates (the default) and have timeouts.
 
 ## NEVER
 - `verify=False`, `rejectUnauthorized: false`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, `InsecureSkipVerify`.
-- Private keys of `.pem`/`.p12` in repo, image of logs.
-- Wildcard-certificaten delen tussen omgevingen.
+- Private keys or `.pem`/`.p12` files in the repo, an image or logs.
+- Sharing wildcard certificates between environments.
 
-## Test-regels
-- CI-check van de ingress-config (testssl.sh of ZAP) op staging; test dat de app weigert te verbinden met een ongeldig certificaat.
+## Test rules
+- A CI check of the ingress config (testssl.sh or ZAP) on staging; a test that the app refuses to connect with an invalid certificate.
 
-## Automatische check
-- Semgrep custom regels op de NEVER-patronen; gitleaks; checkov/kube-linter op Ingress-TLS en secrets.
+## Automatic check
+- Semgrep kit rule `kit-tls-verification-disabled` and rules for the other NEVER patterns; gitleaks; checkov/kube-linter on Ingress TLS and secrets.
 
-## Bron
-Nieuw (kit); Mozilla Server Side TLS, OWASP Transport Layer Security Cheat Sheet, OWASP MASVS-NETWORK.
+## Source
+New (kit); Mozilla Server Side TLS, OWASP Transport Layer Security Cheat Sheet, OWASP MASVS-NETWORK.

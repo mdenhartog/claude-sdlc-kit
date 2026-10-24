@@ -4,7 +4,7 @@ rules:
   - id: kit-token-in-web-storage
     languages: [typescript, javascript]
     severity: ERROR
-    message: "Tokens horen niet in localStorage/sessionStorage (guardrail-oauth2-oidc, guardrail-react)."
+    message: "Tokens must not be stored in localStorage/sessionStorage (guardrail-oauth2-oidc, guardrail-react)."
     pattern-either:
       - pattern: localStorage.setItem($KEY, ...)
       - pattern: sessionStorage.setItem($KEY, ...)
@@ -15,7 +15,7 @@ rules:
   - id: kit-tls-verification-disabled
     languages: [python]
     severity: ERROR
-    message: "Certificaatvalidatie uitzetten is verboden (guardrail-tls-certificates)."
+    message: "Disabling certificate validation is forbidden (guardrail-tls-certificates)."
     pattern-either:
       - pattern: httpx.$CLIENT(..., verify=False, ...)
       - pattern: requests.$METHOD(..., verify=False, ...)
@@ -35,7 +35,7 @@ rules:
   - id: kit-module-level-loader-option
     languages: [python]
     severity: ERROR
-    message: "Loader-opties niet op module-niveau definiëren (guardrail-sqlalchemy-alembic)."
+    message: "Do not define loader options at module level (guardrail-sqlalchemy-alembic)."
     pattern-either:
       - pattern: $X = selectinload(...)
       - pattern: $X = joinedload(...)
@@ -45,7 +45,7 @@ rules:
   - id: kit-mutation-schema-without-forbid
     languages: [python]
     severity: WARNING
-    message: "Request-schema's voor mutaties hebben model_config = ConfigDict(extra='forbid') nodig (guardrail-pydantic)."
+    message: "Request schemas for mutations need model_config = ConfigDict(extra='forbid') (guardrail-pydantic)."
     patterns:
       - pattern: |
           class $NAME(BaseModel):

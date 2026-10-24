@@ -35,6 +35,6 @@ if (failures.length === 0) process.exit(0);
 
 process.stdout.write(JSON.stringify({
   decision: "block",
-  reason: `stop-check (sdlc-kit): snelle checks falen op de ongecommitte wijzigingen. Los ze op of meld ze expliciet aan de gebruiker voordat je stopt.\n\n${failures.join("\n\n")}`,
+  reason: `stop-check (sdlc-kit): fast checks fail on the uncommitted changes. Fix them or report them explicitly to the user before you stop.\n\n${failures.join("\n\n")}`,
 }));
 process.exit(0);

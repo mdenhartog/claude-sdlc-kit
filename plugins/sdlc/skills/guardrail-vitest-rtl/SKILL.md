@@ -11,31 +11,31 @@ description: >
 # Guardrail: Vitest + Testing Library (TDD)
 
 ## MUST
-- TDD: test uit het acceptatiecriterium → rood (om de juiste reden) → groen → refactor.
-- Testbestand naast de component: `Name.test.tsx`; factories in `src/test/factories/`; netwerk via **MSW**.
-- Queries in volgorde van voorkeur: `getByRole` (met `name`) → `getByLabelText` → `getByText` → `getByTestId` (laatste redmiddel).
-- `@testing-library/user-event` voor interactie, nooit `fireEvent` voor gebruikersgedrag.
-- Per component minimaal: render, interactie, loading/error/empty, randgevallen, a11y (`expectNoAxeViolations` uit `src/test/axe.ts`, op basis van `axe-core`).
-- Beide takken van conditionele handlers testen (niet alleen "is aangeroepen").
-- Let op: `getByLabelText` matcht ook `aria-label` op niet-formulierelementen — specificeer de rol als het ertoe doet.
-- Een module die I/O-client en pure helpers mengt: mock alleen de I/O, importeer pure helpers echt (`vi.importActual`).
-- Letterlijk gespecificeerde copy vastpinnen op de dragende woorden.
+- TDD: test from the acceptance criterion → red (for the right reason) → green → refactor.
+- Test file next to the component: `Name.test.tsx`; factories in `src/test/factories/`; network via **MSW**.
+- Queries in order of preference: `getByRole` (with `name`) → `getByLabelText` → `getByText` → `getByTestId` (last resort).
+- `@testing-library/user-event` for interaction (add it when the first interaction test arrives), never `fireEvent` for user behaviour.
+- Per component at least: render, interaction, loading/error/empty, edge cases, a11y (`expectNoAxeViolations` from `src/test/axe.ts`, based on `axe-core`).
+- Test both branches of conditional handlers (not only "was called").
+- Watch out: `getByLabelText` also matches `aria-label` on non-form elements — specify the role when it matters.
+- A module that mixes an I/O client and pure helpers: mock only the I/O, import the pure helpers for real (`vi.importActual`).
+- Pin literally specified copy on its load-bearing words.
 
 ## NEVER
-- Implementatiedetails testen (state, interne functies, CSS-klassen).
-- Snapshots als enige assertie.
-- `waitFor` met side effects erin; vaste timeouts.
-- Tests aanpassen tot groen zonder contractwijziging (rebuild-not-patch).
+- Test implementation details (state, internal functions, CSS classes).
+- Snapshots as the only assertion.
+- `waitFor` with side effects inside; fixed timeouts.
+- Changing tests until they pass without a contract change (rebuild-not-patch).
 
-## Security-regels
-- Tests voor XSS-sanitisatie (DOMPurify-pad), open-redirect-allowlist en weergave zonder ruwe foutmeldingen.
+## Security rules
+- Tests for XSS sanitisation (the DOMPurify path), the open-redirect allowlist and rendering without raw error messages.
 
-## Automatische check
-- `vitest run --coverage` met drempel 90% op gewijzigde bestanden (`coverage.thresholds` + diff-check in CI).
-- ESLint `eslint-plugin-testing-library` en `jest-dom`.
+## Automatic check
+- `vitest run --coverage` with a 90 % threshold (`coverage.thresholds`) + a diff check in CI.
+- ESLint `eslint-plugin-testing-library` and `jest-dom` once the test suite grows.
 
-## Referenties
-`references/testing.md` — config, setup, factories, component/hook/page-tests, i18n, valkuilen.
+## References
+`references/testing.md` — config, setup, factories, component/hook/page tests, i18n, pitfalls.
 
-## Bron
-react-frontend-expert §Quick Decision Rules (Tests), §Non-Negotiables 9; references/testing.md (behalve TanStack-hooktest → guardrail-tanstack-query).
+## Source
+react-frontend-expert §Quick Decision Rules (Tests), §Non-Negotiables 9; references/testing.md (except the TanStack hook test → guardrail-tanstack-query).

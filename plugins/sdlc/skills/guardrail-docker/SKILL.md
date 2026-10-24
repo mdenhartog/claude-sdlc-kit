@@ -10,24 +10,24 @@ description: >
 # Guardrail: Docker images
 
 ## MUST
-- Multi-stage: build-stage met tooling, runtime-stage minimaal (`python:*-slim` of distroless; web via `nginxinc/nginx-unprivileged` of distroless static).
-- Base-images gepind op **digest** (`@sha256:...`), Renovate houdt ze bij.
-- Non-root `USER` met vaste UID/GID (≥ 10000); geen `sudo`; filesystem read-only-compatibel (schrijfbare paden expliciet als volume/tmpfs).
-- Python: `uv sync --frozen --no-dev` in build-stage, alleen `.venv` + app kopiëren; `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUNBUFFERED=1`.
-- Web: `pnpm install --frozen-lockfile`, `vite build`, alleen `dist/` + webserverconfig met security-headers in runtime.
-- `HEALTHCHECK` (of K8s-probes) op `/healthz`; `EXPOSE` alleen benodigde poort (> 1024).
-- `.dockerignore` sluit `.git`, `.env*`, tests, node_modules en lokale data uit.
-- Build-time secrets alleen via BuildKit `--mount=type=secret`.
-- Labels volgens OCI (`org.opencontainers.image.source`, `revision`, `version`).
-- **Build once, promote**: één image per commit, getagd met SemVer + git-sha; staging en productie gebruiken hetzelfde digest.
+- Multi-stage: a build stage with tooling, a minimal runtime stage (`python:*-slim` or distroless; web via `nginxinc/nginx-unprivileged` or distroless static).
+- Base images pinned by **digest** (`@sha256:...`) — Renovate (`docker:pinDigests`) pins and updates them.
+- A non-root `USER` with a fixed UID/GID (≥ 10000 where the image allows it); no `sudo`; compatible with a read-only filesystem (writable paths explicit as volume/tmpfs).
+- Python: `uv sync --frozen --no-dev` in the build stage, copy only `.venv` + app; `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUNBUFFERED=1`.
+- Web: `pnpm install --frozen-lockfile`, `vite build`, only `dist/` + web server config with security headers in the runtime stage.
+- `HEALTHCHECK` in exec (JSON) form (or K8s probes) on `/healthz`; `EXPOSE` only the port needed (> 1024).
+- `.dockerignore` excludes `.git`, `.env*`, tests, node_modules and local data.
+- Build-time secrets only via BuildKit `--mount=type=secret`.
+- OCI labels (`org.opencontainers.image.source`, `revision`, `version`).
+- **Build once, promote**: one image per commit, tagged with SemVer + git sha; staging and production use the same digest.
 
 ## NEVER
-- `latest`-tags in productie; `ADD` met URL's; `curl | sh` in Dockerfile.
-- Secrets via `ARG`/`ENV` of gekopieerde `.env`.
-- Package managers of shells in de runtime-image als het niet nodig is.
+- `latest` tags in production; `ADD` with URLs; `curl | sh` in a Dockerfile.
+- Secrets via `ARG`/`ENV` or a copied `.env`.
+- Package managers or shells in the runtime image when not needed.
 
-## Automatische check
-- hadolint (pre-commit + CI), Trivy image-scan (faal op HIGH/CRITICAL met fix), Syft SBOM als artifact, cosign sign + attest in de release-pijplijn; Dockle optioneel.
+## Automatic check
+- hadolint (pre-commit + CI), Trivy image scan (fail on HIGH/CRITICAL with a fix), a Syft SBOM as artifact, cosign sign + attest in the release pipeline; Dockle optional.
 
-## Bron
-Nieuw (kit); CIS Docker Benchmark, OWASP Docker Security Cheat Sheet.
+## Source
+New (kit); CIS Docker Benchmark, OWASP Docker Security Cheat Sheet.

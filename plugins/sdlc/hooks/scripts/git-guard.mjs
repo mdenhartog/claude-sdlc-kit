@@ -17,14 +17,14 @@ const isCommit = /\bgit\s+(-C\s+\S+\s+)?commit\b/.test(command);
 const isPush = /\bgit\s+(-C\s+\S+\s+)?push\b/.test(command);
 
 if (isCommit && onTrunk) {
-  block(`git-guard (sdlc-kit): direct committen op '${branch}' is niet toegestaan (trunk-based met PR's, zie skill git-workflow).
-Maak eerst een branch of worktree: git switch -c feat/<feature>-<unit>`);
+  block(`git-guard (sdlc-kit): committing directly on '${branch}' is not allowed (trunk-based with PRs, see skill git-workflow).
+Create a branch or worktree first: git switch -c feat/<feature>-<unit>`);
 }
 if (isPush && (/[\s:](main|master)(\s|$)/.test(command) || (onTrunk && !/\s-u\s|\s--set-upstream\s/.test(command)))) {
-  block(`git-guard (sdlc-kit): pushen naar main/master gaat alleen via een PR met merge queue.`);
+  block(`git-guard (sdlc-kit): pushing to main/master only happens through a PR with the merge queue.`);
 }
 if (isPush && /\s(--force|-f)(\s|$)/.test(command) && !/--force-with-lease/.test(command)) {
-  block(`git-guard (sdlc-kit): gebruik --force-with-lease in plaats van --force, en nooit op gedeelde branches.`);
+  block(`git-guard (sdlc-kit): use --force-with-lease instead of --force, and never on shared branches.`);
 }
 
 if (isCommit) {
@@ -32,7 +32,7 @@ if (isCommit) {
     execFileSync("gitleaks", ["git", "--pre-commit", "--staged", "--redact", "--no-banner"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
   } catch (err) {
     if (err.code === "ENOENT") process.exit(0); // gitleaks not installed; pre-commit still covers it
-    block(`git-guard (sdlc-kit): gitleaks vond mogelijke secrets in de staged wijzigingen. Verwijder ze, gebruik de secret store en commit opnieuw.
+    block(`git-guard (sdlc-kit): gitleaks found possible secrets in the staged changes. Remove them, use the secret store and commit again.
 ${String(err.stdout || "").slice(0, 1500)}`);
   }
 }

@@ -1,37 +1,37 @@
 ---
-name: guardrail-<naam>
+name: guardrail-<name>
 description: >
-  Coding guardrail for <onderwerp>: <de belangrijkste aspecten in één zin>. Load when writing,
-  reviewing or testing <onderwerp> code in a project whose CLAUDE.md lists guardrail-<naam> as active.
+  Coding guardrail for <topic>: <the most important aspects in one sentence>. Load when writing,
+  reviewing or testing <topic> code in a project whose CLAUDE.md lists guardrail-<name> as active.
 ---
 
-# Guardrail: <Naam>
+# Guardrail: <Name>
 
-## Scope & versies
-- Versie(s): <x.y> — altijd laatste stabiele, controleren bij init.
-- Geldt voor: <lagen/mappen>. Combineer met: <andere guardrails>.
+## Scope & versions
+- Version(s): <x.y> — always the latest stable, checked at init.
+- Applies to: <layers/folders>. Combine with: <other guardrails>.
 
 ## MUST
-- <regel> — <waarom, kort>
+- <rule> — <why, briefly>
 
 ## NEVER
-| Anti-pattern | Alternatief |
+| Anti-pattern | Alternative |
 |---|---|
-| <fout patroon> | <goed patroon> |
+| <wrong pattern> | <right pattern> |
 
-## Security-regels
-- <regel met verwijzing naar OWASP/ASVS/MASVS-id>
+## Security rules
+- <rule with a reference to an OWASP/ASVS/MASVS id>
 
-## Test-regels (TDD)
-- <wat minimaal getest wordt, met welk framework>
+## Test rules (TDD)
+- <what is tested at minimum, with which framework>
 
-## Automatische check
+## Automatic check
 - Linter/scanner + config: <...>
-- Pre-commit-hook: <...>
-- CI-stap: <...>
+- Pre-commit hook: <...>
+- CI step: <...>
 
-## Referenties
-- `references/<onderwerp>.md` — <inhoud>
+## References
+- `references/<topic>.md` — <content>
 
-## Bron
-- <officiële docs + versie>, <OWASP cheat sheet>, <overige bronnen>
+## Source
+- <official docs + version>, <OWASP cheat sheet>, <other sources>

@@ -8,36 +8,36 @@ description: >
   to change, before editing it.
 ---
 
-# Rebuild, niet bijplakken
+# Rebuild, don't patch
 
-## Beslisregel
+## Decision rule
 ```
-Moet bestaande code veranderen?
-├─ Gedrag blijft gelijk, het is een bug (code doet niet wat het contract zegt)
-│    → systematic-debugging → regressietest die faalt → fix in place → groen
-├─ Contract/gedrag verandert (andere input/output/fouten/side effects/verantwoordelijkheid)
+Does existing code have to change?
+├─ Behaviour stays the same, it is a bug (the code does not do what the contract says)
+│    → systematic-debugging → failing regression test → fix in place → green
+├─ Contract/behaviour changes (different input/output/errors/side effects/responsibility)
 │    → REBUILD
-└─ Alleen interne structuur (refactor), tests ongewijzigd groen
+└─ Internal structure only (refactor), tests stay green unchanged
      → refactor in place
 ```
-Twijfel = contractwijziging.
+In doubt = contract change.
 
-## Rebuild-stappen
-1. **Impact-analyse** — wie gebruikt dit? graphify-query (callers/imports) + grep; noteer alle aanroepers.
-2. **Nieuwe unit-spec** volgens `spec-decomposition` (nieuw contract, nieuwe criteria). Grote wijziging ⇒ eerst door fase 1–3 (ADR).
-3. **Nieuwe tests** voor het nieuwe contract — rood.
-4. **Nieuwe implementatie** naast de oude (nieuwe naam als het contract anders is) — groen.
-5. **Aanroepers migreren** naar de nieuwe unit, elk met eigen test.
-6. **Oude unit + oude tests verwijderen** in dezelfde PR. Niets laten staan "voor de zekerheid".
-7. `cleanup-gate` draaien: geen dode code, geen ongebruikte imports, geen verweesde tests.
-8. Memory: ADR met `supersedes` als het contract gedocumenteerd was.
+## Rebuild steps
+1. **Impact analysis** — who uses this? graphify query (callers/imports) + grep; list all callers.
+2. **New unit spec** following `spec-decomposition` (new contract, new criteria). Big change ⇒ through phases 1–3 first (ADR).
+3. **New tests** for the new contract — red.
+4. **New implementation** next to the old one (a new name when the contract differs) — green.
+5. **Migrate callers** to the new unit, each with its own test.
+6. **Delete the old unit + old tests** in the same PR. Leave nothing "just in case".
+7. Run `cleanup-gate`: no dead code, no unused imports, no orphaned tests.
+8. Memory: an ADR with `supersedes` when the contract was documented.
 
-## Verboden patronen (signalen van bijplakken)
-- Nieuwe booleans/flags of optionele parameters die het gedrag omschakelen (`legacy=True`, `mode="v2"`).
-- `if old_behaviour:`-takken, `_v2`-functies naast `_v1` die beide blijven bestaan.
-- Functie die meer gaat doen dan de naam zegt.
-- Tests aanpassen zodat ze het nieuwe gedrag "ook" accepteren.
-- Uitgecommentarieerde oude code.
+## Forbidden patterns (signs of patching)
+- New booleans/flags or optional parameters that switch behaviour (`legacy=True`, `mode="v2"`).
+- `if old_behaviour:` branches, `_v2` functions next to `_v1` that both stay.
+- A function that starts doing more than its name says.
+- Changing tests so they "also" accept the new behaviour.
+- Commented-out old code.
 
-## Uitzondering
-Een publiek API-contract met externe afnemers: nieuwe versie (`/v2`) naast de oude, met een ADR en een einddatum waarop de oude **verwijderd** wordt.
+## Exception
+A public API contract with external consumers: a new version (`/v2`) next to the old one, with an ADR and an end date on which the old one is **deleted**.

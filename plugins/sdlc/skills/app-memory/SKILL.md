@@ -9,27 +9,27 @@ description: >
   the user asks what was decided or why.
 ---
 
-# App-memory
+# App memory
 
-## Structuur in het project
+## Structure in the project
 ```
-CLAUDE.md                    # ≤ 60 regels: stack, actieve guardrails (namen), laadregels, verwijzing naar index
-apps/web/CLAUDE.md · apps/mobile/CLAUDE.md · backend/CLAUDE.md   # klein, alleen geladen bij werk in die map
-.claude/rules/*.md           # regels met `paths:` frontmatter, alleen geladen bij matchende bestanden
+CLAUDE.md                    # ≤ 60 lines: stack, active guardrails (names), loading rules, pointer to the index
+apps/web/CLAUDE.md · apps/mobile/CLAUDE.md · backend/CLAUDE.md   # small, loaded only when working in that folder
+.claude/rules/*.md           # rules with `paths:` frontmatter, loaded only for matching files
 docs/memory/
-  index.md                   # één regel per item, geen inhoud
+  index.md                   # one line per item, no content
   decisions/ADR-NNNN-<slug>.md
   components/<component>.md
-  domain/<onderwerp>.md
-  archive/                   # vervangen items; staan NIET in de index
+  domain/<topic>.md
+  archive/                   # superseded items; NOT in the index
 ```
 
-## Indexregel (exact dit formaat)
+## Index line (exactly this format)
 ```
 - ADR-0007 · IdP: Keycloak self-hosted · area:identity · tags:auth,sso · decisions/ADR-0007-idp-keycloak.md
 ```
 
-## ADR-formaat
+## ADR format
 ```markdown
 ---
 id: ADR-0007
@@ -38,31 +38,31 @@ status: accepted        # proposed | accepted | deferred | superseded
 area: identity
 tags: [auth, sso]
 date: 2026-10-24
-supersedes: ADR-0003    # optioneel
+supersedes: ADR-0003    # optional
 guardrails: [guardrail-oauth2-oidc, guardrail-jwt, guardrail-keycloak]
 ---
-## Context        (2–5 zinnen)
-## Besluit        (1–3 zinnen)
-## Gevolgen       (opsomming: security, kosten, werk)
-## Alternatieven  (één regel per afgewezen optie + reden)
+## Context        (2–5 sentences)
+## Decision       (1–3 sentences)
+## Consequences   (list: security, cost, work)
+## Alternatives   (one line per rejected option + reason)
 ```
-Component-bestand: contract, afhankelijkheden, actieve guardrails, open punten. Domein-bestand: begrippen en regels uit de business.
+Component file: contract, dependencies, active guardrails, open points. Domain file: business terms and rules.
 
-## Recall (bij elke taak)
-1. Lees `docs/memory/index.md` (klein).
-2. Kies op `area`/`tags`/titel maximaal 3 relevante items; of gebruik een graphify-query als de index groot is.
-3. Lees alleen die bestanden. **Nooit de hele map laden.**
+## Recall (on every task)
+1. Read `docs/memory/index.md` (small).
+2. Pick at most 3 relevant items by `area`/`tags`/title; or use a graphify query when the index is large.
+3. Read only those files. **Never load the whole folder.**
 
 ## Write
-- Na elk besluit (decision-gate, rondetafel, gebruiker): nieuw ADR met volgend nummer + indexregel.
-- Na een nieuwe of gewijzigde component: component-bestand bijwerken (contract is leidend voor rebuild-not-patch).
-- Kort en feitelijk; geen gesprekstranscripten.
+- After every decision (decision-gate, round table, user): a new ADR with the next number + an index line.
+- After a new or changed component: update the component file (its contract drives rebuild-not-patch).
+- Short and factual; no conversation transcripts.
 
-## Supersede (besluiten wijzigen)
-Nieuw ADR met `supersedes: ADR-xxxx` → oud ADR krijgt `status: superseded` en verhuist naar `archive/` → indexregel van het oude item verwijderen. Nooit een geaccepteerd ADR inhoudelijk herschrijven.
+## Supersede (changing decisions)
+New ADR with `supersedes: ADR-xxxx` → the old ADR gets `status: superseded` and moves to `archive/` → remove the old item's index line. Never rewrite the content of an accepted ADR.
 
 ## Audit (`/sdlc:memory-audit`)
-- Root-CLAUDE.md ≤ 60 regels; index bevat alleen bestaande, niet-gearchiveerde items.
-- Geen twee geldige ADR's met tegenstrijdig besluit in dezelfde area.
-- Verwijzingen naar code/paden bestaan nog (anders: item bijwerken of archiveren).
-- Rapporteer bevindingen; wijzigingen alleen na akkoord van de gebruiker.
+- Root CLAUDE.md ≤ 60 lines; the index only contains existing, non-archived items.
+- No two valid ADRs with contradicting decisions in the same area.
+- Paths and names mentioned in memory items still exist in the code (otherwise: update or archive the item).
+- Report findings; change things only after the user agrees.

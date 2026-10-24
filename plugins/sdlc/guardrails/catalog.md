@@ -1,47 +1,48 @@
-# Guardrail-catalogus
+# Guardrail catalog
 
-`/sdlc:init` kiest uit deze lijst de **actieve guardrails** voor een project en zet alleen hun namen in de CLAUDE.md van het project. Agents laden een guardrail pas als ze aan code van dat type werken. Een nieuwe guardrail maak je met `/sdlc:add-guardrail <naam>` (skill `guardrail-author`), die hem ook hier registreert.
+`/sdlc:init` and the scaffolder pick the **active guardrails** for a project from this list and put only their names in the project's CLAUDE.md and `.sdlc/project.json`. Agents load a guardrail only when they work on code of that type. A new guardrail is created with `/sdlc:add-guardrail <name>` (skill `guardrail-author`), which also registers it here and in `deps-map.json`.
 
-Type: **kern** = standaard actief voor die stack · **optioneel** = alleen als het project het gebruikt · **per keuze** = wordt aangemaakt/actief na een decision-gate-ADR.
+Type: **core** = active by default for that stack · **optional** = only when the project uses it · **by choice** = created/activated after a decision-gate ADR.
 
-| Guardrail | Groep | Type | Automatische check |
+| Guardrail | Group | Type | Automatic check |
 |---|---|---|---|
-| guardrail-python | backend | kern | ruff, pyright strict, bandit, vulture, xenon |
-| guardrail-fastapi | backend | kern | semgrep fastapi/owasp, route-inventaris-test, OpenAPI-diff |
-| guardrail-pydantic | backend | kern | pyright pydantic-plugin, semgrep `extra=forbid` |
-| guardrail-sqlalchemy-alembic | backend | kern | semgrep sqlalchemy, migratie-roundtrip, `alembic check` |
-| guardrail-pytest | backend | kern | pytest-cov ≥ 90 %, diff-cover, TDD-guard-hook |
-| guardrail-celery | backend | optioneel | semgrep serializer, dead-task check |
-| guardrail-redis | backend | optioneel | semgrep `KEYS`/TTL |
-| guardrail-langfuse | backend | optioneel | semgrep PII in traces |
-| guardrail-pydantic-ai | backend | optioneel | TestModel-unit-tests, evals |
-| guardrail-fastmcp | backend | optioneel | tool-tests |
-| guardrail-apscheduler | backend | optioneel | registratietest |
-| guardrail-llm | AI | optioneel | `guardrail_scan.py` |
-| guardrail-typescript | web + mobiel | kern | tsc, typescript-eslint strict, knip |
-| guardrail-react | web | kern | eslint react/hooks/jsx-a11y |
-| guardrail-react-router | web | kern | eslint padregels, router-tests |
-| guardrail-tanstack-query | web + mobiel | kern | eslint query-plugin, `ASSUMPTION`-grep |
-| guardrail-vite | web | kern | gitleaks op dist, bundle-budget |
-| guardrail-tailwind | web + mobiel | kern | tailwind-lint no-arbitrary-value |
-| guardrail-vitest-rtl | web + mobiel | kern | vitest coverage, testing-library lint |
-| guardrail-playwright | web | kern | playwright + axe + snapshots |
-| guardrail-a11y | alle UI | kern | jsx-a11y, vitest-axe, axe-playwright |
-| guardrail-expo-react-native | mobiel | per keuze (mobile-target = Expo) | expo-doctor, jest, Maestro |
-| guardrail-capacitor | mobiel | per keuze (mobile-target = Capacitor) | cap doctor, platform-builds |
-| guardrail-maestro | mobiel | per keuze (elk mobiel target) | maestro in CI |
-| guardrail-oauth2-oidc | identity | kern zodra er login is | semgrep tokenopslag/PKCE |
-| guardrail-jwt | identity | kern zodra er login is | semgrep p/jwt |
-| guardrail-tls-certificates | identity/infra | kern | semgrep insecure TLS, checkov |
-| guardrail-keycloak / guardrail-okta / … | identity | per keuze (IdP-ADR) | via guardrail-author |
-| guardrail-openapi | integratie | per keuze (api-style = REST) | spectral + OWASP-ruleset, oasdiff breaking, schemathesis |
-| guardrail-grpc | integratie | per keuze (api-style = gRPC) | buf lint/breaking/format |
-| guardrail-async-events | integratie | per keuze (api-style = events) | asyncapi validate, schema-compatibiliteit |
-| guardrail-webhooks | integratie | per keuze (webhooks) | signature-tests, SSRF-tests |
-| guardrail-api-client | integratie | kern zodra er een upstream-API is | semgrep timeouts/TLS |
-| guardrail-docker | infra | kern | hadolint, trivy, syft, cosign |
-| guardrail-compose | infra | kern | `compose config`, trivy config |
-| guardrail-kubernetes | infra | kern bij K8s-release | kubeconform, kube-linter, checkov, kyverno |
-| guardrail-helm | infra | kern bij K8s-release | helm lint, ct, kubeconform |
+| guardrail-python | backend | core | ruff, pyright strict, bandit, vulture, xenon, deptry |
+| guardrail-fastapi | backend | core | semgrep OWASP, route inventory test |
+| guardrail-pydantic | backend | core | pyright, semgrep `extra=forbid` rule |
+| guardrail-sqlalchemy-alembic | backend | core | semgrep sqlalchemy, migration round trip, `alembic check` |
+| guardrail-pytest | backend | core | pytest-cov ≥ 90 %, diff-cover, TDD-guard hook |
+| guardrail-celery | backend | optional | semgrep serializer rule, dead-task check |
+| guardrail-redis | backend | optional | semgrep `KEYS`/TTL rules |
+| guardrail-langfuse | backend | optional | semgrep PII-in-traces rule |
+| guardrail-pydantic-ai | backend | optional | TestModel unit tests, evals |
+| guardrail-fastmcp | backend | optional | tool tests |
+| guardrail-apscheduler | backend | optional | registration test |
+| guardrail-llm | AI | optional | `guardrail_scan.py` |
+| guardrail-typescript | web + mobile | core | tsc, typescript-eslint strict, knip |
+| guardrail-react | web | core | eslint react/hooks/jsx-a11y |
+| guardrail-react-router | web | core | eslint path rules, router tests |
+| guardrail-tanstack-query | web + mobile | core | eslint query plugin, `ASSUMPTION` grep |
+| guardrail-vite | web | core | gitleaks on dist, bundle budget |
+| guardrail-tailwind | web + mobile | core | token check, no arbitrary values |
+| guardrail-vitest-rtl | web + mobile | core | vitest coverage, axe |
+| guardrail-playwright | web | core | playwright + axe + snapshots on 3 viewports |
+| guardrail-a11y | all UI | core | jsx-a11y, axe-core, axe-playwright, token contrast test |
+| guardrail-expo-react-native | mobile | by choice (mobile target = Expo) | expo-doctor, jest, Maestro, mobile bundle check |
+| guardrail-capacitor | mobile | by choice (mobile target = Capacitor) | cap doctor, platform builds |
+| guardrail-maestro | mobile | by choice (any mobile target) | maestro in CI |
+| guardrail-oauth2-oidc | identity | core once there is login | semgrep token storage/PKCE |
+| guardrail-jwt | identity | core once there is login | semgrep p/jwt |
+| guardrail-tls-certificates | identity/infra | core | semgrep insecure TLS, checkov |
+| guardrail-keycloak / guardrail-okta / … | identity | by choice (IdP ADR) | via guardrail-author |
+| guardrail-openapi | integration | by choice (api-style = REST) | spectral + OWASP ruleset, oasdiff breaking, schemathesis |
+| guardrail-grpc | integration | by choice (api-style = gRPC) | buf lint/breaking/format |
+| guardrail-async-events | integration | by choice (api-style = events) | asyncapi validate, schema compatibility |
+| guardrail-webhooks | integration | by choice (webhooks) | signature tests, SSRF tests |
+| guardrail-api-client | integration | core once there is an upstream API | semgrep timeout/TLS rules |
+| guardrail-gxp-data-integrity | GxP | by choice (GxP-relevant functions) | audit-trail tests, ALCOA+ checks in GAMP 5 scenarios |
+| guardrail-docker | infra | core | hadolint, trivy, syft, cosign |
+| guardrail-compose | infra | core | `compose config`, trivy config |
+| guardrail-kubernetes | infra | core for K8s releases | kubeconform, kube-linter, checkov, kyverno |
+| guardrail-helm | infra | core for K8s releases | helm lint, ct, kubeconform |
 
-Ondersteunende (geen guardrail-format): `api-integration` (procesrichtlijn voor koppelingen), `integration-expert`, `helm-chart-builder`, `monitoring-alerting-expert`, `security-reviewer`, `blackbox-pentest`, `archify`, `graphify`, `karpathy-guidelines`.
+Supporting skills (not in guardrail format): `api-integration` (process for connecting applications), `gamp5-validation` (GxP validation track), `integration-expert`, `helm-chart-builder`, `monitoring-alerting-expert`, `security-reviewer`, `blackbox-pentest`, `archify`, `graphify`, `karpathy-guidelines`, `web-design-guidelines`, `react-native-skills`.

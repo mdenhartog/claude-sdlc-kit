@@ -10,39 +10,39 @@ description: >
 
 # Guardrail: OAuth 2 / OIDC / SSO
 
-> De *keuze* (IdP, flow, sessie vs token) maakt `identity-architecture` via de decision-gate. Deze guardrail regelt de *implementatie*. Provider-specifieke regels staan in `guardrail-<idp>` (aangemaakt via guardrail-author).
+> The *choice* (IdP, flow, session vs token) is made by `identity-architecture` via the decision-gate. This guardrail governs the *implementation*. Provider-specific rules live in `guardrail-<idp>` (created via guardrail-author).
 
 ## MUST
-- Volg OAuth 2.0 Security BCP (RFC 9700) / OAuth 2.1: **Authorization Code + PKCE (S256)** voor alle publieke clients (SPA, mobiel); geen implicit flow, geen password grant.
-- **Web: BFF-patroon** als standaard — de backend is de OAuth-client, de browser krijgt een `HttpOnly; Secure; SameSite=Lax/Strict` sessiecookie; tokens komen niet in JavaScript. Pure SPA alleen met ADR (dan access-token in geheugen, refresh-token rotatie, korte levensduur).
-- **Mobiel**: system browser (`expo-auth-session`/AppAuth), PKCE, tokens in secure storage; geen embedded webview.
-- `state` (CSRF) en `nonce` (OIDC replay) altijd genereren en valideren.
-- Redirect-URI's exact geregistreerd (geen wildcards); post-logout-redirect idem.
-- Scopes minimaal per client; audience per API.
-- Service-to-service: client-credentials (of workload identity/mTLS) met eigen client per service, nooit een gebruikerstoken doorgeven zonder token exchange.
-- Logout: lokale sessie vernietigen + RP-initiated logout bij de IdP; refresh-tokens intrekken.
-- MFA en sessiebeleid (idle/absolute timeout) in de IdP-configuratie, vastgelegd in een ADR.
-- IdP-configuratie als code (realm-export, Terraform-provider of API-script) in Git — geen klik-configuratie in productie.
+- Follow the OAuth 2.0 Security BCP (RFC 9700) / OAuth 2.1: **Authorization Code + PKCE (S256)** for all public clients (SPA, mobile); no implicit flow, no password grant.
+- **Web: the BFF pattern** by default — the backend is the OAuth client, the browser gets an `HttpOnly; Secure; SameSite=Lax/Strict` session cookie; tokens never reach JavaScript. A pure SPA only with an ADR (then access token in memory, refresh-token rotation, short lifetime).
+- **Mobile**: system browser (`expo-auth-session`/AppAuth), PKCE, tokens in secure storage; no embedded web view.
+- Always generate and validate `state` (CSRF) and `nonce` (OIDC replay).
+- Redirect URIs registered exactly (no wildcards); the same for post-logout redirects.
+- Minimal scopes per client; an audience per API.
+- Service-to-service: client credentials (or workload identity/mTLS) with its own client per service; never pass a user token on without token exchange.
+- Logout: destroy the local session + RP-initiated logout at the IdP; revoke refresh tokens.
+- MFA and session policy (idle/absolute timeout) in the IdP configuration, recorded in an ADR.
+- IdP configuration as code (realm export, Terraform provider or API script) in Git — no click configuration in production.
 
 ## NEVER
-- Tokens in `localStorage`/`sessionStorage`, URL's of logs.
-- Client secrets in SPA- of mobiele apps.
-- ID-token gebruiken als API-access-token.
-- Eigen login/wachtwoordopslag bouwen als er een IdP is gekozen.
+- Tokens in `localStorage`/`sessionStorage`, URLs or logs.
+- Client secrets in SPA or mobile apps.
+- Using the ID token as an API access token.
+- Building your own login/password storage once an IdP has been chosen.
 
-## Security-regels
-- Tokenvalidatie volgens guardrail-jwt; TLS overal (guardrail-tls-certificates).
-- Rate limiting en lockout op login-gerelateerde endpoints van de eigen app (BFF).
-- Autorisatie (RBAC/ABAC) in de API op basis van claims/rollen uit het token, plus object-level checks.
+## Security rules
+- Token validation per guardrail-jwt; TLS everywhere (guardrail-tls-certificates).
+- Rate limiting and lockout on the app's own login-related endpoints (BFF).
+- Authorization (RBAC/ABAC) in the API based on claims/roles from the token, plus object-level checks.
 
-## Test-regels (TDD)
-- Integratietests tegen een lokale IdP-container (Keycloak in `docker compose`) met test-realm en testgebruikers uit seed.
-- Negatieve tests: verkeerde `state`, ontbrekende PKCE, verlopen token, verkeerde audience, verkeerde rol, hergebruikte refresh-token.
-- E2E-login-reis in Playwright/Maestro met testaccount.
+## Test rules (TDD)
+- Integration tests against a local IdP container (Keycloak in `docker compose`) with a test realm and test users from seed data.
+- Negative tests: wrong `state`, missing PKCE, expired token, wrong audience, wrong role, reused refresh token.
+- An e2e login journey in Playwright/Maestro with a test account.
 
-## Automatische check
-- Semgrep custom regels: `localStorage.setItem(` met `token`; `response_type=token`; ontbrekende `code_challenge`.
-- ZAP-baseline op staging controleert cookie-flags.
+## Automatic check
+- Semgrep kit rule `kit-token-in-web-storage`; custom rules for `response_type=token` and a missing `code_challenge`.
+- The ZAP baseline on staging checks cookie flags.
 
-## Bron
-Nieuw (kit); gebaseerd op RFC 9700, OAuth 2.1-draft, OWASP ASVS V3/V10, react-frontend-expert §Security (token storage).
+## Source
+New (kit); based on RFC 9700, the OAuth 2.1 draft, OWASP ASVS V3/V10, react-frontend-expert §Security (token storage).

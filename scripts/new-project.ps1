@@ -63,11 +63,11 @@ if (-not $Owner) {
 $missing = @()
 foreach ($tool in @("git", "node", "uv", "pnpm", "docker")) { if (-not (Test-Tool $tool)) { $missing += $tool } }
 if ($missing.Count -gt 0 -and -not $SkipInstall) {
-  Write-Host "Ontbrekende tools: $($missing -join ', ')" -ForegroundColor Yellow
+  Write-Host "Missing tools: $($missing -join ', ')" -ForegroundColor Yellow
   Write-Host "  uv:     winget install --id astral-sh.uv -e"
   Write-Host "  pnpm:   npm install -g pnpm"
   Write-Host "  docker: https://docs.docker.com/desktop/setup/install/windows-install/"
-  throw "Installeer de ontbrekende tools of gebruik -SkipInstall."
+  throw "Install the missing tools or use -SkipInstall."
 }
 
 # --- guardrails ------------------------------------------------------------------------------
@@ -80,8 +80,8 @@ $guardrails = @(
 $mobileGuardrails = @()
 switch ($Mobile) {
   "expo" { $mobileGuardrails = @("guardrail-expo-react-native", "guardrail-maestro"); $mobileLabel = "Expo / React Native (apps/mobile)" }
-  "capacitor" { $mobileGuardrails = @("guardrail-capacitor", "guardrail-maestro"); $mobileLabel = "Capacitor rond apps/web" }
-  default { $mobileLabel = "geen native app; responsive web" }
+  "capacitor" { $mobileGuardrails = @("guardrail-capacitor", "guardrail-maestro"); $mobileLabel = "Capacitor around apps/web" }
+  default { $mobileLabel = "no native app; responsive web" }
 }
 $guardrails += $mobileGuardrails
 foreach ($opt in $Optional) { $guardrails += "guardrail-$opt" }
@@ -102,7 +102,7 @@ $placeholders = [ordered]@{
   "{{PROJECT_NAME}}"           = $Name
   "{{PROJECT_SLUG}}"           = $Slug
   "{{ACTIVE_GUARDRAILS_JSON}}" = (ConvertTo-JsonArray $guardrails)
-  "{{ACTIVE_GUARDRAILS}}"      = (($guardrails | ForEach-Object { "- $_" }) -join "`n")
+  "{{ACTIVE_GUARDRAILS}}"      = ($guardrails -join ", ")
   "{{MOBILE_GUARDRAILS_JSON}}" = (ConvertTo-JsonArray $mobileGuardrails)
   "{{MOBILE_TARGET}}"          = $mobileLabel
   "{{EXPO_ENABLED}}"           = $(if ($Mobile -eq "expo") { "true" } else { "false" })
@@ -114,13 +114,13 @@ $placeholders = [ordered]@{
 }
 
 # --- copy + fill -----------------------------------------------------------------------------
-Write-Step "Template kopieren naar $Path"
+Write-Step "Copying the template to $Path"
 New-Item -ItemType Directory -Force -Path $Path | Out-Null
 Copy-Item -Path (Join-Path $Template "*") -Destination $Path -Recurse -Force
 Get-ChildItem $Template -Force -Filter ".*" | ForEach-Object { Copy-Item $_.FullName -Destination $Path -Recurse -Force }
 if ($Mobile -eq "none") { Remove-Item (Join-Path $Path ".claude\rules\mobile.md") -Force }
 
-Write-Step "Placeholders invullen"
+Write-Step "Filling in placeholders"
 $textExtensions = @(".md", ".json", ".yaml", ".yml", ".toml", ".py", ".ts", ".tsx", ".mjs", ".css", ".html", ".tpl", ".conf", ".env", ".example", "")
 Get-ChildItem $Path -Recurse -File -Force | Where-Object { $textExtensions -contains $_.Extension -or $_.Name -eq "Dockerfile" } | ForEach-Object {
   $text = [System.IO.File]::ReadAllText($_.FullName)
@@ -129,7 +129,7 @@ Get-ChildItem $Path -Recurse -File -Force | Where-Object { $textExtensions -cont
   if ($new -ne $text) { [System.IO.File]::WriteAllText($_.FullName, $new, $Utf8NoBom) }
 }
 
-Write-Step "Lokale secrets genereren (.env)"
+Write-Step "Generating local secrets and free ports (.env)"
 $bytes = New-Object byte[] 24
 [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
 $password = -join ($bytes | ForEach-Object { $_.ToString("x2") })
@@ -156,13 +156,13 @@ Invoke-Checked "git" @("init", "-q", "-b", "main") $Path
 
 if (-not $SkipInstall) {
   $backend = Join-Path $Path "backend"
-  Write-Step "Backend-dependencies (laatste stabiele versies via uv)"
+  Write-Step "Backend dependencies (latest stable versions via uv)"
   Invoke-Checked "uv" @("add", "fastapi", "uvicorn[standard]", "pydantic", "pydantic-settings") $backend
   Invoke-Checked "uv" @("add", "--dev", "httpx", "pytest", "pytest-asyncio", "pytest-cov", "hypothesis", "respx", "ruff", "pyright", "bandit", "vulture", "xenon", "pip-audit", "deptry", "diff-cover") $backend
   $pyOptional = @{ "celery" = "celery"; "redis" = "redis"; "langfuse" = "langfuse"; "pydantic-ai" = "pydantic-ai-slim"; "fastmcp" = "fastmcp"; "apscheduler" = "apscheduler" }
   foreach ($opt in $Optional) { if ($pyOptional.ContainsKey($opt)) { Invoke-Checked "uv" @("add", $pyOptional[$opt]) $backend } }
 
-  Write-Step "Web-dependencies (compatibele versies via pnpm)"
+  Write-Step "Web dependencies (compatible versions via pnpm)"
   $web = Join-Path $Path "apps\web"
   Invoke-Checked "pnpm" @("add", "react", "react-dom", "@$Slug/tokens@workspace:*") $web
   # typescript < 7 and eslint 9: required by typescript-eslint and jsx-a11y (guardrail-typescript).
@@ -174,7 +174,7 @@ if (-not $SkipInstall) {
   Invoke-Checked "node" @("packages/tokens/build.mjs") $Path
 
   if ($Mobile -eq "expo") {
-    Write-Step "Expo-app aanmaken (apps/mobile)"
+    Write-Step "Creating the Expo app (apps/mobile)"
     Invoke-Checked "pnpm" @("create", "expo-app", "apps/mobile", "--template", "blank-typescript", "--no-install") $Path
     Invoke-Checked "pnpm" @("install") $Path
     # app.json of the template references these plugins; expo install picks SDK-compatible versions.
@@ -194,7 +194,7 @@ if (-not $SkipInstall) {
     [System.IO.File]::AppendAllText($indexPath, $indexLine, $Utf8NoBom)
   }
   if ($Mobile -eq "capacitor") {
-    Write-Step "Capacitor toevoegen aan apps/web"
+    Write-Step "Adding Capacitor to apps/web"
     Invoke-Checked "pnpm" @("add", "@capacitor/core", "@capacitor/android", "@capacitor/ios") $web
     Invoke-Checked "pnpm" @("add", "-D", "@capacitor/cli") $web
     Invoke-Checked "pnpm" @("exec", "cap", "init", $Name, "com.example.$($Slug -replace '-', '')", "--web-dir", "dist") $web
@@ -203,7 +203,7 @@ if (-not $SkipInstall) {
 
 if (-not $SkipInstall) {
   # Patched versions for vulnerable transitive dependencies (adds pnpm overrides; secure-by-design supply chain).
-  Write-Step "Kwetsbare transitieve dependencies patchen (pnpm audit --fix)"
+  Write-Step "Patching vulnerable transitive dependencies (pnpm audit --fix)"
   Push-Location $Path
   $previous = $ErrorActionPreference; $ErrorActionPreference = "Continue"
   & pnpm audit --fix 2>&1 | ForEach-Object { "$_" }
@@ -212,21 +212,21 @@ if (-not $SkipInstall) {
   Invoke-Checked "pnpm" @("install") $Path
 }
 
-Write-Step "Eerste commit op main"
+Write-Step "Initial commit on main"
 Invoke-Checked "git" @("add", "-A") $Path
 Invoke-Checked "git" @("-c", "commit.gpgsign=false", "commit", "-q", "-m", "chore: scaffold project from claude-sdlc-kit $KitVersion") $Path
 
 if (Test-Tool "pre-commit") {
-  Write-Step "pre-commit hooks installeren"
+  Write-Step "Installing pre-commit hooks"
   Invoke-Checked "pre-commit" @("install", "--hook-type", "pre-commit", "--hook-type", "commit-msg") $Path
 } else {
-  Write-Host "pre-commit niet gevonden: installeer met 'uv tool install pre-commit' en draai 'pre-commit install --hook-type pre-commit --hook-type commit-msg'." -ForegroundColor Yellow
+  Write-Host "pre-commit not found: install it with 'uv tool install pre-commit' and run 'pre-commit install --hook-type pre-commit --hook-type commit-msg'." -ForegroundColor Yellow
 }
 
 Write-Host ""
-Write-Host "Klaar: $Path" -ForegroundColor Green
-Write-Host "Volgende stappen:"
-Write-Host "  1. Open de map in Claude Code en vertrouw de plugins uit .claude/settings.json"
-Write-Host "  2. /sdlc:init   (controleert de stack, vraagt open keuzes, eerste graphify-run)"
+Write-Host "Done: $Path" -ForegroundColor Green
+Write-Host "Next steps:"
+Write-Host "  1. Open the folder in Claude Code and trust the plugins from .claude/settings.json"
+Write-Host "  2. /sdlc:init   (checks the stack, asks open choices, first graphify run)"
 Write-Host "  3. /sdlc:feature <naam>"
-Write-Host "  Remote: gh repo create $Owner/$Slug --private --source `"$Path`" --push   (alleen als je dat wilt)"
+Write-Host "  Remote: gh repo create $Owner/$Slug --private --source `"$Path`" --push   (only if you want that)"

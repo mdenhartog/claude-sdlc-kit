@@ -1,11 +1,11 @@
 ---
-description: Run an independent parallel round-table review (product-owner, architect, security-architect, ux-critic, qa-strategist) on a spec, design or guardrail, then a moderator synthesis.
-argument-hint: "<pad naar spec/ontwerp/guardrail>"
+description: Run an independent parallel round-table review (product-owner, architect, security-architect, ux-critic, qa-strategist) on a spec, design, contract or guardrail, then a moderator synthesis.
+argument-hint: "<path to spec/design/contract/guardrail>"
 ---
 
-Voer deel A van de skill `adversarial-review` uit op: $ARGUMENTS
+Run part A of the skill `adversarial-review` on: $ARGUMENTS
 
-1. Stel het reviewpakket samen (artefact + alleen relevante memory-items).
-2. Start de vijf reviewers **parallel** als subagents (product-owner, architect, security-architect, ux-critic, qa-strategist); ze krijgen elkaars output niet.
-3. Geef alle bevindingen aan de `moderator`.
-4. Toon de synthese aan de gebruiker; open vragen via `decision-gate`; leg besluiten vast met `app-memory`.
+1. Assemble the review package (artefact + only relevant memory items).
+2. Start the five reviewers **in parallel** as subagents (product-owner, architect, security-architect, ux-critic, qa-strategist); they do not get each other's output. For GxP-relevant artefacts also `validation-lead`.
+3. Give all findings to the `moderator`.
+4. Show the synthesis to the user; open questions via the `decision-gate`; record decisions with `app-memory`.

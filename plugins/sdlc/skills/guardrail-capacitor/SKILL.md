@@ -10,27 +10,27 @@ description: >
 # Guardrail: Capacitor
 
 ## MUST
-- Eén codebase: `apps/web` is de bron; `capacitor.config.ts` in `apps/web`; native projecten (`ios/`, `android/`) gecommit maar alleen via `npx cap sync` bijgewerkt.
-- Alle web-guardrails gelden (React, TypeScript, Tailwind, TanStack Query, a11y); safe-area insets via tokens.
-- Native features alleen via officiële of goed onderhouden Capacitor-plugins (licentie + onderhoud checken, ADR bij nieuwe plugin).
-- Platformverschillen via `Capacitor.getPlatform()` in één adapterlaag, niet verspreid door componenten.
-- Deep links / universal links gevalideerd tegen een allowlist.
+- One codebase: `apps/web` is the source; `capacitor.config.ts` in `apps/web`; native projects (`ios/`, `android/`) committed but only updated through `npx cap sync`.
+- All web guardrails apply (React, TypeScript, Tailwind, TanStack Query, a11y); safe-area insets via tokens.
+- Native features only through official or well-maintained Capacitor plugins (check licence + maintenance, an ADR for every new plugin).
+- Platform differences via `Capacitor.getPlatform()` in one adapter layer, not scattered across components.
+- Deep links / universal links validated against an allowlist.
 
 ## NEVER
-- `server.url` naar een externe/remote URL in productie (app moet gebundelde assets laden).
-- `allowMixedContent`, cleartext-verkeer of `androidScheme: "http"` in productie.
+- `server.url` pointing to an external/remote URL in production (the app must load bundled assets).
+- `allowMixedContent`, cleartext traffic or `androidScheme: "http"` in production.
 - Tokens in `localStorage`/`Preferences`.
 
-## Security-regels (OWASP MASVS)
-- Tokens via een secure-storage-plugin (Keychain/Keystore); login via system browser + PKCE (guardrail-oauth2-oidc).
-- Strikte CSP ook in de webview; geen `eval`.
-- Certificate pinning waar het threat-model dat vereist; MobSF-scan op release-builds.
+## Security rules (OWASP MASVS)
+- Tokens via a secure-storage plugin (Keychain/Keystore); login through the system browser + PKCE (guardrail-oauth2-oidc).
+- A strict CSP in the webview too; no `eval`.
+- Certificate pinning where the threat model requires it; MobSF scan on release builds.
 
-## Test-regels
-- Unit/component: zoals web (guardrail-vitest-rtl). E2E: Playwright tegen de web-build + Maestro op emulator voor native integraties (guardrail-maestro).
+## Test rules
+- Unit/component: as on the web (guardrail-vitest-rtl). E2E: Playwright against the web build + Maestro on an emulator for native integrations (guardrail-maestro).
 
-## Automatische check
-- `npx cap doctor`, Android lint, CI-build van beide platforms; gitleaks op native mappen.
+## Automatic check
+- `npx cap doctor`, Android lint, a CI build for both platforms; gitleaks on the native folders.
 
-## Bron
-Nieuw (kit).
+## Source
+New (kit).

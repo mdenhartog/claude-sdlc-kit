@@ -1,11 +1,12 @@
 ---
-description: Audit the app memory — CLAUDE.md size, index consistency, duplicate or conflicting ADRs, stale references to code — and propose fixes.
+description: Audit the app memory — CLAUDE.md size, index consistency, duplicate or conflicting ADRs, stale references to code, expiring accepted risks — and propose fixes.
 ---
 
-Voer de audit uit uit de skill `app-memory`:
+Run the audit from the skill `app-memory`:
 
-1. Tel de regels van de root-`CLAUDE.md` (max. 60) en de map-`CLAUDE.md`'s.
-2. Controleer dat elke regel in `docs/memory/index.md` naar een bestaand, niet-gearchiveerd bestand wijst en dat elk bestand in `decisions/`, `components/`, `domain/` in de index staat.
-3. Zoek geldige ADR's in dezelfde `area` met tegenstrijdige besluiten, en ADR's met `status: superseded` die nog buiten `archive/` staan.
-4. Controleer of paden en namen die in memory-items genoemd worden nog bestaan in de code (grep/graphify).
-5. Rapporteer de bevindingen en een voorstel per bevinding. Wijzig pas na akkoord.
+1. Count the lines of the root `CLAUDE.md` (max. 60) and the folder `CLAUDE.md` files.
+2. Check that every line in `docs/memory/index.md` points to an existing, non-archived file and that every file in `decisions/`, `components/`, `domain/` is in the index.
+3. Look for valid ADRs in the same `area` with contradicting decisions, and ADRs with `status: superseded` that are still outside `archive/`.
+4. Check that paths and names mentioned in memory items still exist in the code (grep/graphify).
+5. List accepted risks in `.sdlc/accepted-advisories.json` that expire within 7 days.
+6. Report the findings and a proposal per finding. Change things only after approval.

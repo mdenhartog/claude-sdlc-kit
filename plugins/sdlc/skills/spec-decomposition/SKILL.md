@@ -7,38 +7,38 @@ description: >
   writing a plan or any code, and whenever a unit turns out too big during building.
 ---
 
-# Spec-decompositie
+# Spec decomposition
 
-## Niveaus
-**Epic** (gebruikersdoel) → **Feature** (afleverbaar stuk met eigen PR) → **Unit** (één functie/component/endpoint met één verantwoordelijkheid, te bouwen in ≤ ~2 uur TDD).
+## Levels
+**Epic** (user goal) → **Feature** (deliverable piece with its own PR) → **Unit** (one function/component/endpoint with one responsibility, buildable in ≤ ~2 hours of TDD).
 
-## Een goede unit
-- Doet precies één ding; de naam zegt wat (`calculate_invoice_total`, `InvoiceTotalCard`), geen "en".
-- Heeft een **contract**: input, output, fouten, side effects — expliciet opgeschreven.
-- Heeft 3–10 acceptatiecriteria in Given/When/Then, verdeeld over: happy path, fouten, randgevallen, security (uit het threat-model), a11y (bij UI).
-- Elk criterium wordt één (of enkele) test(s) met dezelfde naam: `test_given_x_when_y_then_z`.
-- Raakt een beperkte, benoemde set bestanden.
+## A good unit
+- Does exactly one thing; the name says what (`calculate_invoice_total`, `InvoiceTotalCard`), no "and".
+- Has a **contract**: input, output, errors, side effects — written down explicitly.
+- Has 3–10 acceptance criteria in Given/When/Then, spread over: happy path, errors, edge cases, security (from the threat model), a11y (for UI).
+- Every criterion becomes one (or a few) test(s) with the same name: `test_given_x_when_y_then_z`.
+- Touches a limited, named set of files.
 
-## Werkwijze
-1. Lees de spec, het threat-model en de ADR's (via app-memory, alleen relevante items).
-2. Splits per laag langs het contract: API-contract (OpenAPI) eerst, daarna backend-units, API-client, frontend-units, mobiele units, e2e-reis.
-3. Bepaal afhankelijkheden; units zonder gedeelde bestanden en zonder elkaars resultaat krijgen `parallel: yes`.
-4. Markeer per unit welke guardrails gelden.
-5. Laat `qa-strategist` de testbaarheid en de dekking van de criteria challengen.
-6. Schrijf het resultaat in `docs/plans/<feature>.md` in onderstaand formaat en geef het aan `superpowers:writing-plans`.
+## Way of working
+1. Read the spec, the threat model, the ADRs (via app-memory, relevant items only) and, if present, the prototype hand-off.
+2. Split per layer along the contract: API contract (OpenAPI) first, then backend units, API client, frontend units, mobile units, e2e journey.
+3. Determine dependencies; units without shared files and without needing each other's result get `parallel: yes`.
+4. Mark per unit which guardrails apply.
+5. Let `qa-strategist` challenge testability and criteria coverage.
+6. Write the result to `docs/plans/<feature>.md` in the format below and hand it to `superpowers:writing-plans`.
 
-## Formaat per unit
+## Format per unit
 ```markdown
-### U-<feature>-<nn>: <naam>
-- Laag: backend | web | mobiel | infra
-- Contract: <signatuur / endpoint / props>
-- Bestanden: <paden>
-- Afhankelijk van: <unit-ids of —>
+### U-<feature>-<nn>: <name>
+- Layer: backend | web | mobile | infra
+- Contract: <signature / endpoint / props>
+- Files: <paths>
+- Depends on: <unit ids or —>
 - Parallel: yes | no
 - Guardrails: guardrail-fastapi, guardrail-pytest, …
 - Criteria:
   1. Given … When … Then …   (type: happy | error | edge | security | a11y)
 ```
 
-## Signalen dat een unit te groot is
-Meer dan 10 criteria · meer dan ~5 bestanden · "en" in de naam · meerdere redenen om te wijzigen · tijdens bouwen > 2 uur. ⇒ Opnieuw splitsen, plan bijwerken.
+## Signals that a unit is too big
+More than 10 criteria · more than ~5 files · "and" in the name · several reasons to change · more than 2 hours while building. ⇒ Split again, update the plan.

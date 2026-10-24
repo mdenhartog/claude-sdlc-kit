@@ -1,43 +1,43 @@
 ---
 name: guardrail-sqlalchemy-alembic
 description: >
-  Coding guardrail for SQLAlchemy 2.0 (async) and Alembic migrations: mapped models, sessions,
+  Coding guardrail for SQLAlchemy 2.x (async) and Alembic migrations: mapped models, sessions,
   transactions, query safety, loading strategies and reversible migrations. Load when creating or
   reviewing models, queries, repositories or migrations in a project whose CLAUDE.md lists
   guardrail-sqlalchemy-alembic as active.
 ---
 
-# Guardrail: SQLAlchemy 2.0 + Alembic
+# Guardrail: SQLAlchemy 2.x + Alembic
 
 ## MUST
-- Modellen met `Mapped[T]` + `mapped_column()`; altijd `created_at`/`updated_at` met `server_default`, timestamps als `timestamptz`.
-- Enums opslaan als `String` (portabel).
-- Uitsluitend `AsyncSession` via `Depends(get_db)`; nooit sync en async sessies mengen.
-- Expliciete transactiegrenzen: `async with session.begin():` voor meerdere statements.
-- Loading-strategie op de relatie (`lazy="selectin"`) of binnen de queryfunctie — **nooit** `selectinload(...)` als module-constante (forceert mapper-configuratie bij import).
-- Na elke modelwijziging: `alembic revision --autogenerate -m "..."`, migratie reviewen en committen.
-- Alembic `env.py` importeert modellen automatisch (afgeleid uit `app/models/`), of een statische test borgt de volledigheid.
-- Elke migratie heeft een werkende `downgrade()`; destructieve wijzigingen in twee releases (expand → contract).
+- Models with `Mapped[T]` + `mapped_column()`; always `created_at`/`updated_at` with `server_default`, timestamps as `timestamptz`.
+- Store enums as `String` (portable).
+- Only `AsyncSession` via `Depends(get_db)`; never mix sync and async sessions.
+- Explicit transaction boundaries: `async with session.begin():` for multiple statements.
+- Loading strategy on the relationship (`lazy="selectin"`) or inside the query function — **never** `selectinload(...)` as a module-level constant (forces mapper configuration at import time).
+- After every model change: `alembic revision --autogenerate -m "..."`, review and commit the migration.
+- Alembic `env.py` imports models automatically (derived from `app/models/`), or a static test guarantees completeness.
+- Every migration has a working `downgrade()`; destructive changes in two releases (expand → contract).
 
 ## NEVER
-- `Column()`/`relationship()` zonder `Mapped`.
-- String-geformatteerde SQL of `text()` met f-strings — altijd parameters.
-- N+1-queries in lijsten; impliciete lazy loading in async context.
-- Migraties handmatig in productie draaien buiten de release-pijplijn.
+- `Column()`/`relationship()` without `Mapped`.
+- String-formatted SQL or `text()` with f-strings — always parameters.
+- N+1 queries in lists; implicit lazy loading in async context.
+- Running migrations by hand in production outside the release pipeline.
 
-## Security-regels
-- App-databasegebruiker heeft least privilege (geen DDL in runtime; migraties met een aparte rol).
-- Object-level autorisatie: queries filteren altijd op eigenaar/tenant waar van toepassing.
-- PII-kolommen gemarkeerd (`info={"pii": True}`) en opgenomen in het threat-model; encryptie at rest waar vereist.
+## Security rules
+- The app's database user has least privilege (no DDL at runtime; migrations with a separate role).
+- Object-level authorization: queries always filter on owner/tenant where applicable.
+- PII columns marked (`info={"pii": True}`) and covered by the threat model; encryption at rest where required.
 
-## Test-regels (TDD)
-- Repository/service-tests tegen echte Postgres via testcontainers, niet tegen SQLite.
-- Migratietest in CI: `upgrade head` → `downgrade base` → `upgrade head` op een lege DB.
-- N+1-test voor lijst-endpoints (query-teller fixture).
+## Test rules (TDD)
+- Repository/service tests against real Postgres via testcontainers, not SQLite.
+- Migration test in CI: `upgrade head` → `downgrade base` → `upgrade head` on an empty DB.
+- N+1 test for list endpoints (query-counter fixture).
 
-## Automatische check
-- Semgrep `python.sqlalchemy.security.*` + custom regel "module-level loader option".
-- CI: migratie-roundtrip en `alembic check` (faalt bij ontbrekende migratie).
+## Automatic check
+- Semgrep `python.sqlalchemy.security.*` + kit rule `kit-module-level-loader-option`.
+- CI: migration round trip and `alembic check` (fails on a missing migration).
 
-## Bron
-python-backend-expert §Typing (SQLAlchemy), §Async, anti-patterns (Column, loader-constante, registratielijst), §Quick Decision Rules (model, migrations, enums); references/patterns.md (model, DB session).
+## Source
+python-backend-expert §Typing (SQLAlchemy), §Async, anti-patterns (Column, loader constant, registration list), §Quick Decision Rules (model, migrations, enums); references/patterns.md (model, DB session).

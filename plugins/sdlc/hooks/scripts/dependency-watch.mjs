@@ -47,7 +47,7 @@ const uncovered = dependencies(filePath).filter((dep) => {
 
 if (uncovered.length === 0) process.exit(0);
 
-const message = `dependency-watch (sdlc-kit): ${path.basename(filePath)} bevat dependencies zonder actieve guardrail: ${uncovered.join(", ")}.
-Bespreek met de gebruiker: (a) /sdlc:add-guardrail <naam> voor elk betekenisvol framework/systeem, (b) bestaande guardrail activeren in CLAUDE.md en .sdlc/project.json, of (c) als triviale utility toevoegen aan "ignoredDependencies" in .sdlc/project.json. Controleer ook licentie en onderhoud (secure-by-design, supply chain).`;
+const message = `dependency-watch (sdlc-kit): ${path.basename(filePath)} contains dependencies without an active guardrail: ${uncovered.join(", ")}.
+Discuss with the user: (a) /sdlc:add-guardrail <name> for every meaningful framework/system, (b) activate an existing guardrail in CLAUDE.md and .sdlc/project.json, or (c) add a trivial utility to "ignoredDependencies" in .sdlc/project.json. Also check licence and maintenance (secure-by-design, supply chain).`;
 process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: message } }));
 process.exit(0);

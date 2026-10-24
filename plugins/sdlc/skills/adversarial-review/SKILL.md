@@ -3,41 +3,41 @@ name: adversarial-review
 description: >
   Protocol for challenging work from several sides and converging on one better decision: the
   round table (independent parallel reviews by product-owner, architect, security-architect,
-  ux-critic and qa-strategist, synthesised by a moderator) for specs and designs, and red-vs-blue
-  rounds (red-team, code-reviewer, security-reviewer against the developer) for code and security.
-  Use at the gates of SDLC phases 2, 3 and 6, for new guardrails, and when the user wants
-  something challenged.
+  ux-critic and qa-strategist, synthesised by a moderator) for specs, designs, contracts and
+  guardrails, and red-vs-blue rounds (red-team, code-reviewer, security-reviewer against the
+  developer) for code and security. Use at the gates of SDLC phases 2, 3 and 6, for new guardrails
+  and API contracts, and when the user wants something challenged.
 ---
 
 # Adversarial review
 
-## A. Rondetafel (fase 2 en 3, nieuwe guardrails)
-1. **Pakket samenstellen**: het artefact (spec/ontwerp/guardrail) + alleen de relevante memory-items. Geen eerdere reviews meesturen.
-2. **Parallel en onafhankelijk**: start de reviewers tegelijk als subagents; ze zien elkaars output niet.
-   - `product-owner` — waarde, scope, ontbrekende criteria
-   - `architect` — grenzen, contracten, koppeling, schaalbaarheid, ADR-conflicten
+## A. Round table (phases 2 and 3, contracts, new guardrails)
+1. **Assemble the package**: the artefact (spec/design/contract/guardrail) + only the relevant memory items. Do not include earlier reviews.
+2. **Parallel and independent**: start the reviewers at the same time as subagents; they do not see each other's output.
+   - `product-owner` — value, scope, missing criteria
+   - `architect` — boundaries, contracts, coupling, scalability, ADR conflicts
    - `security-architect` — STRIDE, ASVS/MASVS, privacy
-   - `ux-critic` — echte gebruiker, flows, a11y, "gebruikt iemand dit echt?"
-   - `qa-strategist` — testbaarheid, randgevallen, testpiramide
-3. Elke reviewer levert: **max. 7 bevindingen**, elk met ernst (blocker/major/minor), onderbouwing, concreet voorstel.
-4. **Moderator** synthetiseert:
-   - consensus (meerdere reviewers zelfde punt)
-   - conflicten (reviewers spreken elkaar tegen) → afweging + aanbeveling
-   - open vragen → `decision-gate` naar de gebruiker
-   - resultaat: aangepast artefact + ADR(s) voor de besluiten
-5. **Gebruiker keurt goed**; daarna pas volgende fase.
+   - `ux-critic` — the real user, flows, a11y, "will anyone actually use this?"
+   - `qa-strategist` — testability, edge cases, test pyramid
+3. Every reviewer delivers **at most 7 findings**, each with severity (blocker/major/minor), reasoning and a concrete proposal.
+4. The **moderator** synthesises:
+   - consensus (several reviewers raise the same point)
+   - conflicts (reviewers contradict each other) → trade-off + recommendation
+   - open questions → `decision-gate` to the user
+   - result: updated artefact + ADR(s) for the decisions
+5. **The user approves**; only then the next phase.
 
-## B. Red-vs-blue (fase 6, security-gevoelige wijzigingen)
-1. **Blue** (dev-agent) levert de unit/feature met groene tests.
-2. **Red** valt parallel aan:
-   - `red-team` — misbruikscenario's, aanvalspaden, randgevallen, race conditions, business-logic.
-   - `security-reviewer` — statische analyse, CVE's, dead code (SEC/CVE/DEAD-rapport).
-   - `code-reviewer` — correctheid, single responsibility, rebuild-regel, guardrails.
-3. Elke geldige bevinding wordt eerst een **falende test** die het probleem reproduceert; blue fixt via TDD.
-4. Maximaal **3 rondes**. Daarna beslist de moderator: oplossen, accepteren (ADR, gebruiker akkoord) of terug naar ontwerp.
-5. Gate: geen open Critical/High.
+## B. Red vs blue (phase 6, security-sensitive changes)
+1. **Blue** (dev agent) delivers the unit/feature with green tests.
+2. **Red** attacks in parallel:
+   - `red-team` — abuse cases, attack paths, edge cases, race conditions, business logic.
+   - `security-reviewer` — static analysis, CVEs, dead code (SEC/CVE/DEAD report).
+   - `code-reviewer` — correctness, single responsibility, rebuild rule, guardrails.
+3. Every valid finding first becomes a **failing test** that reproduces the problem; blue fixes it test-first.
+4. At most **3 rounds**. Then the moderator decides: fix, accept (ADR, user approval) or back to design.
+5. Gate: no open Critical/High.
 
-## Regels
-- Reviewers zijn read-only; alleen blue wijzigt code.
-- Bevindingen zonder onderbouwing of zonder concreet voorstel tellen niet.
-- De moderator kiest geen kant op autoriteit maar op argumenten en het threat-model.
+## Rules
+- Reviewers are read-only; only blue changes code.
+- Findings without reasoning or without a concrete proposal do not count.
+- The moderator decides on arguments and the threat model, never on authority.

@@ -1,11 +1,12 @@
 ---
-description: Start or continue a feature through the full SDLC (spec → threat model → design → units → TDD → challenge → verify → PR).
-argument-hint: "<featurenaam of korte beschrijving>"
+description: Start or continue a feature through the full SDLC (spec → threat model → design → optional prototype → units → TDD → challenge → verify → PR).
+argument-hint: "<feature name or short description>"
 ---
 
-Neem de feature "$ARGUMENTS" door het proces met de skill `sdlc-flow`.
+Take the feature "$ARGUMENTS" through the process with the skill `sdlc-flow`.
 
-- Bestaat `docs/specs/<feature>.md` of `docs/plans/<feature>.md` al: bepaal in welke fase de feature zit (aan de hand van de gates) en ga daar verder. Zeg in één regel welke fase en waarom.
-- Nieuw: begin bij fase 1 met `superpowers:brainstorming`.
-- Recall eerst via `app-memory` (alleen relevante items).
-- Na elke fase: één statusregel en wacht op akkoord waar de gate dat vraagt.
+- If `docs/specs/<feature>.md` or `docs/plans/<feature>.md` already exists: determine the phase the feature is in (using the gates) and continue there. Say in one line which phase and why.
+- New: start at phase 1 with `superpowers:brainstorming`.
+- Recall via `app-memory` first (relevant items only).
+- GxP-relevant feature (per the spec or an ADR): run the `gamp5-validation` track alongside the phases.
+- After every phase: one status line, and wait for approval where the gate requires it.

@@ -8,35 +8,35 @@ description: >
   opening or merging PRs, running work in parallel, or releasing.
 ---
 
-# Git-workflow
+# Git workflow
 
 ## Model: trunk-based
-- `main` is altijd releasebaar en beschermd. Geen directe commits (hook blokkeert dit).
-- Korte branches: `feat/<feature>-<unit>`, `fix/<issue>`, `chore/…`, `docs/…`; leven ≤ 1–2 dagen.
+- `main` is always releasable and protected. No direct commits (a hook blocks them).
+- Short-lived branches: `feat/<feature>-<unit>`, `fix/<issue>`, `chore/…`, `docs/…`; they live ≤ 1–2 days.
 
-## Parallel werken
-- **Eén worktree per feature/unit** via `superpowers:using-git-worktrees` (map `.worktrees/<branch>`, staat in `.gitignore`).
-- Alleen units met `parallel: yes` in het plan (geen gedeelde bestanden, geen afhankelijkheid) lopen tegelijk, elk in een eigen worktree en met een eigen subagent (`superpowers:dispatching-parallel-agents`).
-- Gedeelde contracten (OpenAPI, tokens, `packages/*`) eerst in een eigen kleine PR mergen; daarna de units die ervan afhangen.
-- Rebase op `main` vóór de PR; nooit merge-commits in feature-branches.
+## Working in parallel
+- **One worktree per feature/unit** via `superpowers:using-git-worktrees` (folder `.worktrees/<branch>`, listed in `.gitignore`).
+- Only units with `parallel: yes` in the plan (no shared files, no dependency) run at the same time, each in its own worktree with its own subagent (`superpowers:dispatching-parallel-agents`).
+- Shared contracts (OpenAPI, protobuf, tokens, `packages/*`) are merged first in a small PR of their own; the units that depend on them come after.
+- Rebase on `main` before the PR; never merge commits in feature branches.
 
 ## Commits
-- Conventional Commits: `test: …`, `feat: …`, `fix: …`, `refactor: …`, `docs: …`, `chore: …`, `build: …`, `ci: …`. Breaking: `feat!:` + `BREAKING CHANGE:` in de body.
-- TDD zichtbaar: `test:` commit (rood) vóór de `feat:`/`fix:` commit (groen), of beide in één commit met de test erin.
-- Eén logische wijziging per commit; commitlint in pre-commit; signed commits.
+- Conventional Commits: `test: …`, `feat: …`, `fix: …`, `refactor: …`, `docs: …`, `chore: …`, `build: …`, `ci: …`. Breaking: `feat!:` + `BREAKING CHANGE:` in the body.
+- TDD visible: a `test:` commit (red) before the `feat:`/`fix:` commit (green), or both in one commit that contains the test.
+- One logical change per commit; commitlint in pre-commit; signed commits.
 
 ## Pull requests
-- Eén PR per feature (of per gedeeld contract). Template (`.github/pull_request_template.md`):
-  spec-link · ADR's · threat-model-delta · units in deze PR · testbewijs (rood→groen) · screenshots mobiel/tablet/desktop · cleanup-gate-rapport · red-team/review-rapport.
-- **PR-testing** (CI): lint → typecheck → unit → security scans → image build + Trivy → helm lint/kubeconform → Playwright (+ Maestro bij mobiel) tegen **preview** (`docker compose --profile prod-like` in CI of preview-namespace via Argo CD ApplicationSet).
-- Review: rapporten van code-reviewer, red-team en security-reviewer + akkoord van de gebruiker.
+- One PR per feature (or per shared contract). Template (`.github/pull_request_template.md`):
+  spec link · ADRs · threat-model delta · units in this PR · test evidence (red→green) · screenshots mobile/tablet/desktop · cleanup-gate report · red-team/review report.
+- **PR testing** (CI): lint → typecheck → unit → security scans → image build + Trivy → helm lint/kubeconform → Playwright (+ Maestro for mobile) against a **preview** (`docker compose --profile prod-like` in CI or a preview namespace via an Argo CD ApplicationSet).
+- Review: reports from code-reviewer, red-team and security-reviewer + the user's approval.
 
-## Mergen
-- Branch protection op `main`: required checks, 1 approval, up-to-date, geen force-push, signed commits, linear history.
-- **Merge queue** aan, **squash merge** als enige methode; branch na merge verwijderd; worktree opgeruimd.
+## Merging
+- Branch protection on `main`: required checks, 1 approval, up to date, no force push, signed commits, linear history.
+- **Merge queue** on, **squash merge** as the only method; branch deleted after merge; worktree removed.
 
 ## Release
-release-please op `main` → release-PR met CHANGELOG en SemVer-bump → na merge: tag → image-build met tag + digest, SBOM, cosign → PR op de GitOps-config voor **staging** → verificatie (fase 9) → PR voor **productie** met hetzelfde digest. Rollback = revert van de GitOps-PR.
+release-please on `main` → release PR with CHANGELOG and SemVer bump → after merge: tag → image build with tag + digest, SBOM, cosign → PR on the GitOps config for **staging** → verification (phase 9) → PR for **production** with the same digest. Rollback = revert of the GitOps PR.
 
-## Veilig verifiëren (geen stash-ongelukken)
-Nooit `git stash`/`reset`/`checkout` gebruiken om te testen of een fout al bestond terwijl er ongecommit werk is. In volgorde: stacktrace lezen → `git stash create` + `git diff` (raakt working tree niet) → vergelijken in een aparte worktree → als het echt moet: eerst committen op een scratch-branch.
+## Verifying safely (no stash accidents)
+Never use `git stash`/`reset`/`checkout` to test whether a failure already existed while there is uncommitted work. In order: read the stack trace → `git stash create` + `git diff` (does not touch the working tree) → compare in a separate worktree → if it really must: commit to a scratch branch first.

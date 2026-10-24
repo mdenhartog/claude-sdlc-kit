@@ -9,41 +9,41 @@ description: >
 
 # Guardrail: pytest (TDD)
 
-## MUST — TDD-volgorde
-1. Schrijf de test uit het acceptatiecriterium (Given/When/Then) van de unit.
-2. Draai hem en **toon dat hij faalt om de juiste reden** (rood).
-3. Minimale code tot groen. 4. Refactor met groene tests. 5. Commit de test vóór of samen met de code.
+## MUST — TDD order
+1. Write the test from the unit's acceptance criterion (Given/When/Then).
+2. Run it and **show that it fails for the right reason** (red).
+3. Minimal code until green. 4. Refactor with green tests. 5. Commit the test before or together with the code.
 
-## MUST — structuur
-- Drie categorieën per feature: `test_{domain}_api.py` (HTTP-integratie), `test_{domain}_service.py` (unit), `test_{domain}_edge.py` (randgevallen, grenzen, misbruik).
-- Fixtures in `conftest.py`; testdata via factories, nooit gedeelde mutable data.
-- Echte Postgres via testcontainers voor DB-code; externe HTTP met `respx`.
-- Property-based tests met Hypothesis voor parsers, validatie en rekenlogica.
-- Security-acceptatiecriteria uit het threat-model zijn óók tests (bv. "gebruiker A kan resource van B niet lezen").
-- Timeout/budget-tests: sleep-tijd en budget duidelijk uit elkaar (≥10×), anders flaky.
-- Na wijziging van een testbestand het **hele** bestand draaien.
+## MUST — structure
+- Three categories per feature: `test_{domain}_api.py` (HTTP integration), `test_{domain}_service.py` (unit), `test_{domain}_edge.py` (edge cases, limits, abuse).
+- Fixtures in `conftest.py`; test data via factories, never shared mutable data.
+- Real Postgres via testcontainers for DB code; outbound HTTP with `respx`.
+- Property-based tests with Hypothesis for parsers, validation and calculations.
+- Security acceptance criteria from the threat model are tests too (e.g. "user A cannot read B's resource").
+- Timeout/budget tests: keep the sleep and the budget far apart (≥ 10×), otherwise flaky.
+- After changing a test file run the **whole** file.
 
 ## NEVER
-- Mocks op eigen implementatiedetails (mock alleen grenzen: netwerk, klok, extern systeem).
-- `time.sleep` in tests; gebruik fake clocks of conditie-gebaseerd wachten.
-- Tests aanpassen tot ze groen zijn terwijl het contract niet wijzigde. Contract gewijzigd ⇒ rebuild-not-patch.
-- `pytest.skip` zonder verwijzing naar ADR of issue.
+- Mocks of your own implementation details (mock only boundaries: network, clock, external system).
+- `time.sleep` in tests; use fake clocks or condition-based waiting.
+- Changing tests until they pass while the contract did not change. Contract changed ⇒ rebuild-not-patch.
+- `pytest.skip` without a reference to an ADR or issue.
 
-## Security-regels
-- Geen echte secrets of productiedata in fixtures; testwaarden herkenbaar (`test-…`).
-- Negatieve tests voor authN/authZ, input-validatie en rate limiting per endpoint.
+## Security rules
+- No real secrets or production data in fixtures; test values recognisable (`test-…`).
+- Negative tests for authN/authZ, input validation and rate limiting per endpoint.
 
-## Automatische check
+## Automatic check
 ```toml
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 addopts = "-q --strict-markers --cov=app --cov-branch --cov-fail-under=90"
 ```
-- CI: `pytest` + `diff-cover --fail-under=90` op gewijzigde regels; `mutmut` op kernlogica per release.
-- De TDD-guard-hook van de kit blokkeert productiecode-edits zonder bijbehorende testwijziging.
+- CI: `pytest` + `diff-cover --fail-under=90` on changed lines; `mutmut` on core logic per release.
+- The kit's TDD-guard hook blocks production code edits without a matching test change.
 
-## Referenties
-`references/testing.md` — conftest met testcontainers, factories, voorbeelden per categorie, respx, pytest-config.
+## References
+`references/testing.md` — conftest with testcontainers, factories, examples per category, respx, pytest config.
 
-## Bron
-python-backend-expert §Quick Decision Rules (Tests), §Test & Import Maintenance; references/testing.md (behalve Redis Mock → guardrail-redis).
+## Source
+python-backend-expert §Quick Decision Rules (Tests), §Test & Import Maintenance; references/testing.md (except Redis Mock → guardrail-redis).
