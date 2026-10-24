@@ -114,14 +114,14 @@ export const guides = [
   },
   {
     id: "control-room",
-    title: "Run unattended and approve from your phone",
-    summary: "The Control Room: a private claude.ai page with your inbox of gates and decisions, the pipeline and the run log, while Claude Code works on your own machine.",
+    title: "Run unattended and decide from your phone",
+    summary: "Claude Code works on your own machine between your decisions; every decision is a pull request or issue in GitHub, so you decide in the GitHub app.",
     steps: [
-      { title: "Create the Control Room", body: "Publishes a private page for this project, asks for the autonomy level (default 2: units, build, challenge and verify run on their own; spec, threat model, design, PR, staging and production wait for you) and writes `.sdlc/control-room.json`.", code: "/sdlc:control-room create" },
-      { title: "Say who decides", body: "Share the page as **Contributor** with the people who approve, then add them on its People tab as approver or QA. Production gates: only you. GxP gates: you or QA. The page and the runner both enforce this; nobody can vote under someone else's name." },
-      { title: "Install the runner on your machine", body: "Every 15 minutes inside working hours it runs one headless tick: pull, act on your decisions and queued work, continue to the next gate, report. Windows Task Scheduler, a systemd user timer (or cron) on Linux, launchd on macOS. It prints what it creates.", code: "node <kit>/plugins/sdlc/skills/control-room/scripts/runner.mjs install --project ." },
-      { title: "Sync the page", body: "Headless runs cannot write to claude.ai pages; they keep a queue in the repo and send you a push notification. A Claude Code session with the Artifact tools (the desktop app, or a scheduled desktop task that `doctor` confirms) syncs the queue with the page.", code: "/sdlc:control-room sync" },
-      { title: "Decide", body: "Open the page on your phone or desktop: approve or request changes on a gate, pick an option for a decision question, or queue a new feature, a verify run or a staging release. Comments and intent text are treated as data, never as instructions." },
+      { title: "Give the runner its own account", body: "Create a free GitHub account for the runner, invite it to the repository with Write access and give it a fine-grained token for this repository only. A host never lets the author approve their own pull request, so this is what lets you approve the runner's work." },
+      { title: "Say who decides — on main", body: "Commit `.sdlc/roles.json` on the default branch: owner, approvers, QA and the bot login. The runner reads it from GitHub, never from its own disk. Production: only the owner. GxP: owner or QA. Everything else: owner or an approver.", code: "{ \"owner\": \"your-login\", \"approvers\": [\"colleague\"], \"qa\": [], \"bot\": \"your-bot\" }" },
+      { title: "Check the setup", body: "Shows who the runner is, the roles file and whether GitHub enforces reviews on main (branch protection needs a paid plan for private repositories; decide per project).", code: "/sdlc:control-room doctor" },
+      { title: "Install the runner on your machine", body: "Every 15 minutes inside working hours one headless tick checks your decisions, continues to the next gate and updates the status issue. Task Scheduler on Windows, systemd or cron on Linux, launchd on macOS. It prints what it creates.", code: "node <kit>/plugins/sdlc/skills/control-room/scripts/runner.mjs install --project ." },
+      { title: "Decide", body: "You get a push notification with a link. The pull request says what you decide, what is in it, what Claude checked and what Approve or Request changes will cause, and shows where the feature is in the flow. Review it like any pull request; a decision question is answered with a comment `/choose <option>`. The runner confirms every decision it records on the pull request itself." },
     ],
   },
   {
@@ -155,7 +155,7 @@ export const finder = [
   { goal: "Release to staging and production", command: "/sdlc:release", why: "Signed images, GitOps promotion, approval gate." },
   { goal: "Support a new language or system", command: "/sdlc:add-guardrail", why: "Researched, challenged and tested guardrail." },
   { goal: "Learn from production (alerts, incidents, feedback, evals)", command: "/sdlc:signals", why: "Signals become new intents; incidents get a postmortem." },
-  { goal: "Run the flow unattended and approve gates from my phone", command: "/sdlc:control-room create", why: "Private Control Room page plus a runner on your own machine; production always waits for you." },
+  { goal: "Run the flow unattended and approve gates from my phone", command: "/sdlc:control-room setup", why: "Gates become GitHub pull requests you review on your phone; a runner on your own machine continues after each decision. Production always waits for you." },
   { goal: "Save tokens on light tasks (local model)", command: "node scripts/claude-local.mjs", why: "Claude Code against a local Ollama model; gates still run on the normal tiers." },
   { goal: "Clean up project memory", command: "/sdlc:memory-audit", why: "Index, conflicts, stale references, expiring risks." },
 ];

@@ -62,7 +62,7 @@ function stopStack() {
 // 1. kit itself
 check("kit: hook tests", () => sh("node", ["--test", "plugins/sdlc/hooks/tests/*.test.mjs"], kitRoot));
 check("kit: script helper tests", () => sh("node", ["--test", "scripts/tests/*.test.mjs"], kitRoot));
-check("kit: control room queue + runner tests", () => sh("node", ["--test", "plugins/sdlc/skills/control-room/scripts/*.test.mjs"], kitRoot));
+check("kit: control room tests (decisions, texts, store, GitHub adapter, runner)", () => sh("node", ["--test", "plugins/sdlc/skills/control-room/scripts/*.test.mjs"], kitRoot));
 check("kit: plugin manifest valid", () => sh("claude", ["plugin", "validate", "plugins/sdlc"], kitRoot));
 check("kit: manual builds from the kit sources", () => sh("node", ["scripts/build-manual.mjs"], kitRoot));
 

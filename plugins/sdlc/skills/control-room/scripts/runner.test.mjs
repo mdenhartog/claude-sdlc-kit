@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { ALLOWED_TOOLS, claudeArgs, inWindow, readSettings, schedulePlan, takeLock, taskName } from "./runner.mjs";
+import { ALLOWED_TOOLS, DENIED_TOOLS, claudeArgs, inWindow, readSettings, schedulePlan, takeLock, taskName } from "./runner.mjs";
 
 const at = (iso) => new Date(iso);
 
@@ -27,12 +27,18 @@ test("settings default to autonomy level 2 and a bounded run", () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("claude is started headless with an explicit tool allowlist and no production tools", () => {
+test("claude is started headless with a narrow allowlist and an explicit deny list", () => {
   const args = claudeArgs(readSettings(tmpdir()));
   assert.deepEqual(args.slice(0, 2), ["-p", "/sdlc:control-room tick"]);
-  const tools = args[args.indexOf("--allowedTools") + 1];
-  assert.ok(!/kubectl|helm|WebFetch|curl/.test(tools));
+  const allowed = args[args.indexOf("--allowedTools") + 1].split(",");
+  const denied = args[args.indexOf("--disallowedTools") + 1].split(",");
   assert.ok(ALLOWED_TOOLS.includes("PushNotification"));
+  assert.ok(!allowed.some((t) => /^Bash\((gh|kubectl|helm|curl|wget) /.test(t)), "no direct gh, cluster or download tools");
+  assert.ok(!allowed.includes("Bash(node *)") && !allowed.includes("Bash(git *)"), "no blanket node or git");
+  assert.ok(allowed.some((t) => t.startsWith("Bash(node ") && t.includes("control-room.mjs")), "gh only through the Control Room tool");
+  assert.ok(allowed.includes("Bash(git push origin feat/*)") && !allowed.some((t) => /git push .*main/.test(t)));
+  for (const t of ["Bash(gh *)", "Bash(git push origin main*)", "Bash(git push --force*)", "Bash(node -e*)", "WebFetch"]) assert.ok(denied.includes(t), t);
+  assert.ok(DENIED_TOOLS.length >= 10);
 });
 
 test("schedule plans per platform", () => {

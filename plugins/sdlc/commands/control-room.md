@@ -1,15 +1,14 @@
 ---
-description: Control Room — follow and steer the SDLC from a private claude.ai artifact (approve gates, answer decisions, queue work), and run it unattended on your own machine.
-argument-hint: "create | sync | tick | status | doctor"
+description: "Control Room — run the SDLC unattended on your own machine and decide from your phone in GitHub: every gate is a pull request that says what you decide and what happens next."
+argument-hint: "setup | tick | status | doctor"
 ---
 
 Run the skill `control-room` in mode: $ARGUMENTS (empty = `status`).
 
-- `create` — publish the Control Room for this project (asks for autonomy level and approvers first), write `.sdlc/control-room.json`, first sync.
-- `sync` — push the queue to the Control Room and pull decisions back (needs the Artifact tools in this session).
-- `tick` — what the runner starts: pull, sync if possible, act on decisions and queued work, continue the flow up to the next gate of the autonomy level, report, sync.
-- `status` — pending gates and questions, recent decisions, accepted work, unsynced documents.
-- `doctor` — check settings, queue layout, Artifact tools in this session, `claude` on PATH and the runner schedule.
+- `setup` — walk the user through the bot account, `.sdlc/roles.json` on the default branch, the per-project protection choice, `doctor`, and (on their go) the runner install.
+- `tick` — what the runner starts: check gates and questions on the Git host, act on the decisions, continue the flow up to the next gate of the autonomy level, publish the status issue.
+- `status` — every feature with its phase and what it waits for, with links.
+- `doctor` — who the runner is, the roles file on the default branch, and whether the server enforces reviews.
 
-To run it unattended, the user installs the runner on their own machine (it prints what it creates):
+The user installs the runner themselves (it prints what it creates):
 `node <skill folder>/scripts/runner.mjs install --project <project path>` — Task Scheduler on Windows, a systemd user timer (or cron) on Linux, launchd on macOS.

@@ -14,7 +14,7 @@ description: >
 ## How it works
 1. **Detect** a decision point: a trigger from the catalog below appears in a spec, plan, code or user question.
 2. **Recall**: search `docs/memory/index.md` for the `area` tag. If a valid (not superseded) ADR exists → follow it and mention it briefly ("per ADR-0007: Keycloak").
-3. **No ADR** → stop work on that part and ask the question (AskUserQuestion; in a run without a person at the terminal: a question in the Control Room, skill `control-room`, mode question) with:
+3. **No ADR** → stop work on that part and ask the question (AskUserQuestion; in a run without a person at the terminal: a decision issue on the Git host, skill `control-room`, mode question) with:
    - 2–4 options, the recommended option first marked "(Recommended)"
    - per option: what it is, consequences for security, cost, lock-in, complexity, team skills
    - what does not have to be decided now (deferral is allowed: an ADR with status `deferred` and a trigger for later)

@@ -1,5 +1,7 @@
 # Headless SDLC runs with a Control Room artifact
 
+> **Superseded on 2026-10-24** by [`control-room-round-table.md`](control-room-round-table.md) (ADR-CR-002): decisions now live on the Git host as pull requests and issues; the artifact is no longer a decision surface. The record below is kept for history.
+
 Status: **built (steps 0–4 and 6 of §6), 2026-10-24** — skill `control-room`, command `/sdlc:control-room`. Step 5 (remote tools and the Ask tab) is not built yet. The sections below the decision record are the original proposal, kept for context.
 
 ## Decision record (2026-10-24)

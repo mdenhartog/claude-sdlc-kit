@@ -19,11 +19,26 @@ import { parseArgs } from "node:util";
 
 const SELF = fileURLToPath(import.meta.url);
 const LOCK_STALE_MS = 2 * 60 * 60 * 1000;
-/** Tools a tick may use. No kubectl/helm (production goes through GitOps PRs), no web fetches. */
+const CONTROL_ROOM = path.join(path.dirname(SELF), "control-room.mjs");
+/**
+ * Tools a tick may use: the Git host only through control-room.mjs (open/check gates, never merge or
+ * review), pushes only to feature and gate branches, no cluster tools, no downloads. This list is
+ * defence in depth; the real boundary is the bot account's token, branch protection where the plan
+ * offers it, and a dedicated OS user for the runner (skill control-room, "Runner").
+ */
 export const ALLOWED_TOOLS = [
   "Read", "Edit", "Write", "Glob", "Grep", "Skill", "Task", "TodoWrite", "PushNotification",
-  "Bash(git *)", "Bash(node *)", "Bash(pnpm *)", "Bash(uv *)", "Bash(pre-commit *)",
-  "Bash(docker compose *)", "Bash(gh pr *)", "Bash(gh run *)",
+  `Bash(node ${CONTROL_ROOM} *)`, `Bash(node ${CONTROL_ROOM.replaceAll("\\", "/")} *)`, "Bash(node --test *)",
+  "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)", "Bash(git show*)", "Bash(git add *)", "Bash(git commit *)",
+  "Bash(git switch *)", "Bash(git checkout -b *)", "Bash(git fetch*)", "Bash(git pull --ff-only*)",
+  "Bash(git push origin feat/*)", "Bash(git push -u origin feat/*)", "Bash(git push origin gate/*)", "Bash(git push -u origin gate/*)",
+  "Bash(pnpm *)", "Bash(uv run *)", "Bash(uv sync*)", "Bash(pre-commit run*)", "Bash(docker compose *)",
+];
+/** Always refused, even if a broader rule would match. */
+export const DENIED_TOOLS = [
+  "Bash(gh *)", "Bash(git push origin main*)", "Bash(git push origin HEAD:main*)", "Bash(git push --force*)", "Bash(git push -f*)",
+  "Bash(git push * --force*)", "Bash(git push * -f*)", "Bash(git -c *)", "Bash(git config *)", "Bash(git reset --hard*)",
+  "Bash(node -e*)", "Bash(node --eval*)", "Bash(curl *)", "Bash(wget *)", "Bash(kubectl *)", "Bash(helm *)", "WebFetch", "WebSearch",
 ];
 
 export const taskName = (project, platform = process.platform) => `sdlc-control-room-${(platform === "win32" ? path.win32 : path.posix).basename(project).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
@@ -43,7 +58,8 @@ export function inWindow(runner, date = new Date()) {
 }
 
 export function claudeArgs(settings) {
-  return ["-p", "/sdlc:control-room tick", "--max-turns", String(settings.runner.maxTurns), "--allowedTools", ALLOWED_TOOLS.join(",")];
+  return ["-p", "/sdlc:control-room tick", "--max-turns", String(settings.runner.maxTurns),
+    "--allowedTools", ALLOWED_TOOLS.join(","), "--disallowedTools", DENIED_TOOLS.join(",")];
 }
 
 /** What install creates, per platform - pure, so it can be tested and printed. */
