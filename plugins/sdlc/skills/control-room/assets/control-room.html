@@ -179,14 +179,23 @@ details > summary::-webkit-details-marker { display: none; }
   const KIND = { spec: "Spec", threat: "Threat model", design: "Design", prototype: "Prototype", plan: "Plan", pr: "Pull request", staging: "Staging", production: "Production", gxp: "GxP validation", other: "Gate" };
   const STATE = { db: null, user: null, me: { id: null, isOwner: false }, roles: null, project: {}, gates: [], questions: [], features: [], runs: [], commands: {}, myGates: {}, myAnswers: {}, myCommands: {} };
   let toastTimer;
+  // A marker document at votes/<id> lets the sync find everyone who voted (subcollections alone are not listable).
+  let marked = false;
+  const markVoter = async () => {
+    if (marked || !STATE.db || !STATE.me.id) return;
+    await STATE.db.doc(`votes/${STATE.me.id}`).set({ lastVoteAt: new Date().toISOString() });
+    marked = true;
+  };
   const toast = (text) => { const t = $("#toast"); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600); };
   const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); };
   const clock = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
   const linkNode = (name, url) => /^https:\/\//.test(url) ? el("a", { href: url, target: "_blank", rel: "noopener" }, name) : el("span", {}, `${name}: `, el("code", {}, url));
   const mayDecide = (kind) => {
     const r = STATE.roles; const id = STATE.me.id;
-    if (!r || !id) return false;
-    if (STATE.me.isOwner || id === r.owner) return true;
+    if (!id) return false;
+    if (STATE.me.isOwner) return true;
+    if (!r) return false;
+    if (id === r.owner) return true;
     if (kind === "production") return false;
     if (kind === "gxp") return (r.qa || []).includes(id);
     return (r.approvers || []).includes(id);
@@ -225,6 +234,7 @@ details > summary::-webkit-details-marker { display: none; }
     const vote = async (decision) => {
       if (!STATE.db || !STATE.me.id) return;
       try {
+        await markVoter();
         await STATE.db.doc(`votes/${STATE.me.id}/gates/${gate.id}`).set({ decision, comment: comment.value.slice(0, 2000), at: new Date().toISOString() });
         toast(decision === "approve" ? "Approval saved. Claude Code picks it up on its next sync." : "Change request saved. Claude Code picks it up on its next sync.");
       } catch (e) { toast(e.code === "invalid_argument" ? "You cannot vote here. Ask the owner for Contributor access." : "Could not save. Try again in a moment."); }
@@ -248,7 +258,7 @@ details > summary::-webkit-details-marker { display: none; }
       e.preventDefault();
       const choice = new FormData(e.target).get("option");
       if (!choice || !STATE.db || !STATE.me.id) return;
-      try { await STATE.db.doc(`votes/${STATE.me.id}/answers/${q.id}`).set({ option: String(choice), at: new Date().toISOString() }); toast("Answer saved. It becomes an ADR when Claude Code picks it up."); }
+      try { await markVoter(); await STATE.db.doc(`votes/${STATE.me.id}/answers/${q.id}`).set({ option: String(choice), at: new Date().toISOString() }); toast("Answer saved. It becomes an ADR when Claude Code picks it up."); }
       catch { toast("Could not save your answer."); }
     } },
       el("div", { class: "options", role: "radiogroup", "aria-label": q.prompt },
@@ -335,6 +345,7 @@ details > summary::-webkit-details-marker { display: none; }
     const params = {};
     for (const [k, v] of new FormData(form)) if (String(v).trim()) params[k] = String(v).trim();
     try {
+      await markVoter();
       await STATE.db.collection(`votes/${STATE.me.id}/commands`).add({ type: form.dataset.type, params, at: new Date().toISOString() });
       form.reset(); toast("Queued. Claude Code starts it on its next run.");
     } catch { toast("Could not queue this. Check the fields and try again."); }
@@ -362,7 +373,17 @@ details > summary::-webkit-details-marker { display: none; }
     renderHeader();
     if (!db) return;
     listen(db.doc("config/project"), (s) => { STATE.project = s.exists ? s.data() : {}; renderHeader(); });
-    listen(db.doc("config/roles"), (s) => { STATE.roles = s.exists ? s.data() : null; renderAll(); });
+    // The owner's first visit records them in config/roles, the list the runner trusts (only the owner may write it).
+    let ownerRecorded = false;
+    listen(db.doc("config/roles"), (s) => {
+      STATE.roles = s.exists ? s.data() : null;
+      renderAll();
+      if (!ownerRecorded && STATE.me.isOwner && STATE.me.id && !s.metadata.fromCache && (!s.exists || s.data().owner !== STATE.me.id)) {
+        ownerRecorded = true;
+        const r = s.exists ? s.data() : {};
+        db.doc("config/roles").set({ owner: STATE.me.id, approvers: r.approvers || [], qa: r.qa || [], updatedAt: new Date().toISOString() }).catch(() => { ownerRecorded = false; });
+      }
+    });
     listen(db.collection("gates").orderBy("createdAt", "desc").limit(60), (s) => { STATE.gates = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderInbox(); });
     listen(db.collection("questions").orderBy("createdAt", "desc").limit(40), (s) => { STATE.questions = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderInbox(); });
     listen(db.collection("features").orderBy("updatedAt", "desc").limit(40), (s) => { STATE.features = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderFeatures(); });
