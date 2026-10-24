@@ -21,6 +21,7 @@ description: >
 | Commented-out code | ruff `ERA`, ESLint `no-warning-comments` on `TODO`/`FIXME` without issue | 0 |
 | Assumptions | grep `// ASSUMPTION:` / `# ASSUMPTION:` | 0 open, or each with a decision |
 | Unused dependencies | `deptry` (Python), `knip` (JS) | 0 |
+| Artefact chain | intent → spec → plan → review record linked by frontmatter; commits carry `Refs: INT-nnn` | complete for the feature |
 | Memory budget | root `CLAUDE.md` ≤ 60 lines; `docs/memory/index.md` one line per item | within budget |
 
 ## Manual review (code-reviewer agent)

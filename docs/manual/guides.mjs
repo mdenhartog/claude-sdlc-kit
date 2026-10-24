@@ -3,6 +3,7 @@
 // Text uses a small Markdown subset: `code`, **bold**, [link](url) and "- " lists.
 
 export const principles = [
+  { title: "An agentic lifecycle, not a relay race", body: "The flow is a loop: intent → spec → plan → code + tests → review record → production signal → new intent. Agents do the work with context and skills; executable gates and continuous evals decide; people own intent and approvals." },
   { title: "Spec to small units, test first", body: "Every feature starts as a spec with Given/When/Then criteria, is cut into single-responsibility units and is built red → green → refactor. The TDD-guard hook blocks production code without a test." },
   { title: "Secure by design, every iteration", body: "Threat model per feature, guardrails per language, scans on every commit, PR and release. Accepted risks only mitigated, scoped and time-boxed." },
   { title: "Challenged from several sides", body: "A round table of independent reviewers for specs and designs, red vs blue for code. A moderator merges the findings into one decision you approve." },
@@ -130,10 +131,12 @@ export const finder = [
   { goal: "Test the Kubernetes deployment locally", command: "/sdlc:k8s-local", why: "kind + Traefik + cert-manager + smoke and e2e tests." },
   { goal: "Release to staging and production", command: "/sdlc:release", why: "Signed images, GitOps promotion, approval gate." },
   { goal: "Support a new language or system", command: "/sdlc:add-guardrail", why: "Researched, challenged and tested guardrail." },
+  { goal: "Learn from production (alerts, incidents, feedback, evals)", command: "/sdlc:signals", why: "Signals become new intents; incidents get a postmortem." },
   { goal: "Clean up project memory", command: "/sdlc:memory-audit", why: "Index, conflicts, stale references, expiring risks." },
 ];
 
 export const troubleshooting = [
+  { q: "Where is the audit trail of a feature?", a: "In the artefact chain: `docs/intent/INT-nnn` → `docs/specs` → `docs/plans` → commits with `Refs: INT-nnn` → `docs/reviews/<feature>.md` → `docs/signals/SIG-nnn`. GxP projects add the validation package to the review record." },
   { q: "The TDD guard blocks my edit", a: "Write or change the test for the acceptance criterion first and run it red; then the implementation edit is allowed. For a pure refactor with green tests, tell Claude so; switching the guard off needs `.sdlc/tdd-guard-off` plus an ADR." },
   { q: "git-guard refuses my commit", a: "You are on `main`. Create a branch or worktree: `git switch -c feat/<feature>-<unit>`." },
   { q: "Ports 5432 or 8080 are already in use", a: "The scaffolder picks free ports and writes them to `.env` (`DB_PORT`, `WEB_PORT`, …). Change them there; Playwright uses `E2E_BASE_URL`." },

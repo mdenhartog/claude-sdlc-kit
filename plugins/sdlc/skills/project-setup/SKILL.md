@@ -91,6 +91,7 @@ Always ask as well: light/dark mode, accessibility level (WCAG 2.2 AA default), 
 | 10b | Design style: existing brand (assets supplied), Claude Design system, generate a new style, or decide later; light/dark, WCAG level, languages, styles to avoid | generate at first feature | ADR `design-system`, `docs/design/brand/`, `packages/tokens` |
 | 11 | Which systems to integrate with — per system interface, direction, environment, data | none | ADR `api-style`, `guardrail-<system>` |
 | 12 | Hosting: Kubernetes (cluster, registry, GitOps) | Kubernetes, choices deferred | ADR `hosting` |
+| 13b | Production signals for phase 10: which monitoring, error tracking, feedback/support and eval sources; schedule of continuous evals | Sentry/Grafana if present, synthetic journeys daily | ADR `observability`, `production-signals` sources |
 | 13 | Autonomy: where must Claude stop for your approval beyond the fixed gates? | fixed gates only | ADR `process` |
 
 ## Recording the answers

@@ -24,6 +24,7 @@ description: >
 - Conventional Commits: `test: …`, `feat: …`, `fix: …`, `refactor: …`, `docs: …`, `chore: …`, `build: …`, `ci: …`. Breaking: `feat!:` + `BREAKING CHANGE:` in the body.
 - TDD visible: a `test:` commit (red) before the `feat:`/`fix:` commit (green), or both in one commit that contains the test.
 - One logical change per commit; commitlint in pre-commit; signed commits.
+- The commit body references the intent of the feature (`Refs: INT-nnn`), so the chain of commits becomes the audit trail.
 
 ## Pull requests
 - One PR per feature (or per shared contract). Template (`.github/pull_request_template.md`):

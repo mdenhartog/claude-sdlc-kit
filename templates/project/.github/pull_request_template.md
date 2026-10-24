@@ -1,6 +1,6 @@
 ## What and why
 <!-- one paragraph; link to the spec -->
-Spec: `docs/specs/…` · Plan: `docs/plans/…`
+Intent: `docs/intent/INT-…` · Spec: `docs/specs/…` · Plan: `docs/plans/…` · Review record: `docs/reviews/…`
 
 ## Decisions
 <!-- ADRs this PR follows or adds (docs/memory/decisions/…) -->
