@@ -20,6 +20,18 @@ rules:
       - pattern: httpx.$CLIENT(..., verify=False, ...)
       - pattern: requests.$METHOD(..., verify=False, ...)
 
+  - id: kit-http-client-without-timeout
+    languages: [python]
+    severity: WARNING
+    message: "Set an explicit timeout on every outbound HTTP client (guardrail-api-client)."
+    patterns:
+      - pattern-either:
+          - pattern: httpx.AsyncClient(...)
+          - pattern: httpx.Client(...)
+      - pattern-not: httpx.AsyncClient(..., timeout=$T, ...)
+      - pattern-not: httpx.Client(..., timeout=$T, ...)
+      - pattern-not: httpx.AsyncClient(..., transport=$TR, ...)
+
   - id: kit-module-level-loader-option
     languages: [python]
     severity: ERROR

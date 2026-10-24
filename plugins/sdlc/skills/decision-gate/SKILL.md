@@ -29,6 +29,7 @@ description: >
 | mobile-target | app, iOS, Android, offline, push | via `mobile-target` (Expo / Capacitor / alleen responsive web/PWA) | guardrail-expo-react-native / -capacitor, -maestro |
 | hosting | productie, cluster, cloud | AKS / EKS / GKE / on-prem K8s | guardrail-kubernetes, -helm |
 | gitops | deploy, release | Argo CD (aanbevolen) / Flux | guardrail-kubernetes |
+| api-style | koppeling, integratie, API, andere applicatie, webhook, event, gRPC | via `api-integration` (REST+OpenAPI / gRPC / events+AsyncAPI / webhooks) + auth (client-credentials / mTLS / HMAC) | guardrail-openapi / -grpc / -async-events / -webhooks + guardrail-api-client |
 | registry | image, container | GHCR / ACR / ECR / Harbor | guardrail-docker |
 | async-work | achtergrond, wachtrij, periodiek | in-process (APScheduler) / Celery+Redis / K8s CronJob | guardrail-apscheduler / -celery / -kubernetes |
 | cache | snel, cache, sessies | geen / Redis | guardrail-redis |

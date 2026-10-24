@@ -34,9 +34,14 @@ Type: **kern** = standaard actief voor die stack · **optioneel** = alleen als h
 | guardrail-jwt | identity | kern zodra er login is | semgrep p/jwt |
 | guardrail-tls-certificates | identity/infra | kern | semgrep insecure TLS, checkov |
 | guardrail-keycloak / guardrail-okta / … | identity | per keuze (IdP-ADR) | via guardrail-author |
+| guardrail-openapi | integratie | per keuze (api-style = REST) | spectral + OWASP-ruleset, oasdiff breaking, schemathesis |
+| guardrail-grpc | integratie | per keuze (api-style = gRPC) | buf lint/breaking/format |
+| guardrail-async-events | integratie | per keuze (api-style = events) | asyncapi validate, schema-compatibiliteit |
+| guardrail-webhooks | integratie | per keuze (webhooks) | signature-tests, SSRF-tests |
+| guardrail-api-client | integratie | kern zodra er een upstream-API is | semgrep timeouts/TLS |
 | guardrail-docker | infra | kern | hadolint, trivy, syft, cosign |
 | guardrail-compose | infra | kern | `compose config`, trivy config |
 | guardrail-kubernetes | infra | kern bij K8s-release | kubeconform, kube-linter, checkov, kyverno |
 | guardrail-helm | infra | kern bij K8s-release | helm lint, ct, kubeconform |
 
-Ondersteunende (geen guardrail-format): `helm-chart-builder`, `monitoring-alerting-expert`, `security-reviewer`, `blackbox-pentest`, `archify`, `graphify`, `karpathy-guidelines`.
+Ondersteunende (geen guardrail-format): `api-integration` (procesrichtlijn voor koppelingen), `integration-expert`, `helm-chart-builder`, `monitoring-alerting-expert`, `security-reviewer`, `blackbox-pentest`, `archify`, `graphify`, `karpathy-guidelines`.

@@ -33,6 +33,7 @@ Je bent de bewaker van het proces. Je slaat geen fase over, ook niet als het "ma
 
 ## Regels die altijd gelden
 - `secure-by-design`, `rebuild-not-patch` en `karpathy-guidelines` zijn in elke fase van kracht.
+- Raakt de feature een andere applicatie (API, webhook, events): in fase 3 de skill `api-integration` gebruiken (contract eerst, beide kanten).
 - Een beslissing die niet in de spec of een ADR staat, neem je niet zelf: `decision-gate`.
 - Een gate faalt ⇒ terug naar de fase die het probleem veroorzaakte, niet "even fixen" in de huidige fase.
 - Na elke fase: één regel status aan de gebruiker (fase, resultaat, volgende stap) en de app-memory bijwerken als er iets besloten is.
