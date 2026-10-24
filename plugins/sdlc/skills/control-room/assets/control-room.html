@@ -205,13 +205,20 @@ details > summary::-webkit-details-marker { display: none; }
 
   // --- tabs (bare #tokens; other state stays in the page) -----------------------------------
   const TABS = ["inbox", "pipeline", "runs", "start", "people"];
-  const showTab = () => {
-    let tab = location.hash.replace("#", "");
+  // The viewer may not deliver in-page hash changes, so tabs switch in the page; the hash only picks the first tab.
+  let currentTab = location.hash.replace("#", "");
+  const showTab = (next) => {
+    if (typeof next === "string") currentTab = next;
+    let tab = currentTab;
     if (!TABS.includes(tab) || (tab === "people" && !STATE.me.isOwner)) tab = "inbox";
     for (const t of TABS) $(`#view-${t}`).hidden = t !== tab;
     document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   };
-  window.addEventListener("hashchange", showTab);
+  document.querySelectorAll("nav.tabs a").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    showTab(a.dataset.tab);
+    try { history.replaceState(null, "", `#${a.dataset.tab}`); } catch { /* the viewer may refuse; state stays in the page */ }
+  }));
 
   // --- rendering -------------------------------------------------------------------------------
   async function renderHeader() {
@@ -340,16 +347,20 @@ details > summary::-webkit-details-marker { display: none; }
   // --- start-work forms ------------------------------------------------------------------------
   document.querySelectorAll("#view-start form").forEach((form) => form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!STATE.db || !STATE.me.id) { toast("Sign in with Contributor access to queue work."); return; }
-    if (!mayDecide("command")) { toast("Only the owner and approvers can queue work."); return; }
+    // The result also stays visible below the form, so it can be read back after the toast is gone.
+    const result = form.querySelector(".result") || form.appendChild(el("p", { class: "note result", role: "status" }));
+    const report = (text) => { result.textContent = text; toast(text); };
+    if (!STATE.db || !STATE.me.id) { report(`Not queued: no Control Room data in this view (${STATE.db ? "no viewer id" : "db unavailable"}). Sign in with Contributor access.`); return; }
+    if (!mayDecide("command")) { report("Not queued: only the owner and approvers can queue work."); return; }
     const params = {};
     for (const [k, v] of new FormData(form)) if (String(v).trim()) params[k] = String(v).trim();
+    report("Saving…");
     try {
       await markVoter();
       const id = `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
       await STATE.db.doc(`votes/${STATE.me.id}/commands/${id}`).set({ type: form.dataset.type, params, at: new Date().toISOString() });
-      form.reset(); toast("Queued. Claude Code starts it on its next run.");
-    } catch (e) { toast(`Could not queue this (${(e && e.code) || "error"}). Check the fields and try again.`); }
+      form.reset(); report(`Queued as ${id}. Claude Code starts it on its next run.`);
+    } catch (err) { report(`Not queued (${(err && err.code) || (err && err.message) || "error"}). Check the fields and try again.`); }
   }));
 
   // --- people search (owner) -------------------------------------------------------------------
@@ -368,7 +379,8 @@ details > summary::-webkit-details-marker { display: none; }
   async function start() {
     showTab();
     renderAll();
-    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    const use = (name) => (window.claude && typeof window.claude.use === "function" ? window.claude.use(name) : Promise.resolve(null));
+    const [db, user] = await Promise.all([use("db"), use("user")]);
     STATE.db = db; STATE.user = user;
     if (user) { const me = await user.me(); STATE.me = { id: me.id, isOwner: me.isOwner }; $("#tab-people").hidden = !me.isOwner; showTab(); }
     renderHeader();
