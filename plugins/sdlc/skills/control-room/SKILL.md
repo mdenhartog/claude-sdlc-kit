@@ -27,7 +27,7 @@ Decided in a round table on 2026-10-24 (`docs/proposals/control-room-round-table
 | `runner.mjs` | schedules and runs one headless tick on the user's machine |
 
 ## One-time setup per project (`/sdlc:control-room setup`)
-1. **Bot account** (the user's decision, needed because a host never lets the author approve their own pull request): the user creates a free GitHub account for the runner, invites it to the repository with **Write** access, and creates a fine-grained token for it limited to this repository (Contents, Pull requests, Issues: read and write). The token is the runner's `GH_TOKEN`, set in the runner user's environment or OS credential store — never in a file in the repo.
+1. **Bot account** (the user's decision, needed because a host never lets the author approve their own pull request): the user creates a free GitHub account for the runner, invites it to the repository with **Write** access, and creates a fine-grained token for it limited to this repository (Contents, Pull requests, Issues: read and write). The token is the runner's `GH_TOKEN`, set in the runner user's environment or OS credential store — never in a file in the repo. To use the bot from the same machine as the owner, add it as a second `gh` account (`gh auth login --web` while the browser is logged in as the bot, then `gh auth switch --user <owner>`) and answer **No** to "Authenticate Git with your GitHub credentials?": otherwise the bot's login replaces the owner's in the Git credential store and the owner's own pushes fail with "Repository not found".
 2. **Roles file on the default branch** — `.sdlc/roles.json`, committed to `main` by the owner:
    ```json
    { "owner": "<owner login>", "approvers": ["<login>"], "qa": ["<login>"], "bot": "<bot login>" }
