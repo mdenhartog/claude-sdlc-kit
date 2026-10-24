@@ -14,7 +14,7 @@ const read = (...parts) => readFileSync(path.join(...parts), "utf8");
 const PROCESS_SKILLS = [
   "sdlc-flow", "spec-decomposition", "threat-model", "secure-by-design", "rebuild-not-patch", "cleanup-gate",
   "adversarial-review", "decision-gate", "identity-architecture", "mobile-target", "api-integration",
-  "clickable-prototype", "gamp5-validation", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
+  "clickable-prototype", "gamp5-validation", "project-setup", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
 ];
 
 function unquote(value) {
@@ -105,6 +105,10 @@ const data = {
   gstack: table(flow, "Phase | gstack skill"),
   decisions: table(read(PLUGIN, "skills", "decision-gate", "SKILL.md"), "Area"),
   gampPhases: table(gamp, "SDLC phase"),
+  setupSituations: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Option | What happens next"),
+  setupWork: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Option | Specs"),
+  setupData: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Need"),
+  setupRouting: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Action"),
   principles: guides.principles, quickstart: guides.quickstart, guides: guides.guides, finder: guides.finder,
   troubleshooting: guides.troubleshooting, faq: guides.faq, externalTools: guides.externalTools,
 };

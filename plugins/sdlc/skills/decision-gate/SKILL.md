@@ -25,7 +25,9 @@ description: >
 | Area | Triggers | Typical options | Consequence |
 |---|---|---|---|
 | identity | login, sign in, SSO, roles, permissions, account | via `identity-architecture` (Keycloak, Okta, Entra ID, Auth0, Zitadel; session/BFF vs token) | guardrail-oauth2-oidc, -jwt, guardrail-<idp> |
-| database | store, history, search, reporting | Postgres (default), + search index, + time series | guardrail-sqlalchemy-alembic |
+| work-tracking | spec, story, epic, backlog, PRD, URS, Jira, Confluence, discovery | repo docs / Claude Docs / Jira Software / Jira Product Discovery (+ Confluence) — via `project-setup` | routing in `docs/memory/components/work-routing.md` |
+| database | store, history, search, reporting, embeddings, RAG, vector, measurements, time series | PostgreSQL (default); vector: pgvector / Qdrant / Weaviate; time series: TimescaleDB / InfluxDB / QuestDB | guardrail-sqlalchemy-alembic, guardrail-pgvector, guardrail-timescaledb |
+| knowledge | knowledge base, wiki, MCP server, company docs | none / MCP server(s) read-only / graphify | `.mcp.json` or connector, security review |
 | mobile-target | app, iOS, Android, offline, push | via `mobile-target` (Expo / Capacitor / responsive web/PWA only) | guardrail-expo-react-native / -capacitor, -maestro |
 | design-process | prototype, mock-up, clickable demo, share a design | no prototype / prototype in Claude Desktop (route A) / prototype built by Claude Code (route B) | skill `clickable-prototype` |
 | api-style | integration, connect, API, other application, webhook, event, gRPC | via `api-integration` (REST+OpenAPI / gRPC / events+AsyncAPI / webhooks) + auth (client credentials / mTLS / HMAC) | guardrail-openapi / -grpc / -async-events / -webhooks + guardrail-api-client |

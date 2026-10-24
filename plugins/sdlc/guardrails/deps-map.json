@@ -127,7 +127,9 @@
     "pybreaker": "guardrail-api-client",
     "tenacity": "guardrail-api-client",
     "stamina": "guardrail-api-client",
-    "cockatiel": "guardrail-api-client"
+    "cockatiel": "guardrail-api-client",
+    "pgvector": "guardrail-pgvector",
+    "timescaledb": null
   },
   "generic": [
     "@types/node",

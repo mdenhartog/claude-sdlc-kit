@@ -11,6 +11,8 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-pydantic | backend | core | pyright, semgrep `extra=forbid` rule |
 | guardrail-sqlalchemy-alembic | backend | core | semgrep sqlalchemy, migration round trip, `alembic check` |
 | guardrail-pytest | backend | core | pytest-cov ≥ 90 %, diff-cover, TDD-guard hook |
+| guardrail-pgvector | data | by choice (database: vector = pgvector) | migration test, index-per-vector-column test |
+| guardrail-timescaledb | data | by choice (database: time series = TimescaleDB) | migration test, retention/compression policy test |
 | guardrail-celery | backend | optional | semgrep serializer rule, dead-task check |
 | guardrail-redis | backend | optional | semgrep `KEYS`/TTL rules |
 | guardrail-langfuse | backend | optional | semgrep PII-in-traces rule |
@@ -45,4 +47,4 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-kubernetes | infra | core for K8s releases | kubeconform, kube-linter, checkov, kyverno |
 | guardrail-helm | infra | core for K8s releases | helm lint, ct, kubeconform |
 
-Supporting skills (not in guardrail format): `api-integration` (process for connecting applications), `gamp5-validation` (GxP validation track), `integration-expert`, `helm-chart-builder`, `monitoring-alerting-expert`, `security-reviewer`, `blackbox-pentest`, `archify`, `graphify`, `karpathy-guidelines`, `web-design-guidelines`, `react-native-skills`.
+Supporting skills (not in guardrail format): `project-setup` (setup wizard), `api-integration` (process for connecting applications), `gamp5-validation` (GxP validation track), `integration-expert`, `helm-chart-builder`, `monitoring-alerting-expert`, `security-reviewer`, `blackbox-pentest`, `archify`, `graphify`, `karpathy-guidelines`, `web-design-guidelines`, `react-native-skills`.

@@ -161,6 +161,7 @@ dialog.search li small { display: block; color: var(--ink-2); }
   <nav class="side" id="side" aria-label="Sections">
     <div class="group">Start</div>
     <a href="#overview">Overview</a>
+    <a href="#start">Start a project</a>
     <a href="#quickstart">Quick start</a>
     <a href="#flow">The flow</a>
     <div class="group">Reference</div>
@@ -185,6 +186,23 @@ dialog.search li small { display: block; color: var(--ink-2); }
         <iframe src="diagrams/sdlc-flow.html" title="Diagram: the SDLC flow from spec to production approval" loading="lazy"></iframe>
         <div class="bar"><span>Diagram made with the kit's archify skill — pan, zoom and use the guided views.</span><a href="diagrams/sdlc-flow.html" target="_blank" rel="noopener">Open full screen</a></div>
       </div>
+    </section>
+
+    <section class="doc" id="start" aria-labelledby="h-start">
+      <h2 id="h-start">Start a project — the setup wizard</h2>
+      <p class="lede">Everything starts with one command. The wizard asks whether the project is new or existing, where your work lives and which data stores and knowledge sources you need — then records every answer as a decision and routes all later actions to the right place. Run it again any time to reconfigure.</p>
+      <div class="code-block" style="max-width:520px;margin-bottom:18px"><pre>/sdlc:setup</pre></div>
+      <h3>1 · Which situation are you in?</h3>
+      <div class="grid" id="setup-situations" style="margin-bottom:22px"></div>
+      <h3>2 · Where does the work live?</h3>
+      <div class="table-wrap" style="margin-bottom:22px"><table><thead><tr><th scope="col">Option</th><th scope="col">Specs and stories</th><th scope="col">Recommended when</th></tr></thead><tbody id="setup-work"></tbody></table></div>
+      <h3>3 · Data and knowledge</h3>
+      <div class="table-wrap" style="margin-bottom:22px"><table><thead><tr><th scope="col">Need</th><th scope="col">Options (recommended first)</th><th scope="col">Guardrail</th></tr></thead><tbody id="setup-data"></tbody></table></div>
+      <h3>4 · Platform choices</h3>
+      <p>Mobile target, login and identity, GxP relevance, prototype in Claude Design, integrations with other applications, hosting — asked only when relevant; anything else is deferred and the decision gate asks when a spec needs it.</p>
+      <h3>5 · Where each action goes afterwards</h3>
+      <div class="table-wrap"><table><thead><tr id="setup-routing-head"></tr></thead><tbody id="setup-routing"></tbody></table></div>
+      <p class="meta">The repo always keeps the authoritative, traceable copy (ADRs, threat models, URS and scenarios); Jira, Confluence and Claude Docs carry the collaboration view.</p>
     </section>
 
     <section class="doc" id="quickstart" aria-labelledby="h-qs">
@@ -347,6 +365,14 @@ dialog.search li small { display: block; color: var(--ink-2); }
 
   // --- overview ---------------------------------------------------------------------------
   $("#principles").append(...DATA.principles.map((p) => el("article", { class: "card" }, el("h3", {}, p.title), el("div", { html: md(p.body) }))));
+
+  // --- setup wizard -----------------------------------------------------------------------
+  $("#setup-situations").append(...DATA.setupSituations.map((s) => el("article", { class: "card" }, el("h3", { html: md(s.Option) }), el("div", { html: md(s["What happens next"]) }))));
+  $("#setup-work").append(...DATA.setupWork.map((w) => el("tr", {}, el("td", { html: md(w.Option) }), el("td", { html: md(w["Specs / stories"]) }), el("td", { html: md(w["Recommended when"]) }))));
+  $("#setup-data").append(...DATA.setupData.map((d) => el("tr", {}, el("td", { html: md(d.Need) }), el("td", { html: md(d["Options (recommended first)"]) }), el("td", { html: md(d.Guardrail) }))));
+  const routingCols = Object.keys(DATA.setupRouting[0] ?? {});
+  $("#setup-routing-head").append(...routingCols.map((c) => el("th", { scope: "col" }, c)));
+  $("#setup-routing").append(...DATA.setupRouting.map((r) => el("tr", {}, routingCols.map((c) => el("td", { html: md(r[c]) })))));
 
   // --- quick start ------------------------------------------------------------------------
   const done = new Set(store.get("quickstart", []));

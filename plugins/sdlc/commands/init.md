@@ -5,6 +5,8 @@ argument-hint: "[project name]"
 
 Initialise this project for the SDLC kit. Project name (optional): $ARGUMENTS
 
+> For a first setup or a reconfiguration use `/sdlc:setup` (skill `project-setup`): it asks whether the project is new or existing, where the work lives (repo docs, Claude Docs, Jira, Jira Product Discovery, Confluence), databases and knowledge MCP servers. `/sdlc:init` runs the technical checks below and calls the setup wizard when `.sdlc/project.json` has no `setup` block yet.
+
 1. **Current state** — check whether `CLAUDE.md`, `docs/memory/`, `.claude/settings.json`, `.sdlc/project.json`, `compose.yaml` and `pyproject.toml`/`package.json` exist. Existing project: overwrite nothing without showing what changes and asking for approval.
 2. **Stack questions** via the `decision-gate` (one AskUserQuestion call, max. 4 questions), only for what has no ADR yet:
    - mobile target (skill `mobile-target`): Expo / Capacitor / responsive web only

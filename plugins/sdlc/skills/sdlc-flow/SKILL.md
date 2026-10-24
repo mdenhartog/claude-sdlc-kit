@@ -14,6 +14,7 @@ description: >
 You guard the process. You never skip a phase, not even when the change is "small"; a small change goes through the same phases, only faster. The user may explicitly skip a phase — record that as an ADR with the reason.
 
 ## Always first
+0. No `setup` block in `.sdlc/project.json` yet ⇒ run `project-setup` first. Otherwise follow `docs/memory/components/work-routing.md`: specs, stories and progress go where the project chose (repo docs, Claude Docs, Jira Software, Jira Product Discovery); ADRs, threat models and validation always stay in the repo.
 1. `app-memory` recall: read `docs/memory/index.md` and only the items about this topic.
 2. Read which guardrails are active in CLAUDE.md; per phase load only the guardrails for the code you touch.
 3. Determine the type: **feature** (phases 1–9), **contract change** (rebuild-not-patch, phases 1–8), **bug fix within the contract** (systematic-debugging → regression test → phases 5–8).

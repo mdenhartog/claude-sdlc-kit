@@ -18,7 +18,7 @@ Stack: Python + FastAPI (backend) · Vite + React + TypeScript + Tailwind (respo
 # 3. Open the project folder in Claude Code; the plugins from .claude/settings.json are offered
 # 4. In Claude Code:
 /claude-hud:setup
-/sdlc:init
+/sdlc:setup            # wizard: new or existing project, work tracking, databases, knowledge, routing
 /sdlc:feature <name>
 ```
 
@@ -49,10 +49,10 @@ Every phase has a **gate**; see the skill `sdlc-flow`. Choices that have not bee
 
 | Part | Content |
 |---|---|
-| **Process skills** | `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
+| **Process skills** | `project-setup` (setup wizard), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
 | **Guardrails** (one per language/framework/tool) | see [`plugins/sdlc/guardrails/catalog.md`](plugins/sdlc/guardrails/catalog.md) |
 | **Agents** | round table: `product-owner`, `architect`, `security-architect`, `ux-critic`, `qa-strategist` → `moderator` · build: `backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`, `ui-designer` · red vs blue: `red-team`, `code-reviewer` (+ skill `security-reviewer`) |
-| **Commands** | `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
+| **Commands** | `/sdlc:setup` (start here), `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
 | **External tools** | Superpowers (v7.0.1), gstack selected skills (pinned commit), UI/UX Pro Max (v2.15.0), frontend-design, Expo skills, Claude HUD (v0.13.0) for session monitoring, Playwright MCP — see the manual's *External tools* |
 | **GAMP 5** | optional validation track: URS, risk assessment, scenario YAML, Playwright evidence per step, audit-ready package with SHA-256 manifest (`-Gxp`) |
 | **Hooks** | TDD guard, git guard, dependency watch, stop check — active only in projects with `.sdlc/project.json` |

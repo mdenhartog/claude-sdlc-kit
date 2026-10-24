@@ -18,12 +18,24 @@ export const quickstart = [
   { title: "Scaffold a project", body: "Choose the mobile target and whether the project needs the GAMP 5 track. Free ports are picked automatically.", code: ".\\scripts\\new-project.ps1 -Name \"My App\" -Mobile expo -Gxp" },
   { title: "Open it in Claude Code", body: "Open the new folder in Claude Code (desktop app or terminal) and trust the plugins listed in `.claude/settings.json` (sdlc, superpowers, frontend-design, ui-ux-pro-max, expo)." },
   { title: "Turn on session monitoring", body: "Claude HUD shows context use, active tools, running agents and todos below your input. Run its setup once.", code: "/claude-hud:setup" },
-  { title: "Initialise", body: "`/sdlc:init` checks the stack and the pinned gstack install, asks the open choices as a decision gate and runs graphify for the first knowledge graph.", code: "/sdlc:init" },
+  { title: "Run the setup wizard", body: "`/sdlc:setup` asks whether the project is new or existing, where the work lives (repo docs, Claude Docs, Jira Software, Jira Product Discovery, Confluence), which databases (PostgreSQL, pgvector, TimescaleDB, …) and knowledge MCP servers you need, records the answers as ADRs and runs the technical checks of `/sdlc:init`.", code: "/sdlc:setup" },
   { title: "Build your first feature", body: "Describe what you want in plain words. The flow takes you through spec, threat model, design, units, TDD, challenge and verify.", code: "/sdlc:feature notes: users can create and list notes" },
   { title: "Check everything", body: "Before a PR, or whenever you want certainty.", code: "/sdlc:verify" },
 ];
 
 export const guides = [
+  {
+    id: "existing-project",
+    title: "Adopting the kit in an existing codebase",
+    summary: "Scan the code, document what is there, import requirements, then improve as you go.",
+    steps: [
+      { title: "Start the wizard", body: "In the existing repository run `/sdlc:setup existing`." },
+      { title: "Scan", body: "graphify builds a knowledge graph; the wizard detects languages, frameworks, databases, CI and identity provider and maps them to guardrails, reporting the gaps." },
+      { title: "Reverse-document", body: "An archify architecture diagram, a component file per component in `docs/memory/components/`, and ADRs marked *accepted (existing)* for decisions already in the code." },
+      { title: "Import requirements", body: "From Jira (epics and stories), Confluence or Claude Docs pages (PRDs, URS) or a URL you give — into `docs/specs/` and, for GxP, `validation/requirements/urs.yaml`, each linked to its source." },
+      { title: "Baseline", body: "The kit's checks run in report mode; gaps become backlog items instead of silent fixes. Hooks and guardrails apply to new and changed code; legacy code improves when it is touched." },
+    ],
+  },
   {
     id: "first-feature",
     title: "Your first feature, step by step",
@@ -105,7 +117,8 @@ export const finder = [
   { goal: "Start a new project", command: "scripts/new-project.ps1", why: "Scaffolds the template with guardrails, hooks, CI and free ports." },
   { goal: "Install or re-pin gstack", command: "scripts/install-gstack.ps1", why: "Pinned commit, telemetry and update checks off, no global hooks." },
   { goal: "See context, tools and agents while working", command: "/claude-hud:setup", why: "One-time setup of the Claude HUD status line." },
-  { goal: "Set up or re-check an existing project", command: "/sdlc:init", why: "Stack questions, active guardrails, CLAUDE.md, memory and tooling." },
+  { goal: "Start or reconfigure a project (new or existing)", command: "/sdlc:setup", why: "Setup wizard: work tracking, databases, knowledge, platform choices and routing." },
+  { goal: "Re-check tooling and guardrails", command: "/sdlc:init", why: "Technical checks: tools, plugins, guardrails, CLAUDE.md, graphify." },
   { goal: "Build a feature or fix a bug", command: "/sdlc:feature", why: "Takes the work through every phase with gates." },
   { goal: "Get a clickable demo before coding", command: "/sdlc:prototype", why: "Design brief + Claude Design artifact + comment hand-off." },
   { goal: "Connect two applications", command: "/sdlc:integrate", why: "Contract first; both sides generated and secured." },
