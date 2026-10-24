@@ -4,7 +4,7 @@ description: >
   Setup wizard and single entry point for a project using the kit: asks whether the project is new
   or existing, walks through the setup choices (where specs, stories, URS and PRDs live — repo docs,
   Claude Docs, Jira Software or Jira Product Discovery, Confluence; databases incl. vector and
-  time-series; knowledge MCP servers; identity, mobile, GxP, deployment, design process,
+  time-series; knowledge MCP servers; identity, mobile, GxP, deployment, design process and design style with supplied brand assets,
   integrations), always asks the GAMP 5 question, asks which systems to integrate with and creates
   guardrails for unknown systems by web research and questions, records every answer as an ADR,
   generates the project-specific workflow and routing that the whole flow follows, and for an
@@ -55,6 +55,16 @@ GAMP 5 decides whether functions may be executed in production at all, so it is 
 ## Round 4 — Platform choices
 Mobile target (`mobile-target`), login and identity (`identity-architecture`), design process — Claude Design prototype yes/no (`clickable-prototype`), hosting/GitOps (`guardrail-kubernetes`). Ask only what is relevant now; the rest may be `deferred` (the decision gate asks again when a spec needs it).
 
+## Round 4b — Design style (decision area `design-system`)
+Every UI needs a deliberate design style; ask where it comes from:
+| Source | What the user supplies | What happens |
+|---|---|---|
+| **Existing brand / design system** | brand guide (PDF), logo (SVG), fonts and their licences, colour codes, a Figma file or exported tokens, screenshots or the URL of a site/app to match | stored in `docs/design/brand/`; `design-tokens-bridge` turns it into `packages/tokens` (contrast-tested); missing parts are asked, never invented |
+| **Claude Design system** | a Design System artifact made in Claude Desktop / claude.ai (link) | read and converted to tokens; prototypes then use the same system |
+| **Generate a new style** | product, audience, tone words, examples they like and dislike | gstack `/design-consultation` with ui-ux-pro-max proposes three directions (with `/design-shotgun` variants); the user picks one |
+| **Decide at the first feature** | — | ADR `deferred`; phase 3 of the first feature asks again |
+Always ask as well: light/dark mode, accessibility level (WCAG 2.2 AA default), languages, and styles to avoid. The anti-generic-AI rules of `guardrail-tailwind` apply unless the chosen style deliberately overrides one (ADR).
+
 ## Round 5 — Systems to integrate with (decision area `api-style`)
 1. Ask which systems the application must talk to (ERP, CRM, LIMS, MES, identity provider, payment, e-mail, document management, other internal applications, …) and, per system: direction (we call it / it calls us / events), the interface it offers (REST, SOAP, gRPC, events, files, database), environment (cloud / on-prem), data classification.
 2. Check each system against `guardrails/catalog.md` and `deps-map.json`. **Unknown system ⇒ create its guardrail now** with `guardrail-author`:
@@ -77,6 +87,7 @@ Mobile target (`mobile-target`), login and identity (`identity-architecture`), d
 | 8 | Mobile app? Expo / Capacitor / responsive web | responsive web | ADR `mobile-target` |
 | 9 | Login, users, roles, IdP | deferred until a spec needs it | ADR `identity` |
 | 10 | Clickable prototype in Claude Design before building? | per feature | ADR `design-process` |
+| 10b | Design style: existing brand (assets supplied), Claude Design system, generate a new style, or decide later; light/dark, WCAG level, languages, styles to avoid | generate at first feature | ADR `design-system`, `docs/design/brand/`, `packages/tokens` |
 | 11 | Which systems to integrate with — per system interface, direction, environment, data | none | ADR `api-style`, `guardrail-<system>` |
 | 12 | Hosting: Kubernetes (cluster, registry, GitOps) | Kubernetes, choices deferred | ADR `hosting` |
 | 13 | Autonomy: where must Claude stop for your approval beyond the fixed gates? | fixed gates only | ADR `process` |

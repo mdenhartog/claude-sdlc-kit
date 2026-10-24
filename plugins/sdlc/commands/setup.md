@@ -1,5 +1,5 @@
 ---
-description: Start here — setup wizard for a new or existing project. Asks the complete questionnaire (work tracking, databases incl. vector and time series, knowledge MCP servers, GAMP 5, mobile, identity, prototype, integrations, hosting, autonomy), creates guardrails for unknown systems, and generates the project workflow the whole SDLC follows.
+description: Start here — setup wizard for a new or existing project. Asks the complete questionnaire (work tracking, databases incl. vector and time series, knowledge MCP servers, GAMP 5, mobile, identity, prototype, design style and brand assets, integrations, hosting, autonomy), creates guardrails for unknown systems, and generates the project workflow the whole SDLC follows.
 argument-hint: "[new | existing | reconfigure]"
 ---
 
