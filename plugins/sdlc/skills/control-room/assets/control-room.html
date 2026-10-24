@@ -134,13 +134,13 @@ details > summary::-webkit-details-marker { display: none; }
       </form>
       <form class="panel" id="form-verify" data-type="rerun-verify">
         <h2>Re-run verify</h2>
-        <label for="v-branch">Branch<input type="text" id="v-branch" name="branch" maxlength="100" required pattern="[A-Za-z0-9][A-Za-z0-9._/\-]*" placeholder="feat/invoice-export"></label>
+        <label for="v-branch">Branch<input type="text" id="v-branch" name="branch" maxlength="100" required pattern="[A-Za-z0-9][A-Za-z0-9._\/\-]*" placeholder="feat/invoice-export"></label>
         <p class="note">Tests, scans, cleanup gate and e2e on the branch. Results arrive under Runs.</p>
         <button class="primary" type="submit">Queue verify</button>
       </form>
       <form class="panel" id="form-release" data-type="release-staging">
         <h2>Release to staging</h2>
-        <label for="r-version">Version<input type="text" id="r-version" name="version" maxlength="40" required pattern="\d+\.\d+\.\d+(-[0-9A-Za-z.\-]+)?" placeholder="1.4.0"></label>
+        <label for="r-version">Version<input type="text" id="r-version" name="version" maxlength="40" required pattern="\d+\.\d+\.\d+(-[0-9A-Za-z.\-]+)?" title="Semantic version, for example 1.4.0 or 1.4.0-rc.1" placeholder="1.4.0"></label>
         <p class="note">Production is never a command: it is always a gate that only the owner can approve.</p>
         <button class="primary" type="submit">Queue staging release</button>
       </form>
@@ -346,9 +346,10 @@ details > summary::-webkit-details-marker { display: none; }
     for (const [k, v] of new FormData(form)) if (String(v).trim()) params[k] = String(v).trim();
     try {
       await markVoter();
-      await STATE.db.collection(`votes/${STATE.me.id}/commands`).add({ type: form.dataset.type, params, at: new Date().toISOString() });
+      const id = `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      await STATE.db.doc(`votes/${STATE.me.id}/commands/${id}`).set({ type: form.dataset.type, params, at: new Date().toISOString() });
       form.reset(); toast("Queued. Claude Code starts it on its next run.");
-    } catch { toast("Could not queue this. Check the fields and try again."); }
+    } catch (e) { toast(`Could not queue this (${(e && e.code) || "error"}). Check the fields and try again.`); }
   }));
 
   // --- people search (owner) -------------------------------------------------------------------
