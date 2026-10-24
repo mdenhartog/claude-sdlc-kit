@@ -1,0 +1,10 @@
+{
+  "name": "sdlc-core",
+  "description": "Spec-to-unit TDD SDLC with secure-by-design gates, round-table and red-vs-blue agent reviews, per-language guardrails, decision gates, token-efficient app memory, Docker/Kubernetes release and trunk-based Git workflow.",
+  "version": "0.1.0",
+  "author": {
+    "name": "mdenhartog"
+  },
+  "repository": "https://github.com/mdenhartog/claude-sdlc-kit",
+  "keywords": ["sdlc", "tdd", "security", "guardrails", "agents", "fastapi", "react", "expo", "kubernetes"]
+}
