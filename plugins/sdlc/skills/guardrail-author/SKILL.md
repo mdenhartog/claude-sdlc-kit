@@ -49,10 +49,11 @@ Rondetafel (`adversarial-review` deel A) met security-architect, architect, qa-s
 Met `skill-creator`: minimaal 3 scenario's in `evals/` — (a) correcte code wordt niet afgekeurd, (b) foute code wordt herkend met de juiste regel, (c) een security-fout wordt herkend. De guardrail is pas klaar als alle drie slagen.
 
 ## 7. Registreren
-- `plugins/sdlc-core/guardrails/catalog.md` — nieuwe rij.
+- `plugins/sdlc/guardrails/catalog.md` — nieuwe rij.
+- `plugins/sdlc/guardrails/deps-map.json` — de package-namen die deze guardrail dekt (zodat de dependency-watch-hook ze herkent).
 - Automatische checks toevoegen aan `templates/project` (pre-commit + CI) als het een kern-guardrail is.
 - In het project: naam toevoegen aan "Actieve guardrails" in CLAUDE.md; ADR als het een keuze was.
-- Plugin-versie bumpen in `plugins/sdlc-core/.claude-plugin/plugin.json` en een PR op de kit-repo openen.
+- Plugin-versie bumpen in `plugins/sdlc/.claude-plugin/plugin.json` en een PR op de kit-repo openen.
 
 ## 8. Herzien bij major upgrade (rebuild)
 Guardrail opnieuw genereren vanaf stap 2 voor de nieuwe versie; oude regels niet aanvullen maar vervangen; verschil samenvatten in de PR.

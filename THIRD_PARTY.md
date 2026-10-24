@@ -6,7 +6,7 @@ Regel van deze kit: **alleen gratis open-source onderdelen met een controleerbar
 
 | Skill | Bron | Licentie |
 |---|---|---|
-| archify | tt-a1i (Archify) | MIT — zie `plugins/sdlc-core/skills/archify/LICENSE` + `THIRD_PARTY_NOTICES.md` |
+| archify | tt-a1i (Archify) | MIT — zie `plugins/sdlc/skills/archify/LICENSE` + `THIRD_PARTY_NOTICES.md` |
 | helm-chart-builder | alirezarezvani/claude-skills | MIT (frontmatter van de skill) |
 | karpathy-guidelines | community | MIT (frontmatter van de skill) |
 | graphify (graphify-windows) | Windows-variant uit Ignite.io; upstream-licentie nog te bevestigen vóór publiek maken van deze repo | — |

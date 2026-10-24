@@ -4,7 +4,7 @@ description: >
   Orchestrator of the kit's software development lifecycle: takes any new feature, change or bug
   through the fixed phases (spec, threat model + UX, design, decomposition, TDD build, challenge,
   verify, finish, release) with hard gates, the right skills, agents and guardrails per phase.
-  Use at the start of ANY feature, change request or bug fix in a project that has the sdlc-core
+  Use at the start of ANY feature, change request or bug fix in a project that has the sdlc
   plugin, and whenever the user runs /sdlc:feature, asks "what's next" or wants to skip a phase.
 ---
 

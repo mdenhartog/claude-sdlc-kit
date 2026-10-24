@@ -1,0 +1,30 @@
+// TDD guard: blocks edits to production source files when the working tree has no
+// changed or new test file yet, so a failing test has to exist before implementation.
+// Disable per project with `.sdlc/tdd-guard-off` (document the reason in an ADR).
+import path from "node:path";
+import { block, git, isDisabled, isKitProject, readEvent, repoRoot, toPosix } from "./lib.mjs";
+
+const SOURCE = /\.(py|ts|tsx|js|jsx|mjs)$/;
+const TEST = /(^|\/)(tests?|__tests__|\.maestro|e2e)\/|(^|\/)test_[^/]+\.py$|_test\.py$|\.(test|spec)\.(ts|tsx|js|jsx|mjs)$/;
+const EXEMPT = /(^|\/)(docs|deploy|scripts|\.claude|\.sdlc|\.github|fixtures|migrations|alembic\/versions)\/|(^|\/)(vite|vitest|playwright|eslint|tailwind|postcss|metro|babel|app|capacitor)\.config\.[a-z]+$|conftest\.py$|__init__\.py$/;
+
+const event = readEvent();
+const filePath = event.tool_input?.file_path;
+if (!filePath) process.exit(0);
+
+const root = repoRoot(event.cwd || path.dirname(filePath));
+if (!isKitProject(root) || isDisabled(root, "tdd-guard")) process.exit(0);
+
+const rel = toPosix(path.relative(root, path.resolve(filePath)));
+if (!SOURCE.test(rel) || TEST.test(rel) || EXEMPT.test(rel)) process.exit(0);
+
+const changed = (git(["status", "--porcelain", "--untracked-files=all"], root) || "")
+  .split("\n")
+  .map((line) => line.slice(3).trim())
+  .filter(Boolean);
+
+if (changed.some((p) => TEST.test(toPosix(p)))) process.exit(0);
+
+block(`TDD-guard (sdlc-kit): je wijzigt productiecode (${rel}) maar er is nog geen gewijzigde of nieuwe test in de working tree.
+Schrijf eerst de falende test voor het acceptatiecriterium (guardrail-pytest / guardrail-vitest-rtl), draai hem en toon dat hij faalt; daarna mag de implementatie.
+Is dit bewust geen TDD-situatie (bv. pure refactor met bestaande groene tests)? Zeg dat tegen de gebruiker; uitzetten kan alleen met .sdlc/tdd-guard-off + ADR.`);
