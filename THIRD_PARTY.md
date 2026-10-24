@@ -35,6 +35,12 @@ Note: the official `superpowers-marketplace` cannot be pinned (its plugin source
 ## Added to generated projects by the scaffolder (latest compatible versions)
 Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the GAMP 5 option adds `yaml` (eemeli/yaml, ISC, no dependencies) for reading the scenario files; Bitbucket projects release with `commit-and-tag-version` (ISC, pinned in the pipeline).
 
+## Optional local models
+| Tool | Licence | Use |
+|---|---|---|
+| Ollama | MIT | local model for light tasks via its Anthropic-compatible API (`scripts/claude-local.ps1`) |
+| LiteLLM proxy | MIT (outside `enterprise/`, which is not used) | optional gateway for hybrid routing (local + Anthropic) — only with an ADR |
+
 ## Rejected
 
 | Skill | Reason |

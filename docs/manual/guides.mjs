@@ -92,6 +92,17 @@ export const guides = [
     ],
   },
   {
+    id: "models",
+    title: "Model routing and local models",
+    summary: "Cheap models for simple work, strong models where it matters, optionally a local model.",
+    steps: [
+      { title: "Automatic routing", body: "Each agent has a tier: `scout` on Haiku for search and summaries; builders and reviewers on Sonnet; architecture, security, red team, moderator and validation on Opus. Ad-hoc subagents get the cheapest tier that fits (skill `model-routing`)." },
+      { title: "Escalation", body: "Two failed gates, low confidence, a security/identity/GxP/contract surprise or a growing diff move the task one tier up with the full context. Gates are never run on a lower tier." },
+      { title: "Local model for light tasks", body: "With Ollama installed and a model pulled, start a separate local session. Start Ollama with a 32K context window. Expect slower and weaker answers on long prompts: use it for docs, templates, test data and small test-guarded edits.", code: "$env:OLLAMA_CONTEXT_LENGTH=32768; ollama serve\n.\\scripts\\claude-local.ps1 -Model qwen3:8b" },
+      { title: "Hybrid (advanced)", body: "An LLM gateway (LiteLLM proxy) can route the Haiku tier to the local model and everything else to Anthropic in one session — only with an ADR, keys stay in the gateway." },
+    ],
+  },
+  {
     id: "release",
     title: "Releasing to Kubernetes",
     summary: "Build once, promote by digest, production only with your approval.",
@@ -132,6 +143,7 @@ export const finder = [
   { goal: "Release to staging and production", command: "/sdlc:release", why: "Signed images, GitOps promotion, approval gate." },
   { goal: "Support a new language or system", command: "/sdlc:add-guardrail", why: "Researched, challenged and tested guardrail." },
   { goal: "Learn from production (alerts, incidents, feedback, evals)", command: "/sdlc:signals", why: "Signals become new intents; incidents get a postmortem." },
+  { goal: "Save tokens on light tasks (local model)", command: "scripts/claude-local.ps1", why: "Claude Code against a local Ollama model; gates still run on the normal tiers." },
   { goal: "Clean up project memory", command: "/sdlc:memory-audit", why: "Index, conflicts, stale references, expiring risks." },
 ];
 
@@ -164,6 +176,7 @@ export const externalTools = [
   { name: "web-design-guidelines (Vercel)", pin: "vendored @ 063bee9", role: "UI review gate: accessibility, UX, performance", phases: "7" },
   { name: "Expo skills + react-native-skills", pin: "unpinned / vendored", role: "Expo Router, EAS, React Native practices", phases: "5" },
   { name: "Claude HUD", pin: "v0.13.0", role: "Session monitoring in the status line: context, tools, agents, todos", phases: "every session" },
+  { name: "Ollama (optional)", pin: "≥ 0.14", role: "Local model for light tasks via its Anthropic-compatible API", phases: "any, light tasks" },
   { name: "Playwright MCP", pin: "exact npm version", role: "Claude drives the real app; screenshots per viewport", phases: "5, 7" },
   { name: "archify, graphify", pin: "vendored", role: "Diagrams with validation; code knowledge graph", phases: "3, all" },
 ];

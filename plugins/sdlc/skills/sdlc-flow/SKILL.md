@@ -58,6 +58,7 @@ Not used from gstack (the kit covers these, and two backbones would conflict): `
 **Claude HUD** (jarrodwatts/claude-hud, pinned in `.claude/settings.json`) shows context use, active tools, running agents and todos in the status line during every session; `/sdlc:init` asks the user to run `/claude-hud:setup` once.
 
 ## Rules that always apply
+- Every delegated task runs on the cheapest tier that fits and escalates automatically (`model-routing`); gates never run on a lower tier than their agent.
 - `secure-by-design`, `rebuild-not-patch` and `karpathy-guidelines` apply in every phase.
 - When the feature touches another application (API, webhook, events): use the skill `api-integration` in phase 3 (contract first, both sides).
 - When the feature is GxP relevant (decision-gate area `gxp`): run the `gamp5-validation` track alongside every phase — URS in phase 1, risk assessment in phase 2, scenarios in phase 4, automated evidence in phases 5/7, the validation package in phase 8 and IQ/OQ/PQ + QA approval in phase 9. Add `validation-lead` to the round tables.
