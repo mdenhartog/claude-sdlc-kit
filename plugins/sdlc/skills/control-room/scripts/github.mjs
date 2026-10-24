@@ -12,7 +12,8 @@ function defaultExec(args, { input } = {}) {
 
 const lines = (text) => text.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l));
 
-export function createGithub({ exec = defaultExec } = {}) {
+/** `repo` ("owner/name", default GH_REPO) is named explicitly; without it gh uses the git checkout in the current folder. */
+export function createGithub({ exec = defaultExec, repo: repoName = process.env.GH_REPO } = {}) {
   const call = (args, opts) => {
     const r = exec(args, opts);
     if (r.status !== 0) {
@@ -25,7 +26,7 @@ export function createGithub({ exec = defaultExec } = {}) {
   let repoInfo = null;
   const repo = () => {
     repoInfo ??= (() => {
-      const j = JSON.parse(call(["repo", "view", "--json", "nameWithOwner,url,defaultBranchRef"]));
+      const j = JSON.parse(call(["repo", "view", ...(repoName ? [repoName] : []), "--json", "nameWithOwner,url,defaultBranchRef"]));
       return { name: j.nameWithOwner, url: j.url, branch: j.defaultBranchRef?.name ?? "main" };
     })();
     return repoInfo;

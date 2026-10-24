@@ -40,3 +40,14 @@ Every human gate becomes a small pull request (or a review request on the featur
 
 ## Next step
 After the user's answers: write the spec with these acceptance criteria, build the `gh` adapter and gate PR template test-first, run the sandbox end-to-end and abuse tests, and only then hand over with an evidence report.
+
+## Evidence: end-to-end test on GitHub (2026-10-24)
+`node scripts/control-room-e2e.mjs --bot mdenhartog-dev-bot` on a throwaway private repository under the owner's account (deleted afterwards): **19/19 checks passed.**
+- The bot accepted the invitation; `doctor` saw the bot, the roles file on `main` and no server-side protection (private repository, free plan).
+- The gate pull request was opened by the bot, asked the owner to review, and says what is decided and what happens next; the status issue showed the feature and what it waits for.
+- GitHub refused the bot approving its own pull request ("Can not approve your own pull request").
+- An approval of an older commit did not count; the owner's approval of the latest commit was recorded once and confirmed on the pull request.
+- A `/choose` from the bot was ignored; the owner's choice was recorded and the issue closed.
+- The production gate asked only the owner.
+- Residual risk confirmed: on this plan the bot token **can** merge into `main`; only the runner's deny list (no `gh`, no pushes to `main`) prevents it. Projects that need more choose a paid plan with branch protection or a public repository.
+- The first run found a real defect (`gh repo view` ignored `GH_REPO` outside a git checkout); fixed with a test before the second run.

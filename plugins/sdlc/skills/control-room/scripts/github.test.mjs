@@ -25,6 +25,12 @@ test("roles are read from the default branch on the host, never from the working
   assert.ok(calls.some((c) => c.args.includes("--jq") && c.args.includes(".content")));
 });
 
+test("an explicit repository (GH_REPO) is named to gh, so no git checkout is needed", () => {
+  const { exec, calls } = fakeGh([[starts("repo", "view", "mark/notes"), JSON.stringify({ nameWithOwner: "mark/notes", url: "u", defaultBranchRef: { name: "main" } })]]);
+  assert.equal(createGithub({ exec, repo: "mark/notes" }).repo().name, "mark/notes");
+  assert.deepEqual(calls[0].args.slice(0, 3), ["repo", "view", "mark/notes"]);
+});
+
 test("a missing roles file is a clear error", () => {
   const { exec } = fakeGh([repoView, [starts("api"), { status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)" }]]);
   assert.throws(() => createGithub({ exec }).rolesFromDefaultBranch(), /no \.sdlc\/roles\.json on main/);
