@@ -11,11 +11,14 @@
   .\scripts\smoketest.ps1                      # scaffolds C:\Projects\sdlc-smoketest (mobile: expo)
 .EXAMPLE
   .\scripts\smoketest.ps1 -Mobile none -Keep   # keep the project and containers afterwards
+.EXAMPLE
+  .\scripts\smoketest.ps1 -NoGxp               # skip the GAMP 5 validation track
 #>
 [CmdletBinding()]
 param(
   [string]$Path = "C:\Projects\sdlc-smoketest",
   [ValidateSet("expo", "capacitor", "none")][string]$Mobile = "expo",
+  [switch]$NoGxp,
   [switch]$Keep
 )
 
@@ -60,7 +63,8 @@ if (Test-Path $Path) {
   Stop-Stack $Path
   Remove-Item -LiteralPath $Path -Recurse -Force
 }
-Invoke-Check "scaffold ($Mobile)" $KitRoot { & (Join-Path $KitRoot "scripts\new-project.ps1") -Name "SDLC Smoketest" -Path $Path -Mobile $Mobile }
+$gxpLabel = "gxp"; if ($NoGxp) { $gxpLabel = "no gxp" }
+Invoke-Check "scaffold ($Mobile, $gxpLabel)" $KitRoot { & (Join-Path $KitRoot "scripts\new-project.ps1") -Name "SDLC Smoketest" -Path $Path -Mobile $Mobile -Gxp:(-not $NoGxp) }
 if ($results[$results.Count - 1].Result -eq "FAIL") { throw "Scaffold failed; see output above." }
 $backend = Join-Path $Path "backend"
 $web = Join-Path $Path "apps\web"
@@ -104,6 +108,44 @@ Invoke-Check "docker: hadolint" $Path { Get-Content backend/Dockerfile -Raw | do
 Invoke-Check "e2e: playwright install" $web { pnpm exec playwright install chromium }
 $env:E2E_BASE_URL = "http://127.0.0.1:$webPort"
 Invoke-Check "e2e: playwright (3 viewports + axe + headers)" $web { pnpm exec playwright test }
+if (-not $NoGxp) {
+  Invoke-Check "gxp: scenario check (traceability, rigour, automation)" $Path { pnpm gxp:check }
+  $env:GXP_EXECUTED_BY = "smoketest"
+  Invoke-Check "gxp: evidence run (playwright, desktop + mobile)" $web { pnpm e2e:gxp }
+  Remove-Item Env:GXP_EXECUTED_BY
+  Invoke-Check "gxp: build validation package" $Path { pnpm gxp:package }
+  $runId = (Get-Content (Join-Path $Path "validation\evidence\runs\LATEST") -ErrorAction SilentlyContinue | Select-Object -First 1)
+  $package = "validation/packages/$runId"
+  Invoke-Check "gxp: verify package (sha256 manifest)" $Path { pnpm gxp:verify $package }
+  Invoke-Check "gxp: tampering is detected" $Path {
+    $copy = Join-Path ([System.IO.Path]::GetTempPath()) "gxp-tamper-$runId"
+    if (Test-Path $copy) { Remove-Item -LiteralPath $copy -Recurse -Force }
+    Copy-Item -LiteralPath (Join-Path $Path $package) -Destination $copy -Recurse
+    Add-Content -LiteralPath (Join-Path $copy "index.html") -Value "<!-- tampered -->"
+    node scripts/gxp/verify-package.mjs $copy | Out-Null
+    $detected = ($LASTEXITCODE -ne 0)
+    Remove-Item -LiteralPath $copy -Recurse -Force
+    if ($detected) { $global:LASTEXITCODE = 0 } else { $global:LASTEXITCODE = 1 }
+  }
+  Invoke-Check "gxp: a failed data check becomes one deviation per project" $Path {
+    $scenarioFile = Join-Path $Path "validation\scenarios\TS-001-landing-page.yaml"
+    $original = [System.IO.File]::ReadAllText($scenarioFile)
+    [System.IO.File]::WriteAllText($scenarioFile, $original.Replace('equals: "{{system.name}}"', 'equals: "Deliberately wrong"'))
+    try {
+      Push-Location $web; pnpm e2e:gxp 2>&1 | Out-Null; Pop-Location
+      pnpm gxp:package | Out-Null
+      $latest = (Get-Content (Join-Path $Path "validation\evidence\runs\LATEST") | Select-Object -First 1)
+      $csv = [System.IO.File]::ReadAllText((Join-Path $Path "validation\packages\$latest\deviations.csv"))
+      $rows = @($csv.Trim() -split "`n" | Select-Object -Skip 1)
+      $ansi = $csv.Contains([string][char]27)
+      pnpm gxp:verify "validation/packages/$latest" | Out-Null
+      $verified = ($LASTEXITCODE -eq 0)
+      if ($rows.Count -eq 2 -and $rows[0] -match '"TS-001","desktop","D1"' -and -not $ansi -and $verified) { $global:LASTEXITCODE = 0 } else { Write-Host "    rows=$($rows.Count) ansi=$ansi verified=$verified"; $global:LASTEXITCODE = 1 }
+    } finally {
+      [System.IO.File]::WriteAllText($scenarioFile, $original)
+    }
+  }
+}
 Remove-Item Env:E2E_BASE_URL
 
 # 6. helm (via Docker, no local helm needed)

@@ -12,6 +12,8 @@
   .\scripts\new-project.ps1 -Name "Notities" -Mobile expo
 .EXAMPLE
   .\scripts\new-project.ps1 -Name "Planner" -Path C:\Projects\planner -Mobile none -Optional redis,apscheduler
+.EXAMPLE
+  .\scripts\new-project.ps1 -Name "Batch Records" -Gxp      # adds the GAMP 5 validation track
 #>
 [CmdletBinding()]
 param(
@@ -20,6 +22,7 @@ param(
   [ValidateSet("expo", "capacitor", "none")][string]$Mobile = "none",
   [ValidateSet("celery", "redis", "langfuse", "pydantic-ai", "fastmcp", "apscheduler", "llm")][string[]]$Optional = @(),
   [string]$Owner,
+  [switch]$Gxp,
   [switch]$SkipInstall
 )
 
@@ -85,6 +88,7 @@ switch ($Mobile) {
 }
 $guardrails += $mobileGuardrails
 foreach ($opt in $Optional) { $guardrails += "guardrail-$opt" }
+if ($Gxp) { $guardrails += "guardrail-gxp-data-integrity" }
 
 function ConvertTo-JsonArray([string[]]$Items) {
   if ($Items.Count -eq 0) { return "[]" }
@@ -119,6 +123,10 @@ New-Item -ItemType Directory -Force -Path $Path | Out-Null
 Copy-Item -Path (Join-Path $Template "*") -Destination $Path -Recurse -Force
 Get-ChildItem $Template -Force -Filter ".*" | ForEach-Object { Copy-Item $_.FullName -Destination $Path -Recurse -Force }
 if ($Mobile -eq "none") { Remove-Item (Join-Path $Path ".claude\rules\mobile.md") -Force }
+if ($Gxp) {
+  Write-Step "Adding the GAMP 5 validation track (validation/, e2e/gxp, scripts/gxp)"
+  Copy-Item -Path (Join-Path $KitRoot "templates\optional\gxp\*") -Destination $Path -Recurse -Force
+}
 
 Write-Step "Filling in placeholders"
 $textExtensions = @(".md", ".json", ".yaml", ".yml", ".toml", ".py", ".ts", ".tsx", ".mjs", ".css", ".html", ".tpl", ".conf", ".env", ".example", "")
@@ -210,6 +218,17 @@ if (-not $SkipInstall) {
   $ErrorActionPreference = $previous
   Pop-Location
   Invoke-Checked "pnpm" @("install") $Path
+}
+
+if ($Gxp) {
+  $dot = [char]0x00B7
+  [System.IO.File]::AppendAllText((Join-Path $Path "docs\memory\index.md"), "- ADR-0004 $dot GxP validation approach: GAMP 5 track with automated evidence $dot area:gxp $dot tags:gamp5,validation $dot decisions/ADR-0004-gxp-validation.md`n", $Utf8NoBom)
+  if (-not $SkipInstall) {
+    Invoke-Checked "pnpm" @("add", "-Dw", "yaml") $Path
+    Invoke-Checked "pnpm" @("add", "-D", "yaml") (Join-Path $Path "apps\web")
+    Invoke-Checked "npm" @("pkg", "set", "scripts.gxp:check=node scripts/gxp/validate-scenarios.mjs", "scripts.gxp:package=node scripts/gxp/build-package.mjs", "scripts.gxp:verify=node scripts/gxp/verify-package.mjs") $Path
+    Invoke-Checked "npm" @("pkg", "set", "scripts.e2e:gxp=playwright test -c playwright.gxp.config.ts") (Join-Path $Path "apps\web")
+  }
 }
 
 Write-Step "Initial commit on main"

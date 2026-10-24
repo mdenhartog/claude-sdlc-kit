@@ -150,6 +150,7 @@
     "@commitlint/cli",
     "@commitlint/config-conventional",
     "lint-staged",
-    "size-limit"
+    "size-limit",
+    "yaml"
   ]
 }

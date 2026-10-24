@@ -39,6 +39,11 @@ export default tseslint.config(
     rules: { "max-lines-per-function": "off", "no-restricted-globals": "off" },
   },
   {
+    // Playwright fixtures call `use()`, which is not a React hook.
+    files: ["e2e/**/*.ts"],
+    rules: { "react-hooks/rules-of-hooks": "off" },
+  },
+  {
     files: ["*.config.{ts,mjs}", "eslint.config.mjs"],
     ...tseslint.configs.disableTypeChecked,
   },

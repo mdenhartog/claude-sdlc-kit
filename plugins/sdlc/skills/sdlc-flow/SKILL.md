@@ -36,6 +36,7 @@ You guard the process. You never skip a phase, not even when the change is "smal
 ## Rules that always apply
 - `secure-by-design`, `rebuild-not-patch` and `karpathy-guidelines` apply in every phase.
 - When the feature touches another application (API, webhook, events): use the skill `api-integration` in phase 3 (contract first, both sides).
+- When the feature is GxP relevant (decision-gate area `gxp`): run the `gamp5-validation` track alongside every phase — URS in phase 1, risk assessment in phase 2, scenarios in phase 4, automated evidence in phases 5/7, the validation package in phase 8 and IQ/OQ/PQ + QA approval in phase 9. Add `validation-lead` to the round tables.
 - A decision that is not in the spec or an ADR is not yours to make: `decision-gate`.
 - A gate fails ⇒ go back to the phase that caused the problem, do not "quickly fix" it in the current phase.
 - After every phase: one status line to the user (phase, result, next step) and update app-memory when something was decided.

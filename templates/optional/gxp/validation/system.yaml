@@ -1,0 +1,18 @@
+# System description for validation (GAMP 5). Reviewed by QA before the first validated release.
+name: "{{PROJECT_NAME}}"
+version: "0.1.0"
+intendedUse: >
+  Describe the business process the system supports and which GxP records or decisions it creates,
+  changes or uses. Replace this text before the first validated release.
+gampCategory: 5            # 5 = custom application; 4 = configured product; 3 = non-configured product
+gxpRelevant: true
+regulations:
+  part11: true             # 21 CFR Part 11 electronic records / signatures apply
+  annex11: true            # EU GMP Annex 11 applies
+roles:
+  - System owner
+  - Process owner
+  - Quality assurance
+environments:
+  validation: staging
+  production: production

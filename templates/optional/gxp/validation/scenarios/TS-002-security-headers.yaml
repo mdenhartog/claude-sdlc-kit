@@ -1,0 +1,29 @@
+id: TS-002
+title: Displayed records are protected by security headers
+urs: [URS-002]
+risk: high
+rigour: scripted
+objective: Verify that every page response carries the security headers that protect displayed records.
+preconditions:
+  - The prod-like stack (or staging) is running the production web image.
+testData: []
+steps:
+  - id: S1
+    action: Open the landing page of the system.
+    expected: The page is returned with HTTP status 200.
+  - id: S2
+    action: Record the Content-Security-Policy, X-Content-Type-Options and Referrer-Policy response headers.
+    expected: All three headers are present.
+dataChecks:
+  - id: D1
+    description: Content-Security-Policy restricts content to the own origin.
+    expected: { contains: "default-src 'self'" }
+  - id: D2
+    description: Content-Security-Policy forbids framing by other sites.
+    expected: { contains: "frame-ancestors 'none'" }
+  - id: D3
+    description: X-Content-Type-Options disables content-type sniffing.
+    expected: { equals: "nosniff" }
+  - id: D4
+    description: Referrer-Policy limits referrer information.
+    expected: { equals: "strict-origin-when-cross-origin" }

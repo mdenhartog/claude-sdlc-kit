@@ -17,3 +17,6 @@ htmlcov/
 graphify-out/cache/
 .DS_Store
 *.tsbuildinfo
+validation/evidence/runs/
+validation/evidence/.playwright-output/
+validation/packages/

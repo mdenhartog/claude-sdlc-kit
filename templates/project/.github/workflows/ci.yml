@@ -110,3 +110,26 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v7
         with: { name: playwright-report, path: apps/web/playwright-report }
+
+  gxp:
+    # GAMP 5 evidence run + validation package (only in projects with validation/system.yaml)
+    runs-on: ubuntu-latest
+    needs: [images]
+    if: hashFiles('validation/system.yaml') != ''
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm gxp:check
+      - run: echo "POSTGRES_PASSWORD=ci-$(openssl rand -hex 12)" > .env
+      - run: docker compose --profile prod-like up -d --build --wait
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web e2e:gxp
+        env: { GXP_EXECUTED_BY: "ci (${{ github.actor }})" }
+      - if: always()
+        run: pnpm gxp:package && pnpm gxp:verify "validation/packages/$(cat validation/evidence/runs/LATEST)"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: validation-package, path: validation/packages, retention-days: 90 }

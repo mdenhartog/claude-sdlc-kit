@@ -1,0 +1,20 @@
+# Functional risk assessment (ICH Q9 / GAMP 5). Scores 1 (low) – 3 (high).
+# riskClass: high when severity is 3 and probability or detectability is ≥ 2; low when all are 1; otherwise medium.
+# rigour: high → scripted with detailed steps and data checks; medium → scripted; low → unscripted record.
+risks:
+  - urs: URS-001
+    hazard: Users act on records from the wrong system because it is not clearly identified.
+    severity: 2
+    probability: 1
+    detectability: 2
+    riskClass: medium
+    rigour: scripted
+    controls: [Name rendered from the validated configuration, automated scenario TS-001]
+  - urs: URS-002
+    hazard: Records are manipulated or exposed through clickjacking or injected scripts.
+    severity: 3
+    probability: 2
+    detectability: 2
+    riskClass: high
+    rigour: scripted
+    controls: [CSP and security headers at the web server, automated scenario TS-002, ZAP baseline per release]

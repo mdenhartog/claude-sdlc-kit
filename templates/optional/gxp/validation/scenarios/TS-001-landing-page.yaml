@@ -1,0 +1,21 @@
+id: TS-001
+title: Landing page identifies the validated system
+urs: [URS-001]
+risk: medium
+rigour: scripted
+objective: Verify that the landing page loads and shows the system name registered in validation/system.yaml.
+preconditions:
+  - The prod-like stack (or staging) is running and healthy.
+  - The tester has no special role; the landing page is public.
+testData: []
+steps:
+  - id: S1
+    action: Open the landing page of the system.
+    expected: The page is returned with HTTP status 200.
+  - id: S2
+    action: Read the main (level-1) heading of the page.
+    expected: A level-1 heading is visible.
+dataChecks:
+  - id: D1
+    description: The main heading shows the registered system name.
+    expected: { equals: "{{system.name}}" }

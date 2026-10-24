@@ -42,6 +42,7 @@ description: >
 | i18n | language, translation | one language / two / more | new guardrail |
 | data-retention | retain, delete, GDPR | retention per data class | threat model, ADR |
 | progressive-delivery | canary, blue/green | none / Argo Rollouts | guardrail-kubernetes |
+| gxp | GxP, GMP, GAMP, validation, audit trail, electronic signature, Part 11, Annex 11, batch record | not GxP relevant / GxP relevant (GAMP category 3/4/5, Part 11 and Annex 11 applicability) — confirmed by the user/QA | skill `gamp5-validation`, guardrail-gxp-data-integrity |
 | accepted-risk | vulnerability without patch, exception to a guardrail | fix / mitigate + time-box / block | secure-by-design §Accepted risk |
 
 Not in the catalog but a choice with consequences (new external service, new language, new framework)? Handle it the same way and add the area to this table through a PR on the kit.

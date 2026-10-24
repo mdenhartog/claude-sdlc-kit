@@ -23,6 +23,9 @@ Rule of this kit: **only free open-source components with a verifiable licence.*
 | expo | expo/skills | MIT | Expo Router, EAS |
 | Playwright MCP | microsoft/playwright-mcp | Apache-2.0 | browser automation |
 
+## Added to generated projects by the scaffolder (latest compatible versions)
+Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the GAMP 5 option adds `yaml` (eemeli/yaml, ISC, no dependencies) for reading the scenario files.
+
 ## Rejected
 
 | Skill | Reason |

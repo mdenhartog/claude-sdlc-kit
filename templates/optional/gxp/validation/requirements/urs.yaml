@@ -1,0 +1,12 @@
+# User requirements. One item per testable requirement; ids are never reused.
+requirements:
+  - id: URS-001
+    text: The system shall identify itself by its registered name on the landing page.
+    gxp: true
+    source: docs/specs/landing-page.md
+    design: [apps/web/src/App.tsx]
+  - id: URS-002
+    text: The system shall protect displayed records against framing, content-type sniffing and script injection by serving security headers.
+    gxp: true
+    source: docs/specs/landing-page.md
+    design: [apps/web/nginx.conf]
