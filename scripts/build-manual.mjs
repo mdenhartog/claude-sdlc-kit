@@ -1,0 +1,115 @@
+// Generates docs/manual/index.html from the kit itself: the frontmatter of every skill, agent and
+// command, the tables in the guardrail catalog, sdlc-flow, decision-gate and gamp5-validation, and
+// the hand-written content in docs/manual/guides.mjs. Run after any change: node scripts/build-manual.mjs
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PLUGIN = path.join(ROOT, "plugins", "sdlc");
+const MANUAL = path.join(ROOT, "docs", "manual");
+const read = (...parts) => readFileSync(path.join(...parts), "utf8");
+
+const PROCESS_SKILLS = [
+  "sdlc-flow", "spec-decomposition", "threat-model", "secure-by-design", "rebuild-not-patch", "cleanup-gate",
+  "adversarial-review", "decision-gate", "identity-architecture", "mobile-target", "api-integration",
+  "clickable-prototype", "gamp5-validation", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
+];
+
+function unquote(value) {
+  const v = value.trim();
+  if (v.startsWith("[")) {
+    try { return JSON.parse(v); } catch { return v; }
+  }
+  return v.replace(/^"(.*)"$/s, "$1").replace(/^'(.*)'$/s, "$1");
+}
+
+/** Minimal YAML frontmatter reader for the kit's own files: scalars, folded blocks and lists. */
+export function frontmatter(text) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!match) return {};
+  const out = {};
+  let key = null;
+  let mode = null;
+  let buffer = [];
+  const flush = () => {
+    if (key) out[key] = mode === "block" ? buffer.join(" ").replace(/\s+/g, " ").trim() : buffer;
+    key = null; mode = null; buffer = [];
+  };
+  for (const line of match[1].split(/\r?\n/)) {
+    const kv = /^([A-Za-z_][\w-]*):\s*(.*)$/.exec(line);
+    if (kv) {
+      flush();
+      const [, k, v] = kv;
+      if ([">", "|", ">-", "|-"].includes(v)) { key = k; mode = "block"; }
+      else if (v === "") { key = k; mode = "list"; }
+      else out[k] = unquote(v);
+      continue;
+    }
+    if (key && mode === "block") buffer.push(line.trim());
+    else if (key && mode === "list" && /^\s*-\s+/.test(line)) buffer.push(unquote(line.replace(/^\s*-\s+/, "")));
+  }
+  flush();
+  return out;
+}
+
+const body = (text) => text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "").trim();
+
+/** Rows of the first Markdown table whose header row starts with `firstHeader`. */
+export function table(text, firstHeader) {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => l.trim().startsWith(`| ${firstHeader}`));
+  if (start < 0) throw new Error(`table "${firstHeader}" not found`);
+  const rows = [];
+  for (const line of lines.slice(start)) {
+    if (!line.trim().startsWith("|")) break;
+    rows.push(line.trim().replace(/\\\|/g, "\u0000").split("|").slice(1, -1).map((c) => c.trim().replace(/\u0000/g, "|")));
+  }
+  const [header, , ...data] = rows;
+  return data.map((cells) => Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ""])));
+}
+
+const skillDirs = readdirSync(path.join(PLUGIN, "skills")).filter((d) => existsSync(path.join(PLUGIN, "skills", d, "SKILL.md")));
+const skills = skillDirs.map((dir) => {
+  const fm = frontmatter(read(PLUGIN, "skills", dir, "SKILL.md"));
+  const kind = PROCESS_SKILLS.includes(dir) ? "process" : dir.startsWith("guardrail-") ? "guardrail" : "supporting";
+  return { name: String(fm.name ?? dir), dir, kind, description: String(fm.description ?? "") };
+});
+
+const agents = readdirSync(path.join(PLUGIN, "agents")).filter((f) => f.endsWith(".md")).map((file) => {
+  const text = read(PLUGIN, "agents", file);
+  const fm = frontmatter(text);
+  return { name: String(fm.name), description: String(fm.description ?? ""), model: String(fm.model ?? ""), tools: Array.isArray(fm.tools) ? fm.tools : [], body: body(text) };
+});
+
+const commands = readdirSync(path.join(PLUGIN, "commands")).filter((f) => f.endsWith(".md")).map((file) => {
+  const text = read(PLUGIN, "commands", file);
+  const fm = frontmatter(text);
+  return { name: `/sdlc:${file.replace(/\.md$/, "")}`, description: String(fm.description ?? ""), argumentHint: String(fm["argument-hint"] ?? ""), body: body(text) };
+});
+
+const flow = read(PLUGIN, "skills", "sdlc-flow", "SKILL.md");
+const gamp = read(PLUGIN, "skills", "gamp5-validation", "SKILL.md");
+const guides = await import(pathToFileURL(path.join(MANUAL, "guides.mjs")).href);
+let commit = "";
+try { commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(); } catch { /* not a git checkout */ }
+
+const data = {
+  version: JSON.parse(read(PLUGIN, ".claude-plugin", "plugin.json")).version,
+  commit,
+  generatedAt: new Date().toISOString().slice(0, 10),
+  skills, agents, commands,
+  guardrails: table(read(PLUGIN, "guardrails", "catalog.md"), "Guardrail"),
+  phases: table(flow, "#"),
+  gstack: table(flow, "Phase | gstack skill"),
+  decisions: table(read(PLUGIN, "skills", "decision-gate", "SKILL.md"), "Area"),
+  gampPhases: table(gamp, "SDLC phase"),
+  principles: guides.principles, quickstart: guides.quickstart, guides: guides.guides, finder: guides.finder,
+  troubleshooting: guides.troubleshooting, faq: guides.faq, externalTools: guides.externalTools,
+};
+
+const json = JSON.stringify(data).replace(/</g, "\\u003c");
+const html = read(MANUAL, "template.html").replace("/*__MANUAL_DATA__*/null", json);
+writeFileSync(path.join(MANUAL, "index.html"), html);
+console.log(`docs/manual/index.html: ${skills.length} skills, ${agents.length} agents, ${commands.length} commands, ${data.guardrails.length} guardrails, ${data.phases.length} phases, ${data.decisions.length} decision areas.`);

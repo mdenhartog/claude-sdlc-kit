@@ -14,9 +14,11 @@ export const principles = [
 export const quickstart = [
   { title: "Install the tools (once)", body: "Git, Node 24+, Docker Desktop, uv, pnpm and pre-commit. The scaffolder tells you what is missing.", code: "winget install --id astral-sh.uv -e\nnpm install -g pnpm\nuv tool install pre-commit" },
   { title: "Get the kit", body: "Clone the private kit repository once; it is also the plugin marketplace.", code: "gh repo clone mdenhartog/claude-sdlc-kit C:\\Projects\\claude-sdlc-kit" },
+  { title: "Install gstack (pinned, once)", body: "Design and plan-challenge skills used in phases 1, 3, 6 and 7. Needs Bun ≥ 1.4.2; the script pins a reviewed commit and switches off telemetry, update checks and global hooks.", code: "winget install --id Oven-sh.Bun -e\n.\\scripts\\install-gstack.ps1" },
   { title: "Scaffold a project", body: "Choose the mobile target and whether the project needs the GAMP 5 track. Free ports are picked automatically.", code: ".\\scripts\\new-project.ps1 -Name \"My App\" -Mobile expo -Gxp" },
   { title: "Open it in Claude Code", body: "Open the new folder in Claude Code (desktop app or terminal) and trust the plugins listed in `.claude/settings.json` (sdlc, superpowers, frontend-design, ui-ux-pro-max, expo)." },
-  { title: "Initialise", body: "`/sdlc:init` checks the stack, asks the open choices as a decision gate and runs graphify for the first knowledge graph.", code: "/sdlc:init" },
+  { title: "Turn on session monitoring", body: "Claude HUD shows context use, active tools, running agents and todos below your input. Run its setup once.", code: "/claude-hud:setup" },
+  { title: "Initialise", body: "`/sdlc:init` checks the stack and the pinned gstack install, asks the open choices as a decision gate and runs graphify for the first knowledge graph.", code: "/sdlc:init" },
   { title: "Build your first feature", body: "Describe what you want in plain words. The flow takes you through spec, threat model, design, units, TDD, challenge and verify.", code: "/sdlc:feature notes: users can create and list notes" },
   { title: "Check everything", body: "Before a PR, or whenever you want certainty.", code: "/sdlc:verify" },
 ];
@@ -101,6 +103,8 @@ export const guides = [
 
 export const finder = [
   { goal: "Start a new project", command: "scripts/new-project.ps1", why: "Scaffolds the template with guardrails, hooks, CI and free ports." },
+  { goal: "Install or re-pin gstack", command: "scripts/install-gstack.ps1", why: "Pinned commit, telemetry and update checks off, no global hooks." },
+  { goal: "See context, tools and agents while working", command: "/claude-hud:setup", why: "One-time setup of the Claude HUD status line." },
   { goal: "Set up or re-check an existing project", command: "/sdlc:init", why: "Stack questions, active guardrails, CLAUDE.md, memory and tooling." },
   { goal: "Build a feature or fix a bug", command: "/sdlc:feature", why: "Takes the work through every phase with gates." },
   { goal: "Get a clickable demo before coding", command: "/sdlc:prototype", why: "Design brief + Claude Design artifact + comment hand-off." },
@@ -131,5 +135,19 @@ export const faq = [
   { q: "Does Claude sign or approve anything?", a: "No. Claude prepares, executes and packages. Approvals, risk acceptances, merges to production and GxP signatures are always yours or QA's." },
   { q: "Which language are the artefacts in?", a: "English — the kit, the generated projects, docs, ADRs, validation material and commit messages — whatever language you chat in." },
   { q: "Can I run it headless?", a: "There is a proposal for a Control Room artifact fed by headless Claude Code runs: `docs/proposals/headless-control-room.md`. It is not built yet." },
-  { q: "Which external plugins does it use?", a: "Superpowers, ui-ux-pro-max, frontend-design, Expo skills and the Playwright MCP — all free and open source; see `THIRD_PARTY.md`." },
+  { q: "Which external plugins does it use?", a: "Superpowers (v7.0.1), ui-ux-pro-max (v2.15.0), frontend-design, Expo skills, Claude HUD (v0.13.0), the Playwright MCP and a pinned gstack install — all free and open source; see `THIRD_PARTY.md`." },
+  { q: "What is gstack used for, and what not?", a: "Only for idea and plan challenge (`/office-hours`, `/plan-ceo-review`), design (`/design-consultation`, `/design-shotgun`, `/plan-design-review`, `/design-review`) and an extra security voice (`/cso`). Its ship/review/QA skills and its browser rule are not used: Superpowers and the kit's own flow cover those." },
+  { q: "Why is there no Firecrawl?", a: "By choice. Research during brainstorming uses Claude's built-in web search and fetch." },
+];
+
+export const externalTools = [
+  { name: "Superpowers", pin: "v7.0.1", role: "Backbone: brainstorming, plans, TDD, subagents, worktrees, review, verification", phases: "all" },
+  { name: "gstack (selected skills)", pin: "commit 00100f1", role: "/office-hours, /plan-ceo-review, /design-consultation, /plan-design-review, /design-shotgun, /cso, /design-review", phases: "1, 3, 3a, 6, 7" },
+  { name: "UI/UX Pro Max", pin: "v2.15.0", role: "Design-system data: styles, palettes, font pairings", phases: "3" },
+  { name: "frontend-design", pin: "official", role: "Distinctive aesthetics while building UI", phases: "3, 5" },
+  { name: "web-design-guidelines (Vercel)", pin: "vendored @ 063bee9", role: "UI review gate: accessibility, UX, performance", phases: "7" },
+  { name: "Expo skills + react-native-skills", pin: "unpinned / vendored", role: "Expo Router, EAS, React Native practices", phases: "5" },
+  { name: "Claude HUD", pin: "v0.13.0", role: "Session monitoring in the status line: context, tools, agents, todos", phases: "every session" },
+  { name: "Playwright MCP", pin: "exact npm version", role: "Claude drives the real app; screenshots per viewport", phases: "5, 7" },
+  { name: "archify, graphify", pin: "vendored", role: "Diagrams with validation; code knowledge graph", phases: "3, all" },
 ];

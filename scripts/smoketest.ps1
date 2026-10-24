@@ -57,6 +57,8 @@ function Stop-Stack([string]$ProjectPath) {
 
 # 1. kit itself
 Invoke-Check "kit: hook tests" $KitRoot { node --test "plugins/sdlc/hooks/tests/*.test.mjs" }
+Invoke-Check "kit: plugin manifest valid" $KitRoot { claude plugin validate plugins/sdlc }
+Invoke-Check "kit: manual builds from the kit sources" $KitRoot { node scripts/build-manual.mjs }
 
 # 2. scaffold
 if (Test-Path $Path) {
@@ -67,6 +69,12 @@ $gxpLabel = "gxp"; if ($NoGxp) { $gxpLabel = "no gxp" }
 Invoke-Check "scaffold ($Mobile, $gxpLabel)" $KitRoot { & (Join-Path $KitRoot "scripts\new-project.ps1") -Name "SDLC Smoketest" -Path $Path -Mobile $Mobile -Gxp:(-not $NoGxp) }
 if ($results[$results.Count - 1].Result -eq "FAIL") { throw "Scaffold failed; see output above." }
 $backend = Join-Path $Path "backend"
+Invoke-Check "claude settings: valid JSON, pinned plugins, Claude HUD" $Path {
+  $settings = Get-Content (Join-Path $Path ".claude\settings.json") -Raw | ConvertFrom-Json
+  $markets = $settings.extraKnownMarketplaces
+  $ok = ($settings.enabledPlugins.'claude-hud@claude-hud' -eq $true) -and ($markets.'claude-hud'.source.ref -eq "v0.13.0") -and ($markets.'superpowers-dev'.source.ref -eq "v7.0.1") -and ($settings.enabledPlugins.'sdlc@claude-sdlc-kit' -eq $true)
+  if ($ok) { $global:LASTEXITCODE = 0 } else { $global:LASTEXITCODE = 1 }
+}
 $web = Join-Path $Path "apps\web"
 
 # 3. backend

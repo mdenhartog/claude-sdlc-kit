@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-sdlc-kit manual</title>
+<meta name="description" content="Interactive manual for the claude-sdlc-kit, generated from the kit's own skills, agents, commands and guardrails.">
+<style>
+:root {
+  --paper: #f6f3ec; --paper-2: #ece7dc; --card: #fffdf8; --ink: #1c1d1f; --ink-2: #4c4f55; --line: #d9d3c6;
+  --accent: #1f5f4a; --accent-ink: #ffffff; --accent-soft: #dcebe3; --gxp: #8a5a12; --gxp-soft: #f3e6cf;
+  --danger: #a1261b; --danger-soft: #f8e1dd; --focus: #2856c9; --code: #efe9dc;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141517; --paper-2: #1b1d20; --card: #1f2125; --ink: #ecebe6; --ink-2: #b4b3ad; --line: #34373c;
+    --accent: #7cc8a8; --accent-ink: #0d1f18; --accent-soft: #1f3a30; --gxp: #e2b36b; --gxp-soft: #3a2e1a;
+    --danger: #ff9a8f; --danger-soft: #3d201d; --focus: #8fb0ff; --code: #2a2c31; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #141517; --paper-2: #1b1d20; --card: #1f2125; --ink: #ecebe6; --ink-2: #b4b3ad; --line: #34373c;
+  --accent: #7cc8a8; --accent-ink: #0d1f18; --accent-soft: #1f3a30; --gxp: #e2b36b; --gxp-soft: #3a2e1a;
+  --danger: #ff9a8f; --danger-soft: #3d201d; --focus: #8fb0ff; --code: #2a2c31; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+code, pre, kbd { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code); padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 0; white-space: pre-wrap; word-break: break-word; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); margin: 0 0 .3em; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2.05rem); margin: 0 0 .6em; }
+h3 { font-size: 1.2rem; margin: 0 0 .4em; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 6px; z-index: 20; }
+.skip:focus { left: 12px; }
+
+/* top bar */
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand small { font-family: var(--sans); font-weight: 400; color: var(--ink-2); font-size: .78rem; margin-left: 6px; }
+.search-btn { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: min(320px, 42vw); padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink-2); font: inherit; cursor: pointer; }
+.search-btn kbd { margin-left: auto; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+.icon-btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; height: 40px; min-width: 40px; padding: 0 10px; font: inherit; cursor: pointer; }
+.menu-btn { display: none; }
+
+/* layout */
+.layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+nav.side { position: sticky; top: 61px; align-self: start; height: calc(100dvh - 61px); overflow-y: auto; padding: 22px 12px 40px 20px; border-right: 1px solid var(--line); }
+nav.side a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-size: .95rem; }
+nav.side a:hover { background: var(--paper-2); color: var(--ink); }
+nav.side a[aria-current="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+nav.side .group { margin: 16px 10px 4px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+main { padding: 28px clamp(16px, 4vw, 48px) 80px; min-width: 0; }
+section.doc { padding: 34px 0 28px; border-bottom: 1px solid var(--line); }
+section.doc:last-child { border-bottom: 0; }
+.lede { font-size: 1.15rem; color: var(--ink-2); max-width: 62ch; }
+.meta { color: var(--ink-2); font-size: .85rem; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .menu-btn { display: inline-block; }
+  nav.side { position: fixed; inset: 61px 0 0 0; z-index: 9; height: auto; background: var(--paper); border-right: 0; transform: translateX(-100%); transition: transform .2s; }
+  nav.side.open { transform: none; }
+  .search-btn { min-width: 0; }
+  .search-btn .label, .search-btn kbd { display: none; }
+  .brand small { display: none; }
+}
+
+/* components */
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card h3 { font-size: 1.05rem; }
+.card p { margin: .3em 0 0; color: var(--ink-2); }
+.pill { display: inline-block; font-size: .74rem; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); border: 1px solid var(--line); margin: 2px 4px 2px 0; }
+.pill.accent { background: var(--accent-soft); color: var(--ink); border-color: transparent; }
+.pill.gxp { background: var(--gxp-soft); color: var(--ink); border-color: transparent; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .88rem; cursor: pointer; min-height: 34px; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.field { width: 100%; max-width: 420px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; margin-bottom: 12px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; background: var(--paper-2); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+.copy { float: right; margin: -2px -4px 0 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); border-radius: 6px; font: inherit; font-size: .78rem; padding: 2px 8px; cursor: pointer; }
+.code-block { position: relative; margin-top: 8px; }
+.code-block .copy { position: absolute; top: 8px; right: 10px; margin: 0; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 10px; }
+details > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "+"; font-family: var(--mono); color: var(--accent); }
+details[open] > summary::before { content: "−"; }
+details .inner { padding: 0 16px 14px; }
+details .summary-note { font-weight: 400; color: var(--ink-2); font-size: .9rem; }
+
+/* quick start */
+ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; gap: 12px; }
+ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+ol.steps > li::before { content: counter(step); font-family: var(--serif); font-size: 1.4rem; color: var(--accent); line-height: 1.2; }
+ol.steps label { display: flex; gap: 8px; align-items: baseline; font-weight: 600; cursor: pointer; }
+ol.steps input { accent-color: var(--accent); width: 18px; height: 18px; }
+ol.steps li.done h3, ol.steps li.done label { color: var(--ink-2); text-decoration: line-through; }
+.progress { height: 8px; background: var(--paper-2); border-radius: 999px; overflow: hidden; margin: 8px 0 18px; max-width: 420px; }
+.progress span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+
+/* phase explorer */
+.phase-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+.phase-strip button { flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 8px 12px; font: inherit; cursor: pointer; text-align: left; min-height: 44px; }
+.phase-strip button b { font-family: var(--serif); color: var(--accent); margin-right: 6px; }
+.phase-strip button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.phase-strip button[aria-selected="true"] b { color: var(--accent-ink); }
+.phase-detail { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.phase-detail .card h3 { font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; font-family: var(--sans); color: var(--ink-2); }
+.phase-detail .gate { border-color: var(--accent); }
+.phase-detail .gxp { border-color: var(--gxp); background: var(--gxp-soft); }
+.toggle { display: inline-flex; gap: 8px; align-items: center; margin: 6px 0 14px; cursor: pointer; }
+
+/* diagrams */
+.diagram { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+.diagram iframe { display: block; width: 100%; height: min(78vh, 760px); border: 0; }
+.diagram .bar { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--ink-2); }
+
+/* finder */
+.finder { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+.finder select { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+.answer { border-left: 4px solid var(--accent); }
+
+/* search dialog */
+dialog.search { width: min(720px, calc(100vw - 24px)); max-height: 80vh; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
+dialog.search::backdrop { background: rgb(0 0 0 / .35); }
+dialog.search .head { display: flex; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+dialog.search input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; }
+dialog.search ul { list-style: none; margin: 0; padding: 6px; max-height: 60vh; overflow-y: auto; }
+dialog.search li a { display: block; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--ink); }
+dialog.search li a:hover, dialog.search li a:focus { background: var(--accent-soft); }
+dialog.search li small { display: block; color: var(--ink-2); }
+.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 4px var(--accent); } to { box-shadow: 0 0 0 0 transparent; } }
+.empty { color: var(--ink-2); font-style: italic; }
+@media print { .topbar, nav.side, .copy, .chips, .field { display: none !important; } .layout { display: block; } .diagram iframe { height: 520px; } details { break-inside: avoid; } details:not([open]) .inner { display: block; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="brand" href="#overview">claude-sdlc-kit <small id="ver"></small></a>
+  <button class="search-btn" id="open-search" aria-haspopup="dialog"><span aria-hidden="true">⌕</span><span class="label">Search commands, skills, guardrails…</span><kbd>/</kbd></button>
+  <button class="icon-btn" id="theme" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <nav class="side" id="side" aria-label="Sections">
+    <div class="group">Start</div>
+    <a href="#overview">Overview</a>
+    <a href="#quickstart">Quick start</a>
+    <a href="#flow">The flow</a>
+    <div class="group">Reference</div>
+    <a href="#commands">Commands</a>
+    <a href="#skills">Skills</a>
+    <a href="#guardrails">Guardrails</a>
+    <a href="#agents">Agents</a>
+    <a href="#decisions">Decisions</a>
+    <a href="#tools">External tools</a>
+    <div class="group">How-to</div>
+    <a href="#guides">Guides</a>
+    <a href="#gamp5">GAMP 5 validation</a>
+    <a href="#help">Troubleshooting &amp; FAQ</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <section class="doc" id="overview" aria-labelledby="h-overview">
+      <h1 id="h-overview">Build applications with Claude Code — one disciplined way</h1>
+      <p class="lede">Spec to small units, test first, secure by design, challenged from several sides, decisions remembered, evidence when it matters. This manual is generated from the kit itself, so every skill, agent, command and guardrail listed here exists.</p>
+      <p class="meta" id="generated"></p>
+      <div class="grid" id="principles" style="margin:18px 0 26px"></div>
+      <div class="diagram">
+        <iframe src="diagrams/sdlc-flow.html" title="Diagram: the SDLC flow from spec to production approval" loading="lazy"></iframe>
+        <div class="bar"><span>Diagram made with the kit's archify skill — pan, zoom and use the guided views.</span><a href="diagrams/sdlc-flow.html" target="_blank" rel="noopener">Open full screen</a></div>
+      </div>
+    </section>
+
+    <section class="doc" id="quickstart" aria-labelledby="h-qs">
+      <h2 id="h-qs">Quick start</h2>
+      <p class="lede">From an empty machine to your first feature. Tick the steps you have done; your progress stays in this browser.</p>
+      <div class="progress" aria-hidden="true"><span id="qs-progress"></span></div>
+      <p class="meta" id="qs-count" aria-live="polite"></p>
+      <ol class="steps" id="qs"></ol>
+    </section>
+
+    <section class="doc" id="flow" aria-labelledby="h-flow">
+      <h2 id="h-flow">The flow</h2>
+      <p class="lede">Every feature passes the same phases. Pick a phase to see what happens, what it produces and the gate that must be true before the next one.</p>
+      <label class="toggle"><input type="checkbox" id="gxp-toggle"> Show the GAMP 5 track for GxP-relevant features</label>
+      <div class="phase-strip" role="tablist" aria-label="Phases" id="phase-strip"></div>
+      <div class="phase-detail" id="phase-detail" role="tabpanel" aria-live="polite"></div>
+    </section>
+
+    <section class="doc" id="commands" aria-labelledby="h-cmd">
+      <h2 id="h-cmd">Commands</h2>
+      <div class="finder card answer" style="margin-bottom:18px">
+        <label for="goal"><b>What do you want to do?</b></label>
+        <select id="goal"></select>
+        <div id="goal-answer"></div>
+      </div>
+      <div class="grid" id="command-list"></div>
+    </section>
+
+    <section class="doc" id="skills" aria-labelledby="h-skills">
+      <h2 id="h-skills">Skills</h2>
+      <p class="lede">Skills load automatically when their description matches the work. Process skills drive the flow; supporting skills do specialised work. Guardrails have their own section.</p>
+      <div class="chips" id="skill-chips"></div>
+      <input class="field" id="skill-filter" type="search" placeholder="Filter skills" aria-label="Filter skills">
+      <div class="grid" id="skill-list"></div>
+    </section>
+
+    <section class="doc" id="guardrails" aria-labelledby="h-gr">
+      <h2 id="h-gr">Guardrails</h2>
+      <p class="lede">One guardrail per language, framework or tool: MUST and NEVER rules, security and test rules, and an automatic check. Only the guardrails active in a project's <code>CLAUDE.md</code> are loaded.</p>
+      <div class="chips" id="gr-groups" aria-label="Filter by group"></div>
+      <div class="chips" id="gr-types" aria-label="Filter by type"></div>
+      <input class="field" id="gr-filter" type="search" placeholder="Filter guardrails" aria-label="Filter guardrails">
+      <div class="table-wrap"><table><thead><tr><th scope="col">Guardrail</th><th scope="col">Group</th><th scope="col">Type</th><th scope="col">Automatic check</th></tr></thead><tbody id="gr-body"></tbody></table></div>
+      <p class="meta" id="gr-count"></p>
+    </section>
+
+    <section class="doc" id="agents" aria-labelledby="h-agents">
+      <h2 id="h-agents">Agents</h2>
+      <p class="lede">Specialists that review independently or build in their own worktree. Reviewers are read-only; only builders change code.</p>
+      <div id="agent-groups"></div>
+    </section>
+
+    <section class="doc" id="decisions" aria-labelledby="h-dec">
+      <h2 id="h-dec">Decisions that pop up</h2>
+      <p class="lede">When a spec, plan or change touches one of these areas and no ADR exists yet, the decision gate stops and asks you — options, recommendation and consequences — and records your answer in <code>docs/memory/</code>.</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Area</th><th scope="col">Triggers</th><th scope="col">Typical options</th><th scope="col">Consequence</th></tr></thead><tbody id="dec-body"></tbody></table></div>
+    </section>
+
+    <section class="doc" id="tools" aria-labelledby="h-tools">
+      <h2 id="h-tools">External tools</h2>
+      <p class="lede">Free, open-source and pinned wherever the source allows it. Details and licences: <code>THIRD_PARTY.md</code>.</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Tool</th><th scope="col">Pin</th><th scope="col">Role</th><th scope="col">Phases</th></tr></thead><tbody id="tools-body"></tbody></table></div>
+      <h3 style="margin-top:22px">gstack skills in the flow</h3>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Phase</th><th scope="col">Skill</th><th scope="col">Role</th></tr></thead><tbody id="gstack-body"></tbody></table></div>
+    </section>
+
+    <section class="doc" id="guides" aria-labelledby="h-guides">
+      <h2 id="h-guides">Guides</h2>
+      <div id="guide-list"></div>
+    </section>
+
+    <section class="doc" id="gamp5" aria-labelledby="h-gamp">
+      <h2 id="h-gamp">GAMP 5 validation</h2>
+      <p class="lede">For GxP-relevant functions the kit runs a validation track next to the normal flow and turns every scenario run into audit-ready evidence. Review, approval and signatures stay with QA in your QMS.</p>
+      <div class="table-wrap" style="margin-bottom:18px"><table><thead><tr><th scope="col">SDLC phase</th><th scope="col">GAMP 5 activity</th><th scope="col">Artefact</th><th scope="col">Gate</th></tr></thead><tbody id="gamp-body"></tbody></table></div>
+      <div class="diagram">
+        <iframe src="diagrams/gamp5-evidence.html" title="Diagram: the GAMP 5 evidence chain from scenarios to QA review" loading="lazy"></iframe>
+        <div class="bar"><span>From one scenario file to evidence, package and review.</span><a href="diagrams/gamp5-evidence.html" target="_blank" rel="noopener">Open full screen</a></div>
+      </div>
+    </section>
+
+    <section class="doc" id="help" aria-labelledby="h-help">
+      <h2 id="h-help">Troubleshooting &amp; FAQ</h2>
+      <h3>Troubleshooting</h3>
+      <div id="trouble-list"></div>
+      <h3 style="margin-top:20px">FAQ</h3>
+      <div id="faq-list"></div>
+    </section>
+  </main>
+</div>
+
+<dialog class="search" id="search" aria-label="Search the manual">
+  <div class="head"><input id="search-input" type="search" placeholder="Type to search…" aria-label="Search" autocomplete="off"><button class="icon-btn" id="close-search">Close</button></div>
+  <ul id="search-results" role="listbox" aria-label="Results"></ul>
+</dialog>
+
+<script id="manual-data" type="application/json">/*__MANUAL_DATA__*/null</script>
+<script>
+(() => {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("manual-data").textContent);
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const el = (tag, attrs = {}, ...children) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "html") node.innerHTML = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else if (v !== false && v !== null && v !== undefined) node.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of children.flat()) if (c !== null && c !== undefined) node.append(c);
+    return node;
+  };
+  const store = {
+    get(k, fallback) { try { const v = localStorage.getItem("sdlc-manual:" + k); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+    set(k, v) { try { localStorage.setItem("sdlc-manual:" + k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  /** Small Markdown subset: `code`, **bold**, *em*, [link](url), "- " lists, paragraphs. Input is escaped first. */
+  const md = (text) => {
+    const inline = (s) => esc(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    const blocks = String(text ?? "").split(/\n{2,}/);
+    return blocks.map((b) => {
+      const lines = b.split("\n");
+      if (lines.every((l) => /^\s*(-|\d+\.)\s+/.test(l))) {
+        const ordered = /^\s*\d+\./.test(lines[0]);
+        const items = lines.map((l) => `<li>${inline(l.replace(/^\s*(-|\d+\.)\s+/, ""))}</li>`).join("");
+        return ordered ? `<ol>${items}</ol>` : `<ul>${items}</ul>`;
+      }
+      return `<p>${lines.map(inline).join("<br>")}</p>`;
+    }).join("");
+  };
+  const copyButton = (text) => el("button", { class: "copy", type: "button", onclick: async (e) => {
+    try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { e.target.textContent = "Select + copy"; }
+    setTimeout(() => { e.target.textContent = "Copy"; }, 1500);
+  } }, "Copy");
+  const codeBlock = (code) => el("div", { class: "code-block" }, el("pre", {}, code), copyButton(code));
+
+  // --- header, theme, menu ---------------------------------------------------------------
+  $("#ver").textContent = "v" + DATA.version;
+  $("#generated").textContent = `Generated ${DATA.generatedAt} from kit version ${DATA.version}${DATA.commit ? " (" + DATA.commit + ")" : ""} · ${DATA.skills.length} skills · ${DATA.agents.length} agents · ${DATA.commands.length} commands · ${DATA.guardrails.length} guardrails.`;
+  const theme = store.get("theme", null);
+  if (theme) document.documentElement.dataset.theme = theme;
+  $("#theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "light" : "dark";
+    store.set("theme", document.documentElement.dataset.theme);
+  });
+  const side = $("#side");
+  $("#menu").addEventListener("click", () => { const open = side.classList.toggle("open"); $("#menu").setAttribute("aria-expanded", String(open)); });
+  side.addEventListener("click", (e) => { if (e.target.closest("a")) { side.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false"); } });
+  const navLinks = [...side.querySelectorAll("a")];
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) navLinks.forEach((a) => a.setAttribute("aria-current", String(a.hash === "#" + entry.target.id)));
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  document.querySelectorAll("section.doc").forEach((s) => observer.observe(s));
+
+  // --- overview ---------------------------------------------------------------------------
+  $("#principles").append(...DATA.principles.map((p) => el("article", { class: "card" }, el("h3", {}, p.title), el("div", { html: md(p.body) }))));
+
+  // --- quick start ------------------------------------------------------------------------
+  const done = new Set(store.get("quickstart", []));
+  const renderProgress = () => {
+    const pct = Math.round((done.size / DATA.quickstart.length) * 100);
+    $("#qs-progress").style.width = pct + "%";
+    $("#qs-count").textContent = `${done.size} of ${DATA.quickstart.length} steps done`;
+  };
+  $("#qs").append(...DATA.quickstart.map((s, i) => {
+    const id = "qs-" + i;
+    const li = el("li", { class: done.has(i) ? "done" : null }, el("div", {},
+      el("label", { for: id }, el("input", { type: "checkbox", id, checked: done.has(i), onchange: (e) => {
+        if (e.target.checked) done.add(i); else done.delete(i);
+        li.classList.toggle("done", e.target.checked); store.set("quickstart", [...done]); renderProgress();
+      } }), s.title),
+      el("div", { html: md(s.body) }), s.code ? codeBlock(s.code) : null));
+    return li;
+  }));
+  renderProgress();
+
+  // --- flow explorer ---------------------------------------------------------------------
+  const gampFor = (num) => DATA.gampPhases.filter((g) => g["SDLC phase"].split(" ")[0].includes(num.replace(/[^0-9a]/g, "")) || g["SDLC phase"].startsWith(num + " "));
+  const gstackFor = (name) => DATA.gstack.filter((g) => g.Phase.toLowerCase().includes(name.toLowerCase().split(" ")[0]));
+  let currentPhase = store.get("phase", 0);
+  const gxpToggle = $("#gxp-toggle");
+  gxpToggle.checked = store.get("gxp", false);
+  const renderPhase = () => {
+    const p = DATA.phases[currentPhase];
+    const strip = $("#phase-strip");
+    [...strip.children].forEach((b, i) => { b.setAttribute("aria-selected", String(i === currentPhase)); b.tabIndex = i === currentPhase ? 0 : -1; });
+    const selected = strip.children[currentPhase];
+    if (selected) strip.scrollLeft = Math.max(0, selected.offsetLeft - strip.offsetLeft - 24);
+    const detail = $("#phase-detail");
+    detail.replaceChildren(
+      el("article", { class: "card" }, el("h3", {}, "What happens"), el("div", { html: md(p.Do) })),
+      el("article", { class: "card" }, el("h3", {}, "Output"), el("div", { html: md(p.Output) })),
+      el("article", { class: "card gate" }, el("h3", {}, "Gate — must be true"), el("div", { html: md(p["Gate (must be true)"]) })),
+    );
+    const tools = gstackFor(p.Phase);
+    if (tools.length) detail.append(el("article", { class: "card" }, el("h3", {}, "gstack in this phase"), el("ul", {}, tools.map((t) => el("li", { html: md(`${t["gstack skill"]} — ${t.Role}`) })))));
+    if (gxpToggle.checked) {
+      const g = DATA.gampPhases.filter((row) => row["SDLC phase"].split(" ")[0] === p["#"].replace("a", "") || (p["#"] === "3a" && row["SDLC phase"].startsWith("3 ")));
+      detail.append(el("article", { class: "card gxp" }, el("h3", {}, "GAMP 5 track"),
+        g.length ? g.map((row) => el("div", { html: md(`${row["GAMP 5 activity"]}\n\n**Artefact:** ${row["Artefact (in `validation/`)"] ?? ""}\n\n**Gate:** ${row.Gate}`) })) : el("p", { class: "empty" }, "No separate GAMP 5 activity in this phase.")));
+    }
+  };
+  $("#phase-strip").append(...DATA.phases.map((p, i) => el("button", { type: "button", role: "tab", onclick: () => { currentPhase = i; store.set("phase", i); renderPhase(); },
+    onkeydown: (e) => {
+      if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+      currentPhase = (currentPhase + (e.key === "ArrowRight" ? 1 : DATA.phases.length - 1)) % DATA.phases.length;
+      store.set("phase", currentPhase); renderPhase(); $("#phase-strip").children[currentPhase].focus();
+    } }, el("b", {}, p["#"]), p.Phase)));
+  gxpToggle.addEventListener("change", () => { store.set("gxp", gxpToggle.checked); renderPhase(); });
+  if (currentPhase >= DATA.phases.length) currentPhase = 0;
+  renderPhase();
+
+  // --- commands ---------------------------------------------------------------------------
+  $("#goal").append(el("option", { value: "" }, "Choose a goal…"), ...DATA.finder.map((f, i) => el("option", { value: String(i) }, f.goal)));
+  $("#goal").addEventListener("change", (e) => {
+    const f = DATA.finder[Number(e.target.value)];
+    const box = $("#goal-answer");
+    if (!f) { box.replaceChildren(); return; }
+    const target = DATA.commands.find((c) => c.name === f.command);
+    box.replaceChildren(el("p", {}, el("code", {}, f.command), " — ", f.why, " ", target ? el("a", { href: "#cmd-" + target.name.replace(/[^a-z0-9]+/gi, "-") }, "Details") : null));
+  });
+  $("#command-list").append(...DATA.commands.map((c) => el("article", { class: "card", id: "cmd-" + c.name.replace(/[^a-z0-9]+/gi, "-") },
+    el("h3", {}, el("code", {}, c.name), c.argumentHint ? el("span", { class: "meta" }, " " + c.argumentHint) : null),
+    el("p", {}, c.description),
+    el("details", { style: "margin-top:10px" }, el("summary", {}, "What it does"), el("div", { class: "inner", html: md(c.body.replace(/\$ARGUMENTS/g, "<arguments>")) })),
+    el("div", { style: "margin-top:8px" }, copyButton(c.name + (c.argumentHint ? " " : ""))))));
+
+  // --- skills -----------------------------------------------------------------------------
+  const skillKinds = [["process", "Process"], ["supporting", "Supporting"]];
+  let skillKind = store.get("skillKind", "process");
+  const renderSkills = () => {
+    const q = $("#skill-filter").value.toLowerCase();
+    const items = DATA.skills.filter((s) => s.kind === skillKind && (s.name + " " + s.description).toLowerCase().includes(q));
+    [...$("#skill-chips").children].forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.kind === skillKind)));
+    $("#skill-list").replaceChildren(...(items.length ? items.map((s) => el("article", { class: "card", id: "skill-" + s.dir },
+      el("h3", {}, el("code", {}, s.name)), el("p", {}, s.description))) : [el("p", { class: "empty" }, "No matching skills.")]));
+  };
+  $("#skill-chips").append(...skillKinds.map(([k, label]) => el("button", { class: "chip", type: "button", "data-kind": k, "aria-pressed": "false",
+    onclick: () => { skillKind = k; store.set("skillKind", k); renderSkills(); } }, `${label} (${DATA.skills.filter((s) => s.kind === k).length})`)));
+  $("#skill-filter").addEventListener("input", renderSkills);
+  renderSkills();
+
+  // --- guardrails -------------------------------------------------------------------------
+  const desc = Object.fromEntries(DATA.skills.filter((s) => s.kind === "guardrail").map((s) => [s.name, s.description]));
+  const groups = [...new Set(DATA.guardrails.map((g) => g.Group))];
+  const types = ["core", "optional", "by choice"];
+  const gf = { group: null, type: null };
+  const typeOf = (g) => types.find((t) => g.Type.startsWith(t)) ?? "core";
+  const renderGuardrails = () => {
+    const q = $("#gr-filter").value.toLowerCase();
+    const rows = DATA.guardrails.filter((g) => (!gf.group || g.Group === gf.group) && (!gf.type || typeOf(g) === gf.type)
+      && (g.Guardrail + " " + g["Automatic check"] + " " + (desc[g.Guardrail] ?? "")).toLowerCase().includes(q));
+    $("#gr-body").replaceChildren(...rows.map((g) => el("tr", { id: "gr-" + g.Guardrail.replace(/[^a-z0-9]+/gi, "-") },
+      el("td", {}, el("details", { style: "border:0;margin:0;background:transparent" },
+        el("summary", { style: "padding:0" }, el("code", {}, g.Guardrail)),
+        el("p", { class: "meta", style: "margin:.4em 0 0" }, desc[g.Guardrail] ?? "Created per project via /sdlc:add-guardrail."))),
+      el("td", {}, g.Group), el("td", {}, el("span", { class: "pill" + (g.Group === "GxP" ? " gxp" : typeOf(g) === "core" ? " accent" : "") }, g.Type)), el("td", { html: md(g["Automatic check"]) }))));
+    [...$("#gr-groups").children].forEach((c) => c.setAttribute("aria-pressed", String((c.dataset.v || null) === gf.group)));
+    [...$("#gr-types").children].forEach((c) => c.setAttribute("aria-pressed", String((c.dataset.v || null) === gf.type)));
+    $("#gr-count").textContent = `${rows.length} of ${DATA.guardrails.length} guardrails`;
+  };
+  const chipSet = (root, key, values) => root.append(el("button", { class: "chip", type: "button", "data-v": "", onclick: () => { gf[key] = null; renderGuardrails(); } }, "All"),
+    ...values.map((v) => el("button", { class: "chip", type: "button", "data-v": v, onclick: () => { gf[key] = v; renderGuardrails(); } }, v)));
+  chipSet($("#gr-groups"), "group", groups);
+  chipSet($("#gr-types"), "type", types);
+  $("#gr-filter").addEventListener("input", renderGuardrails);
+  renderGuardrails();
+
+  // --- agents -----------------------------------------------------------------------------
+  const agentGroups = [
+    ["Round table (independent reviewers)", ["product-owner", "architect", "security-architect", "ux-critic", "qa-strategist"]],
+    ["Decision", ["moderator"]],
+    ["Builders (blue)", ["backend-dev", "frontend-dev", "mobile-dev", "platform-engineer", "ui-designer"]],
+    ["Red team", ["red-team", "code-reviewer"]],
+    ["GxP", ["validation-lead"]],
+  ];
+  const listed = new Set(agentGroups.flatMap(([, names]) => names));
+  const rest = DATA.agents.filter((a) => !listed.has(a.name)).map((a) => a.name);
+  if (rest.length) agentGroups.push(["Other", rest]);
+  $("#agent-groups").append(...agentGroups.map(([title, names]) => el("div", { style: "margin-bottom:18px" }, el("h3", {}, title),
+    el("div", { class: "grid" }, names.map((n) => DATA.agents.find((a) => a.name === n)).filter(Boolean).map((a) => el("article", { class: "card", id: "agent-" + a.name },
+      el("h3", {}, el("code", {}, a.name)), el("p", {}, a.description),
+      el("p", {}, el("span", { class: "pill accent" }, a.model), ...a.tools.map((t) => el("span", { class: "pill" }, t)))))))));
+
+  // --- decisions, tools, gamp -------------------------------------------------------------
+  $("#dec-body").append(...DATA.decisions.map((d) => el("tr", {}, el("td", {}, el("code", {}, d.Area)), el("td", { html: md(d.Triggers) }), el("td", { html: md(d["Typical options"]) }), el("td", { html: md(d.Consequence) }))));
+  $("#tools-body").append(...DATA.externalTools.map((t) => el("tr", {}, el("td", {}, el("b", {}, t.name)), el("td", {}, el("code", {}, t.pin)), el("td", { html: md(t.role) }), el("td", {}, t.phases))));
+  $("#gstack-body").append(...DATA.gstack.map((g) => el("tr", {}, el("td", {}, g.Phase), el("td", { html: md(g["gstack skill"]) }), el("td", {}, g.Role))));
+  $("#gamp-body").append(...DATA.gampPhases.map((g) => el("tr", {}, el("td", {}, g["SDLC phase"]), el("td", { html: md(g["GAMP 5 activity"]) }), el("td", { html: md(g["Artefact (in `validation/`)"] ?? "") }), el("td", { html: md(g.Gate) }))));
+
+  // --- guides, help -----------------------------------------------------------------------
+  const openGuides = new Set(store.get("openGuides", ["first-feature"]));
+  $("#guide-list").append(...DATA.guides.map((g) => {
+    const d = el("details", { id: "guide-" + g.id, open: openGuides.has(g.id) }, el("summary", {}, g.title, el("span", { class: "summary-note" }, g.summary)),
+      el("div", { class: "inner" }, el("ol", { class: "steps" }, g.steps.map((s) => el("li", {}, el("div", {}, el("h3", {}, s.title), el("div", { html: md(s.body) }), s.code ? codeBlock(s.code) : null))))));
+    d.addEventListener("toggle", () => { if (d.open) openGuides.add(g.id); else openGuides.delete(g.id); store.set("openGuides", [...openGuides]); });
+    return d;
+  }));
+  const qa = (list, prefix) => list.map((item, i) => el("details", { id: `${prefix}-${i}` }, el("summary", {}, item.q), el("div", { class: "inner", html: md(item.a) })));
+  $("#trouble-list").append(...qa(DATA.troubleshooting, "trouble"));
+  $("#faq-list").append(...qa(DATA.faq, "faq"));
+
+  // --- global search ----------------------------------------------------------------------
+  const index = [
+    ...DATA.commands.map((c) => ({ title: c.name, text: c.description, kind: "Command", target: "cmd-" + c.name.replace(/[^a-z0-9]+/gi, "-") })),
+    ...DATA.skills.filter((s) => s.kind !== "guardrail").map((s) => ({ title: s.name, text: s.description, kind: s.kind === "process" ? "Process skill" : "Supporting skill", target: "skill-" + s.dir, skillKind: s.kind })),
+    ...DATA.guardrails.map((g) => ({ title: g.Guardrail, text: (desc[g.Guardrail] ?? "") + " " + g["Automatic check"], kind: "Guardrail", target: "gr-" + g.Guardrail.replace(/[^a-z0-9]+/gi, "-") })),
+    ...DATA.agents.map((a) => ({ title: a.name, text: a.description, kind: "Agent", target: "agent-" + a.name })),
+    ...DATA.guides.map((g) => ({ title: g.title, text: g.summary + " " + g.steps.map((s) => s.title + " " + s.body).join(" "), kind: "Guide", target: "guide-" + g.id })),
+    ...DATA.troubleshooting.map((t, i) => ({ title: t.q, text: t.a, kind: "Troubleshooting", target: "trouble-" + i })),
+    ...DATA.faq.map((t, i) => ({ title: t.q, text: t.a, kind: "FAQ", target: "faq-" + i })),
+  ];
+  const plain = (s) => String(s).replace(/[`*]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  const dialog = $("#search");
+  const input = $("#search-input");
+  const results = $("#search-results");
+  const go = (item) => {
+    dialog.close();
+    if (item.skillKind && skillKind !== item.skillKind) { skillKind = item.skillKind; $("#skill-filter").value = ""; renderSkills(); }
+    if (item.kind === "Guardrail") { gf.group = null; gf.type = null; $("#gr-filter").value = ""; renderGuardrails(); }
+    const target = document.getElementById(item.target);
+    if (!target) return;
+    if (target.tagName === "DETAILS") target.open = true;
+    target.scrollIntoView({ block: "center" });
+    target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash");
+  };
+  const renderResults = () => {
+    const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = terms.length ? index.map((it) => {
+      const hay = (it.title + " " + it.text).toLowerCase();
+      if (!terms.every((t) => hay.includes(t))) return null;
+      return { it, score: terms.reduce((s, t) => s + (it.title.toLowerCase().includes(t) ? 3 : 1), 0) };
+    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 25) : [];
+    results.replaceChildren(...(hits.length ? hits.map(({ it }) => el("li", {}, el("a", { href: "#" + it.target, onclick: (e) => { e.preventDefault(); go(it); } },
+      el("b", {}, it.title), el("small", {}, it.kind + " — " + plain(it.text).slice(0, 140) + (plain(it.text).length > 140 ? "…" : ""))))) :
+      [el("li", { class: "empty", style: "padding:12px" }, terms.length ? "Nothing found." : "Search commands, skills, guardrails, agents, guides and answers.")]));
+  };
+  const openSearch = () => { dialog.showModal(); input.select(); renderResults(); };
+  $("#open-search").addEventListener("click", openSearch);
+  $("#close-search").addEventListener("click", () => dialog.close());
+  input.addEventListener("input", renderResults);
+  input.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); results.querySelector("a")?.focus(); } });
+  results.addEventListener("keydown", (e) => {
+    const links = [...results.querySelectorAll("a")]; const i = links.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" && i < links.length - 1) { e.preventDefault(); links[i + 1].focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? links[i - 1] : input).focus(); }
+  });
+  document.addEventListener("keydown", (e) => {
+    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+    if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); openSearch(); }
+  });
+})();
+</script>
+</body>
+</html>
