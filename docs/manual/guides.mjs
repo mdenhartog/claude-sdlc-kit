@@ -12,18 +12,6 @@ export const principles = [
   { title: "Evidence when it matters", body: "For GxP functions the GAMP 5 track turns every scenario run into audit-ready evidence; people review and sign in the QMS." },
 ];
 
-export const quickstart = [
-  { title: "Install the tools (once)", body: "Git, Node 24+, Docker (Desktop on Windows/macOS, Docker Engine on Linux), uv, pnpm and pre-commit. Every kit script is Node, so the same commands work on Windows, Linux and macOS; the scaffolder tells you what is missing.", code: "# Windows\nwinget install --id astral-sh.uv -e\n# Linux / macOS\ncurl -LsSf https://astral.sh/uv/install.sh | sh\n# everywhere\nnpm install -g pnpm\nuv tool install pre-commit" },
-  { title: "Get the kit", body: "Clone the private kit repository once; it is also the plugin marketplace.", code: "gh repo clone mdenhartog/claude-sdlc-kit\ncd claude-sdlc-kit" },
-  { title: "Install gstack (pinned, once)", body: "Design and plan-challenge skills used in phases 1, 3, 6 and 7. Needs Bun ≥ 1.4.2; the script pins a reviewed commit and switches off telemetry, update checks and global hooks.", code: "# Bun - Windows: winget install --id Oven-sh.Bun -e   Linux/macOS: curl -fsSL https://bun.sh/install | bash\nnode scripts/install-gstack.mjs" },
-  { title: "Scaffold a project", body: "Choose the mobile target, whether the project needs the GAMP 5 track, and GitHub or Bitbucket (Bitbucket gets Pipelines instead of GitHub Actions). Free ports are picked automatically.", code: "node scripts/new-project.mjs --name \"My App\" --mobile expo --gxp --git-host github" },
-  { title: "Open it in Claude Code", body: "Open the new folder in Claude Code (desktop app or terminal) and trust the plugins listed in `.claude/settings.json` (sdlc, superpowers, frontend-design, ui-ux-pro-max, expo)." },
-  { title: "Turn on session monitoring", body: "Claude HUD shows context use, active tools, running agents and todos below your input. Run its setup once.", code: "/claude-hud:setup" },
-  { title: "Run the setup wizard", body: "`/sdlc:setup` asks whether the project is new or existing, where the work lives (repo docs, Claude Docs, Jira Software, Jira Product Discovery, Confluence), which databases (PostgreSQL, pgvector, TimescaleDB, …) and knowledge MCP servers you need, always asks the GAMP 5 question, asks which systems to integrate with (creating guardrails for unknown ones), and ends with the workflow for this project for you to approve.", code: "/sdlc:setup" },
-  { title: "Build your first feature", body: "Describe what you want in plain words. The flow takes you through spec, threat model, design, units, TDD, challenge and verify.", code: "/sdlc:feature notes: users can create and list notes" },
-  { title: "Check everything", body: "Before a PR, or whenever you want certainty.", code: "/sdlc:verify" },
-];
-
 export const guides = [
   {
     id: "existing-project",

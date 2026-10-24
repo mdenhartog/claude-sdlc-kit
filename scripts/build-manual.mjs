@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { markdownToHtml } from "./lib/markdown.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PLUGIN = path.join(ROOT, "plugins", "sdlc");
@@ -110,7 +111,8 @@ const data = {
   setupData: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Need"),
   setupRouting: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "Action"),
   setupQuestions: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "# | Question"),
-  principles: guides.principles, quickstart: guides.quickstart, guides: guides.guides, finder: guides.finder,
+  principles: guides.principles, guides: guides.guides, finder: guides.finder,
+  firstApp: markdownToHtml(read(ROOT, "docs", "GETTING-STARTED.md"), { dropTitle: true }),
   troubleshooting: guides.troubleshooting, faq: guides.faq, externalTools: guides.externalTools,
 };
 
@@ -133,7 +135,21 @@ for (const d of FLOW_DIAGRAMS) {
     if (!existsSync(path.join(MANUAL, "diagrams", `flow-${d.id}${ext}`))) throw new Error(`missing docs/manual/diagrams/flow-${d.id}${ext}`);
   }
 }
-data.flowDiagrams = FLOW_DIAGRAMS;
+/** The readable step list of a workflow diagram: the main path in order, with who does each step, plus the side paths. */
+function flowSteps(file) {
+  const spec = JSON.parse(read(MANUAL, "diagrams", file));
+  const lane = Object.fromEntries(spec.lanes.map((l) => [l.id, l.label]));
+  const node = Object.fromEntries(spec.nodes.map((n) => [n.id, n]));
+  const label = (id) => node[id]?.label ?? id;
+  return {
+    title: spec.meta.title,
+    steps: spec.mainPath.map((id) => ({ label: label(id), detail: [node[id].sublabel, node[id].tag].filter(Boolean).join(" · "), actor: lane[node[id].lane] ?? "" })),
+    side: spec.edges.filter((e) => e.role && e.role !== "main").map((e) => ({ from: label(e.from), to: label(e.to), label: e.label ?? "", kind: e.role })),
+    notes: (spec.cards ?? []).map((c) => ({ title: c.title, items: c.items })),
+  };
+}
+data.flowDiagrams = FLOW_DIAGRAMS.map((d) => ({ ...d, ...flowSteps(`flow-${d.id}.workflow.json`) }));
+data.overviewFlow = flowSteps("sdlc-flow.workflow.json");
 
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const html = read(MANUAL, "template.html").replace("/*__MANUAL_DATA__*/null", json);

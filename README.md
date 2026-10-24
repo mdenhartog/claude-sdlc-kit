@@ -4,6 +4,10 @@ A reusable SDLC for building applications with Claude Code: **spec → small uni
 
 Stack: Python + FastAPI (backend) · Vite + React + TypeScript + Tailwind (responsive web) · Expo/React Native or Capacitor (mobile) · Docker (local) · Kubernetes + Helm + Argo CD (production).
 
+## Start here
+
+**[`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md)** — build your first app (a to-do list) with the kit, step by step: every command written out, and after each step what you should see. The same guide is the first section of the manual.
+
 ## Manual
 
 **[`docs/manual/index.html`](docs/manual/index.html)** — an interactive manual generated from the kit itself (every skill, agent, command, guardrail, phase and decision area), with a quick-start checklist, a phase explorer (incl. the GAMP 5 track), a "which command do I need" finder, step-by-step guides, search (`/` or Ctrl+K), dark mode, and diagrams made with the kit's archify skill. Open it in a browser; regenerate it with `node scripts/build-manual.mjs`.
