@@ -133,7 +133,23 @@ Write-Step "Lokale secrets genereren (.env)"
 $bytes = New-Object byte[] 24
 [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
 $password = -join ($bytes | ForEach-Object { $_.ToString("x2") })
+function Get-FreePort([int]$Preferred) {
+  $alternative1 = ($Preferred + 50000) % 65535
+  $alternative2 = ($Preferred + 40000) % 65535
+  foreach ($candidate in @($Preferred, $alternative1, $alternative2)) {
+    $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $candidate)
+    try { $listener.Start(); $listener.Stop(); return $candidate } catch { continue }
+  }
+  throw "No free port found near $Preferred"
+}
 $envText = [System.IO.File]::ReadAllText((Join-Path $Path ".env.example")) -replace "(?m)^POSTGRES_PASSWORD=.*$", "POSTGRES_PASSWORD=$password"
+foreach ($name in @("DB_PORT", "MAIL_PORT", "API_DEV_PORT", "WEB_DEV_PORT", "WEB_PORT")) {
+  if ($envText -match "(?m)^$name=(\d+)") {
+    $port = Get-FreePort ([int]$Matches[1])
+    if ($port -ne [int]$Matches[1]) { Write-Host "    $name $($Matches[1]) is in use; using $port" }
+    $envText = $envText -replace "(?m)^$name=\d+", "$name=$port"
+  }
+}
 [System.IO.File]::WriteAllText((Join-Path $Path ".env"), $envText, $Utf8NoBom)
 
 Invoke-Checked "git" @("init", "-q", "-b", "main") $Path
@@ -161,6 +177,21 @@ if (-not $SkipInstall) {
     Write-Step "Expo-app aanmaken (apps/mobile)"
     Invoke-Checked "pnpm" @("create", "expo-app", "apps/mobile", "--template", "blank-typescript", "--no-install") $Path
     Invoke-Checked "pnpm" @("install") $Path
+    # app.json of the template references these plugins; expo install picks SDK-compatible versions.
+    Invoke-Checked "pnpm" @("exec", "expo", "install", "expo-system-ui", "expo-updates") (Join-Path $Path "apps\mobile")
+
+    # Mitigated, time-boxed acceptance of the unpatched node-forge advisory in the Expo CLI (ADR-0003).
+    $expoTemplates = Join-Path $KitRoot "templates\optional\expo"
+    $expires = (Get-Date).AddDays(30).ToString("yyyy-MM-dd")
+    $today = Get-Date -Format "yyyy-MM-dd"
+    foreach ($pair in @(@("accepted-advisories.json", ".sdlc\accepted-advisories.json"), @("ADR-0003-accepted-risk-node-forge.md", "docs\memory\decisions\ADR-0003-accepted-risk-node-forge.md"))) {
+      $text = [System.IO.File]::ReadAllText((Join-Path $expoTemplates $pair[0])).Replace("{{EXPIRES}}", $expires).Replace("{{DATE}}", $today)
+      [System.IO.File]::WriteAllText((Join-Path $Path $pair[1]), $text, $Utf8NoBom)
+    }
+    $indexPath = Join-Path $Path "docs\memory\index.md"
+    $dot = [char]0x00B7  # kept out of the source: Windows PowerShell 5.1 reads BOM-less scripts as ANSI
+    $indexLine = "- ADR-0003 $dot Accepted risk (mitigated): node-forge in Expo tooling, review $expires $dot area:security $dot tags:supply-chain,accepted-risk $dot decisions/ADR-0003-accepted-risk-node-forge.md`n"
+    [System.IO.File]::AppendAllText($indexPath, $indexLine, $Utf8NoBom)
   }
   if ($Mobile -eq "capacitor") {
     Write-Step "Capacitor toevoegen aan apps/web"
@@ -168,6 +199,17 @@ if (-not $SkipInstall) {
     Invoke-Checked "pnpm" @("add", "-D", "@capacitor/cli") $web
     Invoke-Checked "pnpm" @("exec", "cap", "init", $Name, "com.example.$($Slug -replace '-', '')", "--web-dir", "dist") $web
   }
+}
+
+if (-not $SkipInstall) {
+  # Patched versions for vulnerable transitive dependencies (adds pnpm overrides; secure-by-design supply chain).
+  Write-Step "Kwetsbare transitieve dependencies patchen (pnpm audit --fix)"
+  Push-Location $Path
+  $previous = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+  & pnpm audit --fix 2>&1 | ForEach-Object { "$_" }
+  $ErrorActionPreference = $previous
+  Pop-Location
+  Invoke-Checked "pnpm" @("install") $Path
 }
 
 Write-Step "Eerste commit op main"

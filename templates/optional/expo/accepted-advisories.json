@@ -1,0 +1,17 @@
+[
+  {
+    "ghsa": "GHSA-86w9-cpqp-85rv",
+    "package": "node-forge",
+    "severity": "high",
+    "allowedPaths": ["^apps__mobile>.*(@expo/cli|@expo/code-signing-certificates)>node-forge$"],
+    "mitigations": [
+      "build-time only: used by the Expo CLI (iOS code-signing identity lookup, signing our own update manifests); never verifies third-party signatures",
+      "not shipped: scripts/check-mobile-bundle.mjs proves node-forge is absent from the exported app bundle (CI)",
+      "scope lock: audit fails if node-forge appears anywhere outside the Expo tooling paths",
+      "keys: update code-signing keys are generated with expo-updates codesigning:generate (RSA 2048, e=65537) and kept in the secret store",
+      "time-boxed: acceptance expires; audit fails as soon as a patched version exists"
+    ],
+    "adr": "ADR-0003",
+    "expires": "{{EXPIRES}}"
+  }
+]

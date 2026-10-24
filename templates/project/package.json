@@ -6,6 +6,8 @@
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "knip": "knip"
+    "knip": "knip",
+    "audit": "node scripts/audit.mjs",
+    "check:mobile-bundle": "node scripts/check-mobile-bundle.mjs"
   }
 }

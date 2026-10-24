@@ -16,3 +16,4 @@ htmlcov/
 .worktrees/
 graphify-out/cache/
 .DS_Store
+*.tsbuildinfo

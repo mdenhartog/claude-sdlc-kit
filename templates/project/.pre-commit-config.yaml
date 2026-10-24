@@ -44,29 +44,36 @@ repos:
         language: docker_image
         entry: -e SEMGREP_SEND_METRICS=off semgrep/semgrep:1.182.0 semgrep scan --config p/owasp-top-ten --config p/secrets --config .semgrep/ --error --skip-unknown-extensions
         types_or: [python, ts, tsx, javascript]
+  # Called directly (no `bash -c`): on Windows `bash` may resolve to WSL, where uv/node are absent.
   - repo: local
     hooks:
       - id: pyright
         name: pyright (backend)
-        entry: bash -c 'cd backend && uv run pyright'
+        entry: uv run --directory backend pyright
         language: system
         files: ^backend/.*\.py$
         pass_filenames: false
       - id: bandit
         name: bandit (backend)
-        entry: bash -c 'cd backend && uv run bandit -q -c pyproject.toml -r app'
+        entry: uv run --directory backend bandit -q -c pyproject.toml -r app
         language: system
         files: ^backend/.*\.py$
         pass_filenames: false
       - id: web-lint
-        name: eslint + tsc (web)
-        entry: bash -c 'pnpm --filter web lint && pnpm --filter web typecheck'
+        name: eslint (web)
+        entry: pnpm --filter web lint
+        language: system
+        files: ^(apps/web|packages)/
+        pass_filenames: false
+      - id: web-typecheck
+        name: tsc (web)
+        entry: pnpm --filter web typecheck
         language: system
         files: ^(apps/web|packages)/
         pass_filenames: false
       - id: tokens-up-to-date
         name: design tokens generated
-        entry: bash -c 'node packages/tokens/build.mjs --check'
+        entry: node packages/tokens/build.mjs --check
         language: system
         files: ^packages/tokens/
         pass_filenames: false

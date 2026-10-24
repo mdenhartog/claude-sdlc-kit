@@ -32,7 +32,9 @@ description: >
 - Tokens in `expo-secure-store` (Keychain/Keystore); refresh-rotatie (guardrail-jwt).
 - Certificate pinning voor de eigen API waar het threat-model dat vereist (guardrail-tls-certificates).
 - Geen gevoelige data in schermafbeeldingen/app-switcher voor gevoelige schermen; jailbreak/root-detectie alleen als het threat-model dat vraagt.
-- MobSF-scan op release-builds; dependencies via `pnpm audit`.
+- MobSF-scan op release-builds; dependencies via `pnpm run audit` (accepted risks only time-boxed and path-scoped in `.sdlc/accepted-advisories.json` + ADR).
+- Build-time-only packages (e.g. `node-forge` in the Expo CLI) must never reach the app: `pnpm run check:mobile-bundle` exports the bundle and fails if they appear (CI).
+- Update code-signing keys only via `expo-updates codesigning:generate` (RSA 2048, e=65537), stored in the secret store.
 
 ## Test-regels (TDD)
 - Jest + React Native Testing Library voor componenten/hooks (zelfde regels als guardrail-vitest-rtl).

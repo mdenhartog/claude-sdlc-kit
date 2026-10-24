@@ -37,5 +37,8 @@ description: >
 | Elke feature/PR (CI + fase 2/6) | volledige semgrep (OWASP), pip-audit, pnpm audit, Trivy (image + config), checkov/kube-linter, threat-model-delta, red-team + security-reviewer |
 | Elke release (fase 9) | OWASP ZAP baseline/full tegen staging, `blackbox-pentest`, MobSF bij mobiel, Trivy k8s |
 
+## Accepted risk (only when no fix exists)
+A vulnerable dependency without a patched version may only be accepted **mitigated, scoped and time-boxed**: entry in `.sdlc/accepted-advisories.json` (advisory id, package, `allowedPaths`, mitigations, ADR, `expires` ≤ 30 days) + accepted-risk ADR approved by the user. `scripts/audit.mjs` fails on anything else, on expiry, on spread outside the allowed paths, and as soon as a patched version exists.
+
 ## Wanneer stoppen en vragen (decision-gate)
 Nieuwe gegevensklasse (PII/bijzonder), nieuwe externe partij, nieuwe authenticatiemethode, publieke endpoint zonder auth, geaccepteerd risico, afwijking van een guardrail.
