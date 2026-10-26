@@ -17,7 +17,20 @@ This guide takes you from nothing to a working to-do app built with the kit, ste
 
 ## Part A — Check your tools (once per PC, 10 minutes)
 
-Open **PowerShell** and run each check. Install only what is missing.
+The kit checks this for you, on Windows, Linux and macOS. The only thing you need first is **Node.js** (the script runs on it): `winget install --id OpenJS.NodeJS.LTS -e` on Windows, or download it from nodejs.org.
+
+Open **PowerShell** (Windows) or a terminal (Linux/macOS) and run:
+
+```powershell
+cd C:\Projects\claude-sdlc-kit
+node scripts/check-tools.mjs --install
+```
+
+**You should see** one line per tool: `ok` (ready), `warn` (optional, e.g. GitHub login) or `MISS` (required, with the exact command to fix it). With `--install` the script installs what it safely can: pnpm, uv and pre-commit everywhere, and Git, Node.js and the GitHub CLI through `winget` (Windows) or Homebrew (macOS). On Linux it prints the `sudo` commands instead of running them. It never installs Docker Desktop or the Claude app for you.
+
+If it says something was installed, **close and reopen the terminal** and run the same command again until it ends with *All required tools are ready*. Then go on to Part B.
+
+**Prefer to check by hand?** These are the same checks, one by one:
 
 | Tool | Check | You should see | If missing, install with |
 |---|---|---|---|
@@ -192,7 +205,7 @@ docker compose --profile dev down
 
 | What you see | What to do |
 |---|---|
-| `Missing tools: …` when creating the project | Install the tools it lists (Part A), reopen PowerShell, run the command again. |
+| `Missing tools: …` when creating the project | Run `node scripts/check-tools.mjs --install` (Part A), reopen PowerShell, run the command again. |
 | `Target 'C:\Projects\todo-list' exists and is not empty` | You already made it once. Use another name (`--name "Todo List 2"`) or remove the old folder. |
 | A container is not `Healthy` | Is Docker Desktop running? Then: `docker compose --profile dev logs <name>` and send the last lines to Claude. |
 | The page does not open | Check the port in `.env` (`WEB_DEV_PORT`); the first start can take a few minutes while packages install. |
