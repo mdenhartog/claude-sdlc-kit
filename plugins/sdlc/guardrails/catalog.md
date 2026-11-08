@@ -50,6 +50,8 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-aws-cdk | AWS | by choice (agent-platform = aws or hybrid) | `components check aws`: ruff, `Template.from_stack` tests |
 | guardrail-telegram | channels | by choice (channels: Telegram) | secret-token, allow-list, de-duplication tests |
 | guardrail-whatsapp | channels | by choice (channels: WhatsApp) | raw-body HMAC, handshake, allow-list, de-duplication tests |
+| guardrail-gmail | integration | by choice (integration: Gmail API) | semgrep scope/log rules, pagination test, retry test |
+| guardrail-google-calendar | integration | by choice (integration: Google Calendar API) | semgrep scope/log rules, pagination test, write-confirmation test |
 | guardrail-api-client | integration | core once there is an upstream API | semgrep timeout/TLS rules |
 | guardrail-gxp-data-integrity | GxP | by choice (GxP-relevant functions) | audit-trail tests, ALCOA+ checks in GAMP 5 scenarios |
 | guardrail-docker | infra | core | hadolint, trivy, syft, cosign |

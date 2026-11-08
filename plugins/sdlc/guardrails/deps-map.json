@@ -144,7 +144,11 @@
     "aws-cdk": "guardrail-aws-cdk",
     "httpx2": "guardrail-fastapi",
     "python-telegram-bot": "guardrail-telegram",
-    "aiogram": "guardrail-telegram"
+    "aiogram": "guardrail-telegram",
+    "google-api-python-client": "guardrail-gmail",
+    "google-auth": "guardrail-gmail",
+    "google-auth-oauthlib": "guardrail-gmail",
+    "google-auth-httplib2": "guardrail-gmail"
   },
   "generic": [
     "@types/node",
