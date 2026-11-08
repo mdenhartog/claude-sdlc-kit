@@ -185,6 +185,8 @@ if (!skipInstall) {
   const pyOptional = { celery: "celery", redis: "redis", langfuse: "langfuse", "pydantic-ai": "pydantic-ai-slim", fastmcp: "fastmcp", apscheduler: "apscheduler" };
   for (const opt of optional) if (pyOptional[opt]) run("uv", ["add", pyOptional[opt]], { cwd: backend });
 
+  step("API documentation (docs/api/openapi.json and reference.md from the code)");
+  run("node", [join(target, "scripts", "docs.mjs"), "api"], { cwd: target });
   step("Web dependencies (compatible versions via pnpm)");
   run("pnpm", ["add", "react", "react-dom", `@${slug}/tokens@workspace:*`], { cwd: web });
   // typescript < 7 and eslint 9: required by typescript-eslint and jsx-a11y (guardrail-typescript).
@@ -262,14 +264,20 @@ if (agents) {
   const tags = `agents,mcp,a2a${platform === "self" ? "" : ",aws,agentcore,bedrock"}`;
   writeFileSync(join(target, "docs", "memory", "decisions", "ADR-0005-agent-platform.md"), [
     "---", "id: ADR-0005", `title: Agent platform ${platform}${channels.length ? ` with ${channels.join(" and ")}` : ""}`, "status: accepted",
-    `date: ${today()}`, "area: agent-platform", `tags: [${tags}]`, "---", "## Decision",
+    `date: ${today()}`, "area: agent-platform", `tags: [${tags}]`, "---", "", "## Decision", "",
     "Agents, MCP servers and channel gateways are separate containers (agents/, mcp-servers/, channels/), registered in .sdlc/components.json.",
-    `Platform: **${platform}**. ${where}`, "## Consequences",
+    `Platform: **${platform}**. ${where}`, "", "## Consequences", "",
     "Libraries are resolved to their latest compatible versions when a component is created; move them later with `node scripts/components.mjs upgrade`. Changing platform is a new ADR that supersedes this one.", "",
   ].join("\n"), "utf8");
   appendFileSync(join(target, "docs", "memory", "index.md"),
     `- ADR-0005 ${dot} Agent platform: ${platform} ${dot} area:agent-platform ${dot} tags:${tags} ${dot} decisions/ADR-0005-agent-platform.md\n`, "utf8");
 }
+
+// Markdown must be correct from the first commit: this also repairs files that generators (create-expo-app, ...) write.
+step("Normalising Markdown (markdownlint-cli2 --fix)");
+const lint = run("npx", ["--yes", "markdownlint-cli2@0.24.0", "--fix"], { cwd: target, capture: true, allowFail: true });
+if (lint.status !== 0) console.log(yellow(`Some Markdown still fails markdownlint; fix it with: npx markdownlint-cli2 --fix
+${lint.output ?? ""}`));
 
 step("Initial commit on main");
 run("git", ["add", "-A"], { cwd: target });

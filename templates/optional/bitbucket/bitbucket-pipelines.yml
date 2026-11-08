@@ -27,7 +27,13 @@ definitions:
           - uv run xenon --max-absolute B --max-modules A --max-average A app
           - uv run deptry .
           - uv run pytest
+          - uv run python -m app.export_openapi --check
           - uv run pip-audit
+    - step: &docs
+        name: docs (markdown lint, documentation check)
+        script:
+          - npx --yes markdownlint-cli2@0.24.0
+          - node scripts/docs.mjs check
     - step: &web
         name: web (tokens, lint, types, tests, knip, audit)
         caches: [pnpm]
@@ -90,6 +96,7 @@ pipelines:
       - parallel:
           - step: *backend
           - step: *web
+          - step: *docs
           - step: *security
       - parallel:
           - step: *images
@@ -100,6 +107,7 @@ pipelines:
       - parallel:
           - step: *backend
           - step: *web
+          - step: *docs
           - step: *security
       - step: *images
   custom:

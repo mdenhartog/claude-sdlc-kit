@@ -1,0 +1,32 @@
+# Documentation media (skill `tutorial`): screenshots for the user guide and the tutorial video,
+# recorded from the prod-like stack and attached as an artifact. Videos are too large to commit.
+name: docs-media
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: echo "POSTGRES_PASSWORD=ci-$(openssl rand -hex 12)" > .env
+      - run: docker compose --profile prod-like up -d --build --wait
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web docs:screenshots
+      - run: pnpm --filter web docs:tutorial
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-media
+          path: |
+            docs/tutorials/videos/*.webm
+            docs/user-guide/images/*.png
+          retention-days: 90

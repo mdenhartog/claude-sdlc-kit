@@ -22,6 +22,7 @@ description: >
 | Assumptions | grep `// ASSUMPTION:` / `# ASSUMPTION:` | 0 open, or each with a decision |
 | Unused dependencies | `deptry` (Python), `knip` (JS) | 0 |
 | Artefact chain | intent → spec → plan → review record linked by frontmatter; commits carry `Refs: INT-nnn` | complete for the feature |
+| Documentation | `node scripts/docs.mjs check` + `uv run python -m app.export_openapi --check` | README, API reference, user-guide page of the feature current, no broken links |
 | Memory budget | root `CLAUDE.md` ≤ 60 lines; `docs/memory/index.md` one line per item | within budget |
 
 ## Manual review (code-reviewer agent)

@@ -20,4 +20,5 @@ graphify-out/cache/
 validation/evidence/runs/
 validation/evidence/.playwright-output/
 validation/packages/
+docs/tutorials/videos/
 cdk.out/

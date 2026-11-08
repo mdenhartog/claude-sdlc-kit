@@ -64,6 +64,17 @@ export const scripts = [
     noFlags: true,
   },
   {
+    id: "docs", title: "scripts/docs.mjs (in a project)", file: "templates/project/scripts/docs.mjs", where: "project",
+    summary: "Documentation tooling: generates the API reference from the code and checks that the documentation set is complete and current. CI calls `check`; a pre-commit hook calls `api` when backend code changes. Also available as `pnpm docs:api` and `pnpm docs:check`.",
+    usage: "node scripts/docs.mjs api | reference | check",
+    options: [
+      ["api", "", "Exports the OpenAPI document from the backend (`docs/api/openapi.json`) and renders `docs/api/reference.md`: authentication schemes, access and a curl example per operation."],
+      ["reference", "", "Renders `docs/api/reference.md` from the existing `openapi.json` only (no backend needed)."],
+      ["check", "", "Fails when the README is missing or has placeholders, the reference is stale, a finished spec has no `docs:` page (or reason), or a relative link or image in the docs is broken."],
+    ],
+    noFlags: true,
+  },
+  {
     id: "check-tools", title: "check-tools.mjs", file: "scripts/check-tools.mjs", where: "kit",
     summary: "Checks the tools the kit needs (Git, Node, Docker, uv, pnpm, pre-commit, GitHub CLI, Claude Code) and shows how to fix what is missing.",
     usage: "node scripts/check-tools.mjs [--install]",
@@ -199,6 +210,7 @@ export const commandSkills = [
   "bugs",
   "component",
   "control-room",
+  "documentation",
   "feature",
   "gxp",
   "init",
@@ -212,6 +224,7 @@ export const commandSkills = [
   "roundtable",
   "setup",
   "signals",
+  "tutorial",
   "update-stack",
   "validation-package",
   "verify"

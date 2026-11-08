@@ -35,6 +35,8 @@ Note: the official `superpowers-marketplace` cannot be pinned (its plugin source
 ## Added to generated projects by the scaffolder (latest compatible versions)
 Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the GAMP 5 option adds `yaml` (eemeli/yaml, ISC, no dependencies) for reading the scenario files; Bitbucket projects release with `commit-and-tag-version` (ISC, pinned in the pipeline).
 
+Every generated project lints its Markdown with `markdownlint-cli2` (DavidAnson, MIT; pre-commit hook and CI step, version pinned like the other hook revisions).
+
 ## Added by the agent platform components (latest compatible versions, licences checked 2026-11-08 on PyPI and npm)
 The versions are not pinned in the templates: `uv add` resolves the newest compatible release and `uv.lock` records it. `plugins/sdlc/guardrails/stack.json` tracks the libraries, their licences and the last checked version (`node scripts/check-stack.mjs`, skill `stack-upgrade`); a licence outside its allowed list stops an upgrade.
 

@@ -15,7 +15,7 @@ if (!isKitProject(root) || isDisabled(root, "stop-check")) process.exit(0);
 const changed = (git(["status", "--porcelain", "--untracked-files=all"], root) || "")
   .split("\n")
   .map((line) => line.slice(3).trim())
-  .filter((p) => /\.(py|ts|tsx|js|jsx|mjs|ya?ml|toml|json|Dockerfile)$|Dockerfile$/.test(p));
+  .filter((p) => /\.(py|ts|tsx|js|jsx|mjs|md|ya?ml|toml|json|Dockerfile)$|Dockerfile$/.test(p));
 if (changed.length === 0) process.exit(0);
 
 const project = JSON.parse(readFileSync(path.join(root, ".sdlc", "project.json"), "utf8"));
