@@ -71,14 +71,16 @@ export function table(text, firstHeader) {
   return data.map((cells) => Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ""])));
 }
 
-// Skills and commands are the same thing in Claude Code: a skill with disable-model-invocation (only the user calls it) or an
-// argument-hint is a command (/sdlc:<name>); the rest are skills Claude loads on its own. A skill can be both (control-room, intent).
+// Skills and commands are the same thing in Claude Code. The skills you start yourself with /sdlc:<name> are listed in
+// docs/manual/scripts.mjs (commandSkills); a test keeps that list complete. A skill can be both (control-room, intent).
 const skillFiles = readdirSync(path.join(PLUGIN, "skills")).filter((d) => existsSync(path.join(PLUGIN, "skills", d, "SKILL.md"))).map((dir) => {
   const text = read(PLUGIN, "skills", dir, "SKILL.md");
   return { dir, text, fm: frontmatter(text) };
 });
-const userOnly = (s) => s.fm["disable-model-invocation"] === "true";
-const skills = skillFiles.filter((s) => !userOnly(s)).map(({ dir, fm }) => {
+const { commandSkills } = await import(pathToFileURL(path.join(MANUAL, "scripts.mjs")).href);
+const isCommand = (dir) => commandSkills.includes(dir);
+// A command skill is listed under Commands; it is also a skill when it is part of the process (control-room, intent).
+const skills = skillFiles.filter((s) => !isCommand(s.dir) || PROCESS_SKILLS.includes(s.dir)).map(({ dir, fm }) => {
   const kind = PROCESS_SKILLS.includes(dir) ? "process" : dir.startsWith("guardrail-") ? "guardrail" : "supporting";
   return { name: String(fm.name ?? dir), dir, kind, description: String(fm.description ?? "") };
 });
@@ -97,7 +99,7 @@ function commandBody(text) {
   const next = content.indexOf("\n## ", start + 5);
   return content.slice(start, next < 0 ? undefined : next).trim();
 }
-const commands = skillFiles.filter((s) => userOnly(s) || s.fm["argument-hint"]).map(({ dir, text, fm }) => ({
+const commands = skillFiles.filter((s) => isCommand(s.dir)).map(({ dir, text, fm }) => ({
   name: `/sdlc:${dir}`, description: String(fm.description ?? ""), argumentHint: String(fm["argument-hint"] ?? ""), body: commandBody(text),
 })).sort((x, y) => x.name.localeCompare(y.name));
 

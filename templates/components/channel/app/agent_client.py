@@ -5,10 +5,9 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import Any, Protocol
 
-if TYPE_CHECKING:
-    import httpx2
+import httpx2
 
 SESSION_HEADER = "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id"
 MIN_SESSION_ID = 33  # AgentCore Runtime requires runtime session ids of at least 33 characters
@@ -17,6 +16,14 @@ HTTP_OK = 200
 
 class AgentError(RuntimeError):
     """The agent did not answer. The message never contains the prompt or the answer."""
+
+
+async def post_json(http: httpx2.AsyncClient, url: str, what: str, **kwargs: Any) -> httpx2.Response:  # noqa: ANN401
+    """POST, and turn every transport failure into an AgentError that never names the URL (it may hold a token)."""
+    try:
+        return await http.post(url, **kwargs)
+    except httpx2.HTTPError:
+        raise AgentError(f"{what} unreachable or timed out") from None
 
 
 class AgentClient(Protocol):
@@ -53,18 +60,20 @@ class HttpAgentClient:
 
     async def ask(self, prompt: str, session_id: str, actor_id: str) -> str:
         """Send the prompt; raise ``AgentError`` on any failure."""
-        try:
-            response = await self._http.post(
-                self._url,
-                json={"prompt": prompt, "session_id": session_id, "actor_id": actor_id},
-                headers=self._headers | {SESSION_HEADER: session_id},
-                timeout=self._timeout,
-            )
-        except OSError as error:
-            raise AgentError("agent unreachable") from error
+        response = await post_json(
+            self._http,
+            self._url,
+            "agent",
+            json={"prompt": prompt, "session_id": session_id, "actor_id": actor_id},
+            headers=self._headers | {SESSION_HEADER: session_id},
+            timeout=self._timeout,
+        )
         if response.status_code != HTTP_OK:
             raise AgentError(f"agent answered {response.status_code}")
-        return str(response.json().get("response", ""))
+        try:
+            return str(response.json().get("response", ""))
+        except ValueError:
+            raise AgentError("agent answered with something that is not JSON") from None
 
 
 class AgentCoreClient:

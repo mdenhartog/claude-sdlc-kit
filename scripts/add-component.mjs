@@ -16,7 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { green, hasTool, run, step, yellow } from "./lib/kit.mjs";
-import { INFRA, KINDS, includeInCompose, nextPort, placeholdersFor, readRegistry, renderTemplate, validateName, writeRegistry } from "./lib/components.mjs";
+import { INFRA, KINDS, declareDependencies, includeInCompose, nextPort, placeholdersFor, readRegistry, renderTemplate, validateName, writeRegistry } from "./lib/components.mjs";
 
 const usage = `Usage: node scripts/add-component.mjs --kind mcp-server|agent|channel|aws|chart [--name <kebab-name>]
        [--project <dir>] [--protocol http|a2a] [--skip-install]`;
@@ -48,7 +48,11 @@ if (!opts["skip-install"] && !hasTool("uv")) console.log(yellow("uv not found: d
 
 /** Adds dependencies at their latest compatible versions and writes uv.lock. */
 function addPython(dir, { packages, dev }) {
-  if (skipInstall) return;
+  if (skipInstall) {
+    declareDependencies(dir, { packages, dev });
+    console.log(yellow(`    dependencies declared, not locked: run 'uv lock' in ${dir} (or 'node scripts/components.mjs upgrade') before building images`));
+    return;
+  }
   if (packages.length > 0) run("uv", ["add", ...packages], { cwd: dir });
   if (dev.length > 0) run("uv", ["add", "--dev", ...dev], { cwd: dir });
 }
@@ -91,11 +95,12 @@ registry.components.push({
 });
 writeRegistry(project, registry);
 if (includeInCompose(project, join(relPath, "compose.yaml"))) console.log(`    compose.yaml now includes ${relPath}/compose.yaml`);
-// MCP servers need a bearer token for local runs: the example file documents it, .env (git-ignored) gets a fresh random one.
-if (opts.kind === "mcp-server") {
-  const key = `MCP_AUTH_TOKEN_${name.replaceAll("-", "_").toUpperCase()}`;
+// MCP servers and agents need a bearer token for local runs: the example file documents it, .env (git-ignored) gets a fresh random one.
+const tokenKeys = { "mcp-server": "MCP_AUTH_TOKEN", agent: "AGENT_AUTH_TOKEN" };
+if (tokenKeys[opts.kind]) {
+  const key = `${tokenKeys[opts.kind]}_${name.replaceAll("-", "_").toUpperCase()}`;
   const append = (file, line) => existsSync(file) && appendFileSync(file, `
-# ${name}: bearer token of the MCP server (32+ characters)
+# ${name}: bearer token (32+ characters); the component refuses to start without it
 ${line}
 `, "utf8");
   append(join(project, ".env.example"), `${key}=`);

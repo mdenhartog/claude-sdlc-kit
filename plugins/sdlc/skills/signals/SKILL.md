@@ -2,7 +2,6 @@
 name: signals
 description: Phase 10 (Learn) — collect and triage production signals and continuous-eval results, turn actionable ones into new intents, and write postmortems for incidents.
 argument-hint: "[source or signal id; empty = all configured sources]"
-disable-model-invocation: true
 ---
 Run the skill `production-signals` for: $ARGUMENTS
 

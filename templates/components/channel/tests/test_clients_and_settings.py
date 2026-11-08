@@ -141,3 +141,26 @@ def test_production_wiring_builds_from_the_environment(monkeypatch):
     for key, value in BASE.items():
         monkeypatch.setenv(key, value)
     assert create_app_from_env().title == "{{NAME}}"
+
+
+@pytest.mark.parametrize("error", [httpx2.ConnectError("refused"), httpx2.ReadTimeout("slow")])
+async def test_transport_failures_become_agent_errors_without_the_url(error):
+    def fail(_request: httpx2.Request) -> httpx2.Response:
+        raise error
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(fail)) as http:
+        with pytest.raises(AgentError) as agent_error:
+            await HttpAgentClient(http, "http://agent:8080", None, 5).ask("p", "s" * 40, "u")
+        with pytest.raises(AgentError) as telegram_error:
+            await HttpTelegramSender(http, "123:SECRET").send(1, "x")
+    assert "agent:8080" not in str(agent_error.value)
+    assert "SECRET" not in str(telegram_error.value)
+    assert telegram_error.value.__cause__ is None
+
+
+async def test_an_agent_answer_that_is_not_json_is_an_agent_error():
+    async with httpx2.AsyncClient(
+        transport=httpx2.MockTransport(lambda _r: httpx2.Response(200, content=b"<html>"))
+    ) as http:
+        with pytest.raises(AgentError):
+            await HttpAgentClient(http, "http://agent", None, 5).ask("p", "s" * 40, "u")

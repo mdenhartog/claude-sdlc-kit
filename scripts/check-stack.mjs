@@ -38,7 +38,7 @@ if (opts.add) {
 
 const rows = await checkStack(stack, fetchJson);
 if (opts.add || opts.write) {
-  stack = recordVersions(stack, rows, today());
+  stack = recordVersions(stack, rows, today(), opts.write ? null : [opts.add]); // --add records only the new package
   writeFileSync(file, `${JSON.stringify(stack, null, 2)}\n`, "utf8");
 }
 const report = renderReport(rows, stack);

@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.responses import JSONResponse
 
 from app.agent import build_agent
+from app.auth import BearerAuthMiddleware
 from app.memory import AgentPool
 
 if TYPE_CHECKING:
@@ -30,6 +31,8 @@ def create_app(settings: Settings, pool: AgentPool | None = None) -> BedrockAgen
     """The app. ``pool`` is injectable so tests use a scripted model instead of a real one."""
     agents = pool if pool is not None else AgentPool(lambda s, a: build_agent(settings, s, a), settings.max_sessions)
     app = BedrockAgentCoreApp()
+    if settings.auth_mode == "token":  # self-hosted: only callers with the bearer token (the channel gateway) get in
+        app.add_middleware(BearerAuthMiddleware, token=settings.auth_token)
 
     @app.entrypoint
     async def invoke(payload: dict[str, Any], context: RequestContext) -> Any:  # noqa: ANN401  # pyright: ignore[reportUnusedFunction]

@@ -2,6 +2,7 @@ from app.agent import build_agent, build_tools
 from app.memory import AgentPool
 from app.settings import Settings
 from app.tools import MAX_TEXT, word_count
+from tests import DEV
 
 from .fakes import ScriptedModel
 
@@ -24,9 +25,11 @@ def test_the_local_tool_is_registered(settings: Settings):
 
 
 def test_mcp_servers_become_tools_and_the_knowledge_base_is_optional(monkeypatch):
-    configured = Settings.from_env({"AGENT_MCP_URLS": "https://tools.example.com/mcp", "AGENT_MCP_TOKEN": "x" * 40})
+    configured = Settings.from_env(
+        DEV | {"AGENT_MCP_URLS": "https://tools.example.com/mcp", "AGENT_MCP_TOKEN": "x" * 40}
+    )
     assert len(build_tools(configured)) == 2
-    assert len(build_tools(Settings.from_env({}))) == 1
+    assert len(build_tools(Settings.from_env(DEV))) == 1
 
 
 def test_sessions_never_share_an_agent(settings: Settings):

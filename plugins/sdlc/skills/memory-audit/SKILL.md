@@ -1,7 +1,6 @@
 ---
 name: memory-audit
 description: Audit the app memory — CLAUDE.md size, index consistency, duplicate or conflicting ADRs, stale references to code, expiring accepted risks — and propose fixes.
-disable-model-invocation: true
 ---
 Run the audit from the skill `app-memory`:
 

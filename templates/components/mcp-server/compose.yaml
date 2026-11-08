@@ -8,5 +8,6 @@ services:
     cap_drop: ["ALL"]
     tmpfs: ["/tmp"]
     environment:
-      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN_{{NAME_UPPER}}:?set a token of at least 32 characters in .env}
+      # Empty is allowed so that other docker compose commands work; the server refuses to start without a 32+ character token.
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN_{{NAME_UPPER}}:-}
     ports: ["127.0.0.1:${PORT_{{NAME_UPPER}}:-{{PORT}}}:{{CONTAINER_PORT}}"]

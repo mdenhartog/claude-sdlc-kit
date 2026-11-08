@@ -80,7 +80,11 @@ class AgentPlatformStack(cdk.Stack):
         self.components = components
         self.memory = self._memory() if any(c.memory for c in components) else None
         self.knowledge_base = self._rag() if self.node.try_get_context("rag") else None
-        self.runtimes = {c.name: self._runtime(c, project_root) for c in components}
+        self.runtimes: dict[str, agentcore.CfnRuntime] = {}
+        for component in sorted(
+            components, key=lambda c: c.kind != "mcp-server"
+        ):  # MCP servers first: agents call them
+            self.runtimes[component.name] = self._runtime(component, project_root)
 
     def _memory(self) -> agentcore.CfnMemory:
         """Short-term events (90 days) plus long-term semantic and summary records, per actor and session."""
@@ -223,6 +227,14 @@ class AgentPlatformStack(cdk.Stack):
                     ],
                 )
             )
+            mcp_arns = self._mcp_runtime_arns()
+            if mcp_arns:  # the agent signs its calls to the MCP servers of this stack with SigV4
+                role.add_to_policy(
+                    iam.PolicyStatement(
+                        actions=["bedrock-agentcore:InvokeAgentRuntime"],
+                        resources=[*mcp_arns, *[cdk.Fn.join("", [arn, "/runtime-endpoint/*"]) for arn in mcp_arns]],
+                    )
+                )
             if component.memory and self.memory is not None:
                 role.add_to_policy(iam.PolicyStatement(actions=MEMORY_ACTIONS, resources=[self.memory.attr_memory_arn]))
             if self.knowledge_base is not None:
@@ -233,12 +245,21 @@ class AgentPlatformStack(cdk.Stack):
                 )
         return role
 
+    def _mcp_runtime_arns(self) -> list[str]:
+        """ARNs (tokens) of the MCP server runtimes of this stack."""
+        names = {c.name for c in self.components if c.kind == "mcp-server"}
+        return [runtime.attr_agent_runtime_arn for name, runtime in self.runtimes.items() if name in names]
+
     def _environment(self, component: Component) -> dict[str, str]:
         if component.kind == "mcp-server":
             return {
                 "MCP_AUTH_MODE": "platform"
             }  # AgentCore authenticates (SigV4 or JWT) before the request reaches the container
-        env = {"AGENT_PROTOCOL": component.protocol.lower()}
+        # AgentCore authenticates callers (IAM or JWT) before a request reaches the agent.
+        env = {"AGENT_PROTOCOL": component.protocol.lower(), "AGENT_AUTH_MODE": "platform"}
+        mcp_arns = self._mcp_runtime_arns()
+        if mcp_arns:
+            env["AGENT_MCP_RUNTIME_ARNS"] = cdk.Fn.join(",", mcp_arns)
         if component.memory and self.memory is not None:
             env |= {"MEMORY_BACKEND": "agentcore", "MEMORY_ID": self.memory.attr_memory_id}
         if self.knowledge_base is not None:

@@ -190,3 +190,29 @@ export const scripts = [
     noFlags: true,
   },
 ];
+
+// The skills you start yourself with /sdlc:<name> (the Commands section of the manual). A test checks that every skill with
+// an argument-hint or disable-model-invocation is listed. release, aws and setup are user-only; the others Claude may also run.
+export const commandSkills = [
+  "add-guardrail",
+  "aws",
+  "bugs",
+  "component",
+  "control-room",
+  "feature",
+  "gxp",
+  "init",
+  "integrate",
+  "intent",
+  "k8s-local",
+  "memory-audit",
+  "prototype",
+  "redteam",
+  "release",
+  "roundtable",
+  "setup",
+  "signals",
+  "update-stack",
+  "validation-package",
+  "verify"
+];

@@ -247,6 +247,12 @@ if (agents) {
   add("--kind", "agent", "--name", "assistant");
   if (channels.length > 0) add("--kind", "channel", "--name", "chat-gateway");
   add("--kind", "chart");
+  // Wire the starter components together in .env (local, git-ignored): the agent knows the tools, the gateway knows the agent.
+  const envFile = join(target, ".env");
+  const secret = (key) => new RegExp(`^${key}=(.+)$`, "m").exec(readFileSync(envFile, "utf8"))?.[1];
+  const wiring = [`AGENT_MCP_URLS_ASSISTANT=http://tools:8000/mcp`, `AGENT_MCP_TOKEN_ASSISTANT=${secret("MCP_AUTH_TOKEN_TOOLS") ?? ""}`];
+  if (channels.length > 0) wiring.push(`AGENT_URL_CHAT_GATEWAY=http://assistant:8080`, `AGENT_TOKEN_CHAT_GATEWAY=${secret("AGENT_AUTH_TOKEN_ASSISTANT") ?? ""}`);
+  if (existsSync(envFile)) appendFileSync(envFile, `\n# Starter wiring (agents/assistant -> mcp-servers/tools, channels/chat-gateway -> agents/assistant)\n${wiring.join("\n")}\n`, "utf8");
   if (platform !== "self") add("--kind", "aws");
   const where = {
     self: "They run on Docker Desktop and Kubernetes (deploy/charts/component); models through Amazon Bedrock unless build_model is changed.",

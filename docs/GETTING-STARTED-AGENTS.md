@@ -48,7 +48,7 @@ curl.exe http://127.0.0.1:8100/ping
 
 ## Part D — Start the agent and connect the tools (5 minutes)
 
-In `.env` add the address and token of the tools (the same token as `MCP_AUTH_TOKEN_TOOLS`) and your AWS settings:
+The scaffolder already wired the starter components together in `.env` (the agent knows the address and token of the tools, the gateway knows the agent). In a project where you added components yourself, add these lines (the token is the value of `MCP_AUTH_TOKEN_TOOLS`), plus your AWS settings:
 
 ```
 AGENT_MCP_URLS_ASSISTANT=http://tools:8000/mcp
@@ -70,10 +70,10 @@ In a second terminal:
 
 ```powershell
 curl.exe http://127.0.0.1:8200/ping
-curl.exe -X POST http://127.0.0.1:8200/invocations -H "Content-Type: application/json" -d "{\"prompt\": \"How many words are in: one two three four?\"}"
+curl.exe -X POST http://127.0.0.1:8200/invocations -H "Authorization: Bearer <AGENT_AUTH_TOKEN_ASSISTANT from .env>" -H "Content-Type: application/json" -d "{\"prompt\": \"How many words are in: one two three four?\"}"
 ```
 
-**You should see** `{"status":"Healthy"}`, then a JSON answer with `response` (and the `session_id` you can reuse to continue the conversation). The model is Bedrock's default; set `AGENT_MODEL_ID` in `.env` to choose a model or inference profile you have access to. Using another provider: change `build_model` in `agents/assistant/app/agent.py`.
+The agent only answers callers with its bearer token (`AGENT_AUTH_TOKEN_ASSISTANT`, generated into `.env` when the component was created); without it `/invocations` answers `401`. **You should see** `{"status":"Healthy"}`, then a JSON answer with `response` (and the `session_id` you can reuse to continue the conversation). The model is Bedrock's default; set `AGENT_MODEL_ID` in `.env` to choose a model or inference profile you have access to. Using another provider: change `build_model` in `agents/assistant/app/agent.py`.
 
 ## Part E — Make it do what *you* want (the real work)
 
@@ -85,7 +85,7 @@ The components are skeletons with passing tests. To give them a purpose, use the
 
 ## Part F — Chat from your phone (optional)
 
-Add the gateway with `/sdlc:component channel chat-gateway` (or create the project with `--channels telegram,whatsapp`). Create a Telegram bot with @BotFather, set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` and `TELEGRAM_ALLOWED_CHAT_IDS`, point `AGENT_URL_CHAT_GATEWAY` at `http://assistant:8080`, expose the gateway through a tunnel and register the webhook. The step-by-step version is the guide *Connect Telegram and WhatsApp* in the manual.
+Add the gateway with `/sdlc:component channel chat-gateway` (or create the project with `--channels telegram,whatsapp`). Create a Telegram bot with @BotFather, set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` and `TELEGRAM_ALLOWED_CHAT_IDS`, point `AGENT_URL_CHAT_GATEWAY` at `http://assistant:8080` and `AGENT_TOKEN_CHAT_GATEWAY` at the value of `AGENT_AUTH_TOKEN_ASSISTANT`, expose the gateway through a tunnel and register the webhook. The step-by-step version is the guide *Connect Telegram and WhatsApp* in the manual.
 
 ## Part G — Deploy (optional)
 
@@ -99,7 +99,7 @@ Add the gateway with `/sdlc:component channel chat-gateway` (or create the proje
 | What you see | What to do |
 |---|---|
 | `Missing tools` or `uv` not found | Part A of [`GETTING-STARTED.md`](GETTING-STARTED.md): `node scripts/check-tools.mjs --install`, then a new terminal. |
-| `MCP_AUTH_TOKEN must be set to at least 32 characters` | The token line is missing from `.env`; copy it from `.env.example`'s hint and set 32+ characters. |
+| `MCP_AUTH_TOKEN` or `AGENT_AUTH_TOKEN must be set to at least 32 characters` | The token line is missing or short in `.env` (the scaffolder generates both); set 32+ characters. Components refuse to start without a token, on purpose. |
 | The agent answers with `NoCredentialsError` or `AccessDeniedException` | Part D: credentials in the terminal that runs Docker, `AWS_REGION` set, and the model enabled for your account in that region. |
 | `AGENT_MCP_URLS must use https://…` | Plain `http://` is only accepted for localhost or a service name inside Docker (`http://tools:8000/mcp`). |
 | `uv` installs into another project's environment | Unset `VIRTUAL_ENV` in your shell and run again. |

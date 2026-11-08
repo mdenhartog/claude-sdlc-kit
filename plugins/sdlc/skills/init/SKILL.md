@@ -2,7 +2,6 @@
 name: init
 description: Initialise (or re-check) a project for the SDLC kit — stack questions, active guardrails, CLAUDE.md, app-memory, tooling and a first graphify run.
 argument-hint: "[project name]"
-disable-model-invocation: true
 ---
 Initialise this project for the SDLC kit. Project name (optional): $ARGUMENTS
 

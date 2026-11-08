@@ -50,7 +50,7 @@ def create_app(
 def create_app_from_env() -> FastAPI:
     """Production wiring: real HTTP client, real senders, the agent backend chosen by AGENT_BACKEND."""
     settings = Settings.from_env()
-    http = httpx2.AsyncClient()
+    http = httpx2.AsyncClient(timeout=settings.reply_timeout)
     if settings.agent_backend == "agentcore" and settings.agent_runtime_arn:
         runtime = cast("InvokeClient", boto3.client("bedrock-agentcore", region_name=settings.region))
         agent: AgentClient = AgentCoreClient(runtime, settings.agent_runtime_arn)

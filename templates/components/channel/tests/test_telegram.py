@@ -1,6 +1,8 @@
+import httpx2
 import pytest
 from starlette.testclient import TestClient
 
+from app.agent_client import HttpAgentClient
 from app.main import create_app
 from app.settings import Settings
 
@@ -76,3 +78,14 @@ def test_an_agent_failure_gives_a_generic_apology_without_details():
 
 def test_ping_is_open(parts):
     assert parts[0].get("/ping").json() == {"status": "Healthy"}
+
+
+def test_a_slow_or_unreachable_agent_still_gets_the_apology():
+    def timeout(_request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ReadTimeout("slow")
+
+    agent = HttpAgentClient(httpx2.AsyncClient(transport=httpx2.MockTransport(timeout)), "http://agent:8080", None, 1)
+    sender = FakeSender()
+    client = TestClient(create_app(Settings.from_env(ENV), agent, telegram_sender=sender))
+    client.post("/telegram/webhook", json=update(), headers=HEADER)
+    assert sender.sent == [(111, "Sorry, something went wrong. Please try again later.")]

@@ -2,7 +2,6 @@
 name: validation-package
 description: Execute the GAMP 5 scenarios against the prod-like stack (or staging) with full evidence capture and build the audit-ready validation package.
 argument-hint: "[base URL; default the prod-like stack from .env]"
-disable-model-invocation: true
 ---
 Build the validation package (skill `gamp5-validation`). Base URL: $ARGUMENTS (empty = `http://127.0.0.1:<WEB_PORT>` from `.env`).
 

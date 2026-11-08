@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Protocol
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.agent_client import AgentError, runtime_session_id
+from app.agent_client import AgentError, post_json, runtime_session_id
 
 if TYPE_CHECKING:
     import httpx2
@@ -78,7 +78,8 @@ class HttpTelegramSender:
 
     async def send(self, chat_id: int, text: str) -> None:
         """Send one message; raise on a non-200 answer (without the URL, which holds the token)."""
-        response = await self._http.post(self._url, json={"chat_id": chat_id, "text": text[:MAX_TEXT]}, timeout=15)
+        body = {"chat_id": chat_id, "text": text[:MAX_TEXT]}
+        response = await post_json(self._http, self._url, "telegram", json=body, timeout=15)
         if response.status_code != HTTP_OK:
             raise AgentError(f"telegram sendMessage answered {response.status_code}")
 

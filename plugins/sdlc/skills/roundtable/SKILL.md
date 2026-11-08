@@ -2,7 +2,6 @@
 name: roundtable
 description: Run an independent parallel round-table review (product-owner, architect, security-architect, ux-critic, qa-strategist) on a spec, design, contract or guardrail, then a moderator synthesis.
 argument-hint: "<path to spec/design/contract/guardrail>"
-disable-model-invocation: true
 ---
 Run part A of the skill `adversarial-review` on: $ARGUMENTS
 

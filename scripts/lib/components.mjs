@@ -14,7 +14,7 @@ export const KINDS = {
   },
   agent: {
     root: "agents", template: "agent", protocol: "HTTP", basePort: 8200, containerPort: 8080,
-    packages: ["bedrock-agentcore[strands-agents,a2a]", "strands-agents", "uvicorn", "pydantic"], dev: DEV,
+    packages: ["bedrock-agentcore[strands-agents,a2a]", "strands-agents", "httpx", "uvicorn", "pydantic"], dev: DEV,
   },
   channel: {
     root: "channels", template: "channel", protocol: "HTTP", basePort: 8300, containerPort: 8000,
@@ -111,4 +111,14 @@ export function componentDirs(project) {
   return readRegistry(project).components
     .map((c) => ({ ...c, dir: join(project, c.path) }))
     .filter((c) => existsSync(join(c.dir, "pyproject.toml")) && statSync(c.dir).isDirectory());
+}
+
+/** Without uv the packages are still written into pyproject.toml (unpinned), so the next `uv lock` resolves the latest versions. */
+export function declareDependencies(dir, { packages, dev }) {
+  const file = join(dir, "pyproject.toml");
+  const list = (items) => `[${items.map((item) => JSON.stringify(item)).join(", ")}]`;
+  const text = readFileSync(file, "utf8")
+    .replace(/^dependencies = \[\]$/m, `dependencies = ${list(packages)}`)
+    .replace(/^dev = \[\]$/m, `dev = ${list(dev)}`);
+  writeFileSync(file, text, "utf8");
 }

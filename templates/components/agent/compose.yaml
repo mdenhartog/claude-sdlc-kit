@@ -11,11 +11,15 @@ services:
     environment:
       AGENT_PROTOCOL: {{PROTOCOL}}
       PORT: "{{CONTAINER_PORT}}"
+      # Who may call the agent: a bearer token (the channel gateway sends it as AGENT_TOKEN). The agent refuses to start without one.
+      AGENT_AUTH_MODE: ${AGENT_AUTH_MODE_{{NAME_UPPER}}:-token}
+      AGENT_AUTH_TOKEN: ${AGENT_AUTH_TOKEN_{{NAME_UPPER}}:-}
       MEMORY_BACKEND: ${MEMORY_BACKEND_{{NAME_UPPER}}:-local}
       MEMORY_ID: ${MEMORY_ID_{{NAME_UPPER}}:-}
       AGENT_MODEL_ID: ${AGENT_MODEL_ID:-}
       AGENT_MCP_URLS: ${AGENT_MCP_URLS_{{NAME_UPPER}}:-}
       AGENT_MCP_TOKEN: ${AGENT_MCP_TOKEN_{{NAME_UPPER}}:-}
+      AGENT_MCP_RUNTIME_ARNS: ${AGENT_MCP_RUNTIME_ARNS_{{NAME_UPPER}}:-}
       KNOWLEDGE_BASE_ID: ${KNOWLEDGE_BASE_ID:-}
       AWS_REGION: ${AWS_REGION:-eu-west-1}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}

@@ -33,6 +33,14 @@ test("licences are normalised and checked against the allowed list", () => {
   assert.equal(normaliseLicense(""), "unknown");
   assert.equal(normaliseLicense("GNU Lesser General Public License v3 (LGPLv3) and a very long explanation of terms"), "unknown");
   assert.ok(licenseAllowed("MIT OR GPL-3.0", ["MIT"]));
+  assert.ok(!licenseAllowed("MIT AND GPL-3.0-only", ["MIT"]), "AND needs every operand");
+  assert.ok(licenseAllowed("MIT AND Apache-2.0", ["MIT", "Apache-2.0"]));
+  assert.ok(licenseAllowed("(MIT OR GPL-3.0) AND Apache-2.0", ["MIT", "Apache-2.0"]));
+  assert.ok(!licenseAllowed("(GPL-3.0 OR AGPL-3.0) AND MIT", ["MIT"]));
+  assert.ok(licenseAllowed("GPL-3.0 AND AGPL-3.0 OR MIT", ["MIT"]), "AND binds tighter than OR");
+  assert.ok(!licenseAllowed("", ["MIT"]));
+  assert.equal(normaliseLicense("Apache-2.0 AND GPL-3.0-only"), "Apache-2.0 AND GPL-3.0-only");
+  assert.equal(normaliseLicense("(MIT OR Apache-2.0)"), "(MIT OR Apache-2.0)");
   assert.ok(!licenseAllowed("GPL-3.0-only", ["MIT"]));
   assert.ok(!licenseAllowed("unknown", ["MIT"]));
 });
@@ -74,4 +82,19 @@ test("the report names every package and the places to watch; recording keeps no
   assert.equal(next.packages.find((p) => p.name === "gamma").known, "9.1.0");
   assert.equal(next.packages.find((p) => p.name === "beta").constraint, "pinned by gamma");
   assert.equal(needsAttention(rows).map((r) => r.name).join(), "gamma");
+});
+
+test("adding one package records only that package and keeps pending upgrades visible", async () => {
+  const rows = await checkStack(stack, fake({
+    "pypi.org/pypi/alpha": { info: { version: "2.0.0", license_expression: "MIT" } },
+    "pypi.org/pypi/beta": { info: { version: "0.4.0", license_expression: "MIT" } },
+    "registry.npmjs.org/gamma": { version: "9.0.0", license: "MIT" },
+    "pypi.org/pypi/delta": { info: { version: "1.0.0", license_expression: "MIT" } },
+  }));
+  const next = recordVersions({ ...stack, checked: "2026-01-01" }, rows, "2026-11-08", ["alpha"]);
+  assert.equal(next.packages.find((p) => p.name === "alpha").known, "2.0.0");
+  assert.equal(next.packages.find((p) => p.name === "gamma").known, "9.0.0");
+  assert.equal(next.checked, "2026-01-01", "the checked date does not move on --add");
+  const unchanged = recordVersions({ ...stack, checked: "x" }, [{ name: "alpha", latest: "5.0.0" }], "d", ["gamma"]);
+  assert.equal(unchanged.packages.find((p) => p.name === "alpha").known, "1.2.3");
 });

@@ -4,6 +4,7 @@ from app import memory
 from app.a2a_main import create_executor
 from app.rag import MAX_RESULTS, format_passages, make_retrieve_tool
 from app.settings import Settings, SettingsError
+from tests import DEV
 
 
 def test_local_memory_uses_no_session_manager(settings: Settings):
@@ -18,7 +19,7 @@ def test_agentcore_memory_builds_a_session_manager_for_the_session(monkeypatch):
             seen["config"], seen["region"] = config, region_name
 
     monkeypatch.setattr(memory, "AgentCoreMemorySessionManager", FakeManager)
-    settings = Settings.from_env({"MEMORY_BACKEND": "agentcore", "MEMORY_ID": "mem-1", "AWS_REGION": "eu-west-1"})
+    settings = Settings.from_env(DEV | {"MEMORY_BACKEND": "agentcore", "MEMORY_ID": "mem-1", "AWS_REGION": "eu-west-1"})
     assert isinstance(memory.session_manager_for(settings, "s1", "u1"), FakeManager)
     assert (seen["config"].memory_id, seen["config"].session_id, seen["config"].actor_id) == ("mem-1", "s1", "u1")
     assert seen["region"] == "eu-west-1"
@@ -37,14 +38,16 @@ def test_agentcore_memory_builds_a_session_manager_for_the_session(monkeypatch):
 )
 def test_unsafe_or_incomplete_settings_are_refused(env):
     with pytest.raises(SettingsError):
-        Settings.from_env(env)
+        Settings.from_env(DEV | env)
 
 
 def test_default_ports_follow_the_protocol():
-    assert Settings.from_env({}).port == 8080
-    assert Settings.from_env({"AGENT_PROTOCOL": "a2a"}).port == 9000
-    assert Settings.from_env({"AGENT_MCP_URLS": "http://localhost:8100/mcp"}).mcp_urls == ("http://localhost:8100/mcp",)
-    assert Settings.from_env({"AGENT_MCP_URLS": "http://tools:8000/mcp"}).mcp_urls == ("http://tools:8000/mcp",)
+    assert Settings.from_env(DEV).port == 8080
+    assert Settings.from_env(DEV | {"AGENT_PROTOCOL": "a2a"}).port == 9000
+    assert Settings.from_env(DEV | {"AGENT_MCP_URLS": "http://localhost:8100/mcp"}).mcp_urls == (
+        "http://localhost:8100/mcp",
+    )
+    assert Settings.from_env(DEV | {"AGENT_MCP_URLS": "http://tools:8000/mcp"}).mcp_urls == ("http://tools:8000/mcp",)
 
 
 def test_passages_are_delimited_bounded_and_marked_untrusted():

@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Protocol
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.agent_client import AgentError, runtime_session_id
+from app.agent_client import AgentError, post_json, runtime_session_id
 
 if TYPE_CHECKING:
     import httpx2
@@ -97,7 +97,7 @@ class HttpWhatsAppSender:
     async def send(self, to: str, text: str) -> None:
         """Send one text message; raise ``AgentError`` on a non-200 answer."""
         body = {"messaging_product": "whatsapp", "to": to, "type": "text", "text": {"body": text[:MAX_TEXT]}}
-        response = await self._http.post(self._url, json=body, headers=self._headers, timeout=15)
+        response = await post_json(self._http, self._url, "whatsapp", json=body, headers=self._headers, timeout=15)
         if response.status_code != HTTP_OK:
             raise AgentError(f"whatsapp send answered {response.status_code}")
 

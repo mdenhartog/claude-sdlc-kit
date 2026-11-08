@@ -118,6 +118,13 @@ spec:
         - namespaceSelector: {}
       ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
     - ports: [{ port: 443 }]
+    {{- range .Values.networkPolicy.extraEgressPorts }}
+    - ports: [{ port: {{ . }} }]
+    {{- end }}
+    {{- if .Values.networkPolicy.allowToSameNamespace }}
+    - to:
+        - podSelector: {}
+    {{- end }}
 {{- end }}
 {{- if .Values.ingress.enabled }}
 ---

@@ -12,22 +12,39 @@ export function bumpKind(known, latest) {
   return z > c ? "patch" : "same";
 }
 
-/** Normalises the licence text of a registry entry to an SPDX-like id when it is one of the usual ones. */
+/** Normalises a short licence name (a classifier or one SPDX id) to an SPDX-like id; an expression is left exactly as written. */
 export function normaliseLicense(raw) {
   const text = String(raw ?? "").trim();
   if (!text) return "unknown";
+  if (/\s(?:AND|OR|WITH)\s/.test(text)) return text; // an SPDX expression: never collapse it to its first licence
   const map = [
-    [/^mit\b|mit license/i, "MIT"], [/apache/i, "Apache-2.0"],
-    [/bsd[- ]?3|3-clause|new bsd/i, "BSD-3-Clause"], [/bsd[- ]?2|2-clause/i, "BSD-2-Clause"], [/^bsd\b/i, "BSD-3-Clause"],
-    [/^isc\b/i, "ISC"], [/mpl[- ]?2/i, "MPL-2.0"], [/psf|python software foundation/i, "PSF-2.0"], [/unlicense/i, "Unlicense"],
+    [/^mit\b/i, "MIT"], [/^apache/i, "Apache-2.0"],
+    [/^bsd[- ]?3|^3-clause|^new bsd/i, "BSD-3-Clause"], [/^bsd[- ]?2|^2-clause/i, "BSD-2-Clause"], [/^bsd\b/i, "BSD-3-Clause"],
+    [/^isc\b/i, "ISC"], [/^mpl[- ]?2/i, "MPL-2.0"], [/^psf|^python software foundation/i, "PSF-2.0"], [/^unlicense/i, "Unlicense"],
   ];
   const hit = map.find(([pattern]) => pattern.test(text));
   return hit ? hit[1] : text.length > 40 ? "unknown" : text;
 }
 
-/** True when every alternative of an SPDX expression that we recognise is allowed ("MIT OR Apache-2.0" needs one). */
+/** Evaluates an SPDX expression: AND needs every operand allowed, OR needs one, AND binds tighter than OR. Unknown text is not allowed. */
 export function licenseAllowed(license, allowed) {
-  return String(license).split(/\s+(?:OR|AND)\s+|[()]/).map((part) => part.trim()).filter(Boolean).some((part) => allowed.includes(part));
+  const tokens = String(license).replace(/[()]/g, " $& ").split(/\s+/).filter(Boolean);
+  let i = 0;
+  const operator = (word) => tokens[i]?.toUpperCase() === word;
+  const atom = () => {
+    if (tokens[i] === "(") {
+      i += 1;
+      const inner = either();
+      if (tokens[i] === ")") i += 1;
+      return inner;
+    }
+    const id = tokens[i++];
+    return id !== undefined && allowed.includes(id);
+  };
+  const both = () => { let ok = atom(); while (operator("AND")) { i += 1; const next = atom(); ok = ok && next; } return ok; };
+  function either() { let ok = both(); while (operator("OR")) { i += 1; const next = both(); ok = ok || next; } return ok; }
+  const result = either();
+  return i === tokens.length && result;
 }
 
 async function fromPypi(name, fetchJson) {
@@ -68,8 +85,8 @@ export function renderReport(rows, stack) {
   return `${lines.join("\n")}\n\nPlaces to read for changes that no package shows:\n${watch.join("\n")}\n`;
 }
 
-/** Records the checked versions in the stack file (never touches constraints or notes). */
-export function recordVersions(stack, rows, today) {
-  const latest = new Map(rows.filter((r) => r.latest).map((r) => [r.name, r.latest]));
-  return { ...stack, checked: today, packages: stack.packages.map((p) => ({ ...p, known: latest.get(p.name) ?? p.known })) };
+/** Records the checked versions (never touches constraints or notes). With `only`, just those packages are recorded, so a pending upgrade of another package stays visible. */
+export function recordVersions(stack, rows, today, only = null) {
+  const latest = new Map(rows.filter((r) => r.latest && (!only || only.includes(r.name))).map((r) => [r.name, r.latest]));
+  return { ...stack, checked: only ? stack.checked : today, packages: stack.packages.map((p) => ({ ...p, known: latest.get(p.name) ?? p.known })) };
 }

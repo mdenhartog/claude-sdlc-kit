@@ -138,3 +138,30 @@ def test_channels_are_not_hosted_on_agentcore(tmp_path: Path):
         encoding="utf-8",
     )
     assert [c.name for c in load_components(registry)] == ["a"]
+
+
+def test_agents_can_call_the_mcp_servers_of_the_stack_with_sigv4(template: Template):
+    template.has_resource_properties(
+        "AWS::BedrockAgentCore::Runtime",
+        {
+            "EnvironmentVariables": Match.object_like(
+                {"AGENT_AUTH_MODE": "platform", "AGENT_MCP_RUNTIME_ARNS": Match.any_value()}
+            )
+        },
+    )
+    statements = [
+        statement
+        for policy in template.find_resources("AWS::IAM::Policy").values()
+        for statement in policy["Properties"]["PolicyDocument"]["Statement"]
+        if statement["Action"] == "bedrock-agentcore:InvokeAgentRuntime"
+    ]
+    assert statements, "the agent role may invoke the MCP runtimes"
+    assert all(
+        statement["Effect"] == "Allow" and "*" not in str(statement["Resource"]).replace("/runtime-endpoint/*", "")
+        for statement in statements
+    )
+
+
+def test_without_mcp_servers_agents_get_no_invoke_permission(root: Path):
+    template = synth(root, [Component("assistant", "agent", "agents/assistant", "HTTP", True, "iam")])
+    assert "bedrock-agentcore:InvokeAgentRuntime" not in str(template.to_json())

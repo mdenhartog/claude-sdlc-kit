@@ -2,7 +2,6 @@
 name: update-stack
 description: Check the libraries and AWS services behind the kit's templates and guardrails against their latest releases, prove the templates still work with them, and rebuild the guardrails that changed.
 argument-hint: "[package or guardrail; empty = everything]"
-disable-model-invocation: true
 ---
 Run the skill `stack-upgrade` for: $ARGUMENTS
 

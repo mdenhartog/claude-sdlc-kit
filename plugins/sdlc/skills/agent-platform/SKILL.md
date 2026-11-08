@@ -32,13 +32,14 @@ The same container runs everywhere; the platform is a deployment decision, not a
 Also decided and recorded: **RAG store** (`guardrail-rag`: pgvector in the project's PostgreSQL, or a Bedrock Knowledge Base on S3 Vectors / OpenSearch Serverless / Aurora), **channels** (Telegram, WhatsApp), **inbound auth** per runtime (IAM or JWT), **region and data residency**, **model(s) and Guardrails for Bedrock**. Ask with the decision gate; recommendation first.
 
 ## 2. Create the project or add components
-- New project: `node scripts/new-project.mjs --name "<Name>" --agents --platform self|aws|hybrid --channels telegram,whatsapp` (starter MCP server `tools`, agent `assistant`, optional gateway `chat-gateway`, the chart, and for aws/hybrid the CDK app; guardrails and ADR-0005 are added).
+- New project: `node scripts/new-project.mjs --name "<Name>" --agents --platform self|aws|hybrid --channels telegram,whatsapp` (a starter MCP server called `tools`, an agent called `assistant`, optional gateway `chat-gateway`, the chart, and for aws/hybrid the CDK app; guardrails and ADR-0005 are added).
 - Existing project: `/sdlc:component <mcp-server|agent|channel|aws|chart> <name>` (runs `scripts/add-component.mjs`). Libraries are added **without version pins**, so uv resolves the latest compatible releases; the lockfile makes the build reproducible.
 - A component is only a skeleton with passing tests. **What it should do** goes through the normal flow: `/sdlc:feature` (intent, spec, threat model, design, units, TDD). Replace the example tools test-first.
 
 ## 3. Build rules per component (load the guardrail when you touch the code)
 - MCP server: `guardrail-mcp-server` · agent: `guardrail-strands-agents`, `guardrail-agent-memory`, `guardrail-rag`, `guardrail-llm` · agent to agent: `guardrail-a2a` · channel: `guardrail-telegram`, `guardrail-whatsapp`, `guardrail-webhooks` · AWS: `guardrail-aws-agentcore`, `guardrail-bedrock`, `guardrail-aws-cdk`.
-- **Agent to agent**: expose with `--protocol a2a` (Agent Card at `/.well-known/agent-card.json`, signed per `guardrail-a2a`); call another agent through a tool that uses the A2A client, treating its output as untrusted. **Agent to tools**: `AGENT_MCP_URLS` (https, bearer token or platform auth). Remote agents and MCP servers are trust boundaries in the threat model.
+- **Agent to agent**: expose with `--protocol a2a` (Agent Card at `/.well-known/agent-card.json`, signed per `guardrail-a2a`); call another agent through a tool that uses the A2A client, treating its output as untrusted. **Agent to tools**: `AGENT_MCP_URLS` for servers you host (https, or http inside the cluster) with `AGENT_MCP_TOKEN`; for MCP servers on AgentCore `AGENT_MCP_RUNTIME_ARNS` (SigV4, set by the CDK app). Remote agents and MCP servers are trust boundaries in the threat model.
+- **Who may call an agent**: `AGENT_AUTH_MODE=token` (default; bearer token `AGENT_AUTH_TOKEN`, 32+ characters, which the scaffolder generates into `.env`) when self-hosted, `platform` on AgentCore. The channel gateway sends the same value as `AGENT_TOKEN`. An agent without a token refuses to start.
 - **Memory**: `MEMORY_BACKEND=local|agentcore`; the actor id comes from the gateway or identity, never from the prompt.
 - **Channels**: allow-list first (a gateway refuses to start without one); webhook secrets in the secret store; one session per chat.
 
@@ -46,7 +47,7 @@ Also decided and recorded: **RAG store** (`guardrail-rag`: pgvector in the proje
 | Target | How |
 |---|---|
 | Local, Docker Desktop | `docker compose --profile components up <name>` (every component has a `compose.yaml`, included by the root `compose.yaml`); tests: `node scripts/components.mjs check` |
-| Kubernetes | `helm upgrade --install <name> deploy/charts/component -f deploy/envs/<env>/<name>.yaml` (image, port, env, `envFromSecret`; ingress for gateways; IRSA annotation for AWS access); GitOps through the project's Argo CD flow (`guardrail-helm`) |
+| Kubernetes | `helm upgrade --install <name> deploy/charts/component -f deploy/envs/<env>/<name>.yaml` (image, port, env, `envFromSecret`; ingress for gateways; IRSA annotation for AWS access; the network policy lets components call each other inside the namespace and use port 443 outbound, more ports through `networkPolicy.extraEgressPorts`); GitOps through the project's Argo CD flow (`guardrail-helm`) |
 | AWS AgentCore | `cd deploy/aws && uv run cdk deploy [-c rag=true]`; `/sdlc:aws deploy` walks through bootstrap, diff and sandbox first; production only through `/sdlc:release` with the owner's approval |
 Telegram and WhatsApp need a public HTTPS URL: the gateway runs behind an ingress (Kubernetes), or a tunnel during development; register the webhook as described in `channels/<name>/README.md`.
 

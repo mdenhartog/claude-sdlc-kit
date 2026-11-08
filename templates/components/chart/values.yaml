@@ -23,4 +23,6 @@ networkPolicy:
   enabled: true
   allowFromSameNamespace: true   # other components of this project may call this one
   allowFromIngress: false        # set true for channel gateways
+  allowToSameNamespace: true     # this component may call other components of the project (agent -> MCP server, gateway -> agent)
+  extraEgressPorts: []           # more outbound ports than 443, for example a database: [5432]
 podDisruptionBudget: { minAvailable: 1 }

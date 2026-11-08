@@ -2,7 +2,6 @@
 name: gxp
 description: Start or continue the GAMP 5 validation track for a feature — GxP impact, URS, risk assessment, test scenarios, automated evidence runs.
 argument-hint: "<feature>"
-disable-model-invocation: true
 ---
 Run the skill `gamp5-validation` for the feature: $ARGUMENTS
 

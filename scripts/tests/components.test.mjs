@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { INFRA, KINDS, includeInCompose, nextPort, placeholdersFor, readRegistry, renderTemplate, validateName, writeRegistry } from "../lib/components.mjs";
+import { INFRA, KINDS, declareDependencies, includeInCompose, nextPort, placeholdersFor, readRegistry, renderTemplate, validateName, writeRegistry } from "../lib/components.mjs";
 
 const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tmp = () => mkdtempSync(join(tmpdir(), "kit-components-"));
@@ -82,4 +82,17 @@ test("the components script of generated projects lists the registry", () => {
     const out = readFileSync(join(kitRoot, "templates", "project", "scripts", "components.mjs"), "utf8");
     assert.match(out, /node scripts\/components\.mjs list/);
   } finally { rmSync(project, { recursive: true, force: true }); }
+});
+
+test("without uv the packages are declared in pyproject.toml so the next lock resolves them", () => {
+  const dir = tmp();
+  try {
+    const target = join(dir, "agent");
+    renderTemplate({ kitRoot, template: "agent", target, placeholders: placeholdersFor({ name: "demo-one", projectSlug: "shop", port: 8200 }) });
+    assert.match(readFileSync(join(target, "pyproject.toml"), "utf8"), /^dependencies = \[\]$/m);
+    declareDependencies(target, KINDS.agent);
+    const text = readFileSync(join(target, "pyproject.toml"), "utf8");
+    assert.match(text, /^dependencies = \["bedrock-agentcore\[strands-agents,a2a\]", "strands-agents", "httpx", "uvicorn", "pydantic"\]$/m);
+    assert.match(text, /^dev = \["pytest", /m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

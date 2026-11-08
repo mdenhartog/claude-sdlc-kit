@@ -2,7 +2,6 @@
 name: feature
 description: Start or continue a feature through the full SDLC (spec → threat model → design → optional prototype → units → TDD → challenge → verify → PR).
 argument-hint: "<feature name or short description>"
-disable-model-invocation: true
 ---
 Take the feature "$ARGUMENTS" through the process with the skill `sdlc-flow`.
 

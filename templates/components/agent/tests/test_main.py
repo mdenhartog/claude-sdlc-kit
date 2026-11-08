@@ -4,6 +4,7 @@ from app.agent import build_agent
 from app.main import create_app
 from app.memory import AgentPool
 from app.settings import Settings
+from tests import DEV
 
 from .fakes import ScriptedModel
 
@@ -42,5 +43,5 @@ def test_invalid_requests_are_refused(settings: Settings):
 
 
 def test_too_long_prompts_are_refused(settings: Settings):
-    small = Settings.from_env({"AGENT_MAX_PROMPT_CHARS": "5"})
+    small = Settings.from_env(DEV | {"AGENT_MAX_PROMPT_CHARS": "5"})
     assert client_for(small).post("/invocations", json={"prompt": "123456"}).status_code == 413
