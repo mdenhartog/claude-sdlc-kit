@@ -1,8 +1,9 @@
 ---
+name: bugs
 description: Phase 10 (Learn) bug agent — find bugs in the released version, register them, reproduce them as a failing test and fix them through Define, Design, Build and Ship up to a pull request.
 argument-hint: "[watch | triage | fix SIG-nnn | status; empty = a full sweep]"
+disable-model-invocation: true
 ---
-
 Run the skill `bug-loop` (agent `bug-agent`) for: $ARGUMENTS
 
 Read `setup.bugAgent` in `.sdlc/project.json` first. Mode `off`: say so and stop.

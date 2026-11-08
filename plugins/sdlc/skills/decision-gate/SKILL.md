@@ -32,7 +32,7 @@ description: >
 | design-process | prototype, mock-up, clickable demo, share a design | no prototype / prototype in Claude Desktop (route A) / prototype built by Claude Code (route B) | skill `clickable-prototype` |
 | api-style | integration, connect, API, other application, webhook, event, gRPC, agent-to-agent, A2A, delegate to an agent | via `api-integration` (REST+OpenAPI / gRPC / events+AsyncAPI / webhooks / A2A) + auth (client credentials / mTLS / HMAC) | guardrail-openapi / -grpc / -async-events / -webhooks / -a2a + guardrail-api-client |
 | source-control | repository, GitHub, Bitbucket, pipelines, pull request | GitHub (Actions) / Bitbucket Cloud (Pipelines) / Bitbucket Data Center (Bamboo or Jenkins) — via `project-setup` | CI and release templates, `git-workflow` |
-| model-routing | tokens, cost, local model, Ollama, offline, cheaper model | routing only / + local Ollama session for light tasks / + LiteLLM gateway (hybrid) | skill `model-routing`, `scripts/claude-local.ps1` |
+| model-routing | tokens, cost, local model, Ollama, offline, cheaper model | routing only / + local Ollama session for light tasks / + LiteLLM gateway (hybrid) | skill `model-routing`, `scripts/claude-local.mjs` |
 | hosting | production, cluster, cloud | AKS / EKS / GKE / on-prem K8s | guardrail-kubernetes, -helm |
 | gitops | deploy, release | Argo CD (recommended) / Flux | guardrail-kubernetes |
 | registry | image, container | GHCR / ACR / ECR / Harbor | guardrail-docker |

@@ -15,7 +15,7 @@ const read = (...parts) => readFileSync(path.join(...parts), "utf8");
 const PROCESS_SKILLS = [
   "sdlc-flow", "spec-decomposition", "threat-model", "secure-by-design", "rebuild-not-patch", "cleanup-gate",
   "adversarial-review", "decision-gate", "identity-architecture", "mobile-target", "api-integration",
-  "clickable-prototype", "gamp5-validation", "project-setup", "control-room", "production-signals", "bug-loop", "agent-platform", "stack-upgrade", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
+  "clickable-prototype", "gamp5-validation", "project-setup", "control-room", "production-signals", "bug-loop", "agent-platform", "stack-upgrade", "intent", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
 ];
 
 function unquote(value) {
@@ -71,9 +71,14 @@ export function table(text, firstHeader) {
   return data.map((cells) => Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ""])));
 }
 
-const skillDirs = readdirSync(path.join(PLUGIN, "skills")).filter((d) => existsSync(path.join(PLUGIN, "skills", d, "SKILL.md")));
-const skills = skillDirs.map((dir) => {
-  const fm = frontmatter(read(PLUGIN, "skills", dir, "SKILL.md"));
+// Skills and commands are the same thing in Claude Code: a skill with disable-model-invocation (only the user calls it) or an
+// argument-hint is a command (/sdlc:<name>); the rest are skills Claude loads on its own. A skill can be both (control-room, intent).
+const skillFiles = readdirSync(path.join(PLUGIN, "skills")).filter((d) => existsSync(path.join(PLUGIN, "skills", d, "SKILL.md"))).map((dir) => {
+  const text = read(PLUGIN, "skills", dir, "SKILL.md");
+  return { dir, text, fm: frontmatter(text) };
+});
+const userOnly = (s) => s.fm["disable-model-invocation"] === "true";
+const skills = skillFiles.filter((s) => !userOnly(s)).map(({ dir, fm }) => {
   const kind = PROCESS_SKILLS.includes(dir) ? "process" : dir.startsWith("guardrail-") ? "guardrail" : "supporting";
   return { name: String(fm.name ?? dir), dir, kind, description: String(fm.description ?? "") };
 });
@@ -84,15 +89,22 @@ const agents = readdirSync(path.join(PLUGIN, "agents")).filter((f) => f.endsWith
   return { name: String(fm.name), description: String(fm.description ?? ""), model: String(fm.model ?? ""), tools: Array.isArray(fm.tools) ? fm.tools : [], body: body(text) };
 });
 
-const commands = readdirSync(path.join(PLUGIN, "commands")).filter((f) => f.endsWith(".md")).map((file) => {
-  const text = read(PLUGIN, "commands", file);
-  const fm = frontmatter(text);
-  return { name: `/sdlc:${file.replace(/\.md$/, "")}`, description: String(fm.description ?? ""), argumentHint: String(fm["argument-hint"] ?? ""), body: body(text) };
-});
+/** The part of a command skill that tells the user what the command does: the "Modes" section when there is one. */
+function commandBody(text) {
+  const content = body(text);
+  const start = content.indexOf("## Modes (");
+  if (start < 0) return content;
+  const next = content.indexOf("\n## ", start + 5);
+  return content.slice(start, next < 0 ? undefined : next).trim();
+}
+const commands = skillFiles.filter((s) => userOnly(s) || s.fm["argument-hint"]).map(({ dir, text, fm }) => ({
+  name: `/sdlc:${dir}`, description: String(fm.description ?? ""), argumentHint: String(fm["argument-hint"] ?? ""), body: commandBody(text),
+})).sort((x, y) => x.name.localeCompare(y.name));
 
 const flow = read(PLUGIN, "skills", "sdlc-flow", "SKILL.md");
 const gamp = read(PLUGIN, "skills", "gamp5-validation", "SKILL.md");
 const guides = await import(pathToFileURL(path.join(MANUAL, "guides.mjs")).href);
+const scriptDocs = await import(pathToFileURL(path.join(MANUAL, "scripts.mjs")).href);
 let commit = "";
 try { commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(); } catch { /* not a git checkout */ }
 
@@ -113,6 +125,8 @@ const data = {
   setupQuestions: table(read(PLUGIN, "skills", "project-setup", "SKILL.md"), "# | Question"),
   principles: guides.principles, guides: guides.guides, finder: guides.finder,
   firstApp: markdownToHtml(read(ROOT, "docs", "GETTING-STARTED.md"), { dropTitle: true }),
+  firstAgent: markdownToHtml(read(ROOT, "docs", "GETTING-STARTED-AGENTS.md"), { dropTitle: true }),
+  createProject: scriptDocs.createProject, scripts: scriptDocs.scripts,
   troubleshooting: guides.troubleshooting, faq: guides.faq, externalTools: guides.externalTools,
 };
 

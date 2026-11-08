@@ -1,8 +1,9 @@
 ---
+name: aws
 description: Deploy agents and MCP servers to Amazon Bedrock AgentCore, enable Bedrock RAG, publish to the AWS Agent Registry, or smoke-test a deployed runtime. Sandbox first; production only through /sdlc:release.
 argument-hint: "<status | deploy [rag] | smoke <component> | registry [component]>"
+disable-model-invocation: true
 ---
-
 Use the skills `agent-platform` and the guardrails `guardrail-aws-agentcore`, `guardrail-bedrock`, `guardrail-aws-cdk` for: $ARGUMENTS
 
 First read the platform ADR (`agent-platform`) and `deploy/aws`; if the CDK app is missing, run `/sdlc:component aws`. Check which AWS account and region the CLI points at (`aws sts get-caller-identity`) and **say it to the user before any change**; a production account is refused here (production goes through `/sdlc:release`).

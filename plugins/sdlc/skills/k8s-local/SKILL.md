@@ -1,7 +1,8 @@
 ---
+name: k8s-local
 description: Test the Helm chart locally on a kind cluster with Traefik ingress and cert-manager (self-signed), then run smoke and Playwright tests against it.
+disable-model-invocation: true
 ---
-
 Let the `platform-engineer` test the chart locally:
 
 1. Check that `kind`, `kubectl` and `helm` are present; otherwise give the install command and stop.

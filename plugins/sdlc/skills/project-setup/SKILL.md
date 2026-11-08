@@ -41,7 +41,7 @@ Ask also: the Jira project key(s) / Confluence space / Claude Docs folder, and w
 | **GitHub** (default) | GitHub Actions (`.github/workflows/ci.yml`, `release.yml`) | PR template, branch protection, merge queue, required checks | release-please + GHCR, cosign keyless | the kit's marketplace lives on GitHub |
 | **Bitbucket Cloud** | Bitbucket Pipelines (`bitbucket-pipelines.yml` from `templates/optional/bitbucket`) | branch restrictions on `main` (no direct push, PR required), merge checks (min. approvals, passing builds, no open tasks), squash merge as default strategy; PR description template via repository settings | `release` custom pipeline: `commit-and-tag-version` (conventional commits → version + CHANGELOG + tag), image push to the chosen registry, cosign with a key from secured repository variables | Renovate supports Bitbucket; secrets as *secured* repository/deployment variables |
 | **Bitbucket Data Center** | Bitbucket Pipelines is not available — use Bamboo or Jenkins; the kit's pipeline steps are the reference to port | branch permissions + merge checks (required builds and approvers) | same release steps in the chosen CI | Jira links via the Jira integration |
-Scaffolder: `-GitHost github | bitbucket`. The chosen host also decides how the plugin marketplace is reached (`extraKnownMarketplaces` `github` source, or `git` source with the Bitbucket URL when the kit is mirrored there). Commit conventions, worktrees, hooks (`git-guard`) and the TDD flow are host-independent.
+Scaffolder: `--git-host github|bitbucket`. The chosen host also decides how the plugin marketplace is reached (`extraKnownMarketplaces` `github` source, or `git` source with the Bitbucket URL when the kit is mirrored there). Commit conventions, worktrees, hooks (`git-guard`) and the TDD flow are host-independent.
 
 ## Round 2 — Data and knowledge (decision area `database`, `knowledge`)
 | Need | Options (recommended first) | Guardrail |
@@ -58,7 +58,7 @@ Prefer extensions of the one Postgres (pgvector, TimescaleDB) until scale or iso
 GAMP 5 decides whether functions may be executed in production at all, so it is never skipped or deferred:
 1. Does the system create, change or use GxP records or support GxP decisions? (yes / no / partly — which functions)
 2. If yes or partly: GAMP software category (3 / 4 / 5), 21 CFR Part 11 and/or EU Annex 11 applicable, who the QA approver is.
-3. Consequence: yes/partly ⇒ the GAMP 5 track (`gamp5-validation`) is switched on for those functions, `validation/` is added (scaffolder `-Gxp` or `templates/optional/gxp`), and the production gate requires the QA-approved validation package. No ⇒ recorded as an ADR with the reason; it is asked again when a spec touches GxP triggers.
+3. Consequence: yes/partly ⇒ the GAMP 5 track (`gamp5-validation`) is switched on for those functions, `validation/` is added (scaffolder `--gxp` or `templates/optional/gxp`), and the production gate requires the QA-approved validation package. No ⇒ recorded as an ADR with the reason; it is asked again when a spec touches GxP triggers.
 
 ## Round 4 — Platform choices
 Mobile target (`mobile-target`), login and identity (`identity-architecture`), design process — Claude Design prototype yes/no (`clickable-prototype`), hosting/GitOps (`guardrail-kubernetes`). Ask only what is relevant now; the rest may be `deferred` (the decision gate asks again when a spec needs it).
@@ -106,8 +106,8 @@ Ask only when the project will contain agents (skill `agent-platform`). Platform
 | 13b | Production signals for phase 10: which monitoring, error tracking, feedback/support and eval sources; schedule of continuous evals | Sentry/Grafana if present, synthetic journeys daily | ADR `observability`, `production-signals` sources |
 | 13c | Models and token budget: automatic model routing (Haiku → Sonnet → Opus with escalation), a local model via Ollama for light tasks (which model), or a hybrid gateway | routing on, no local model | ADR `model-routing`, `.sdlc/project.json` `models` |
 | 13d | Bug agent after a release: off, watch (detect, register and triage only) or fix (also fix up to a pull request); watch window after a release, attempt budget, maximum open fix pull requests | fix, 48 hours, 3 attempts, 3 open fixes (off for a first test without a release) | ADR `bug-agent`, `.sdlc/project.json` `setup.bugAgent` |
-| 14 | Agents: does the project contain agents, MCP servers or chat channels? Platform self / aws / hybrid; channels Telegram and/or WhatsApp; RAG store (pgvector or Bedrock Knowledge Base); AWS region and inbound auth when aws or hybrid | none | ADR `agent-platform`, `rag`, `channels`; scaffolder `--agents --platform --channels`, `.sdlc/components.json` |
 | 13 | Autonomy: where must Claude stop for your approval beyond the fixed gates? | fixed gates only | ADR `process` |
+| 14 | Agents: does the project contain agents, MCP servers or chat channels? Platform self / aws / hybrid; channels Telegram and/or WhatsApp; RAG store (pgvector or Bedrock Knowledge Base); AWS region and inbound auth when aws or hybrid | none | ADR `agent-platform`, `rag`, `channels`; scaffolder `--agents --platform --channels`, `.sdlc/components.json` |
 
 ## Recording the answers
 1. One ADR per decision (`app-memory` format) + index lines.

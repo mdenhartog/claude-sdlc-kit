@@ -1,8 +1,9 @@
 ---
+name: integrate
 description: Connect two applications through an API — contract first, both sides generated and secured, mocks, contract tests and fuzzing, versioning. Styles - REST/JSON, gRPC, events, webhooks.
 argument-hint: "<provider> <consumer> [rest|grpc|events|webhook]"
+disable-model-invocation: true
 ---
-
 Run the skill `api-integration` for: $ARGUMENTS
 
 1. Recall integration ADRs and component entries via `app-memory`; check whether a contract already exists in `contracts/`.

@@ -31,6 +31,8 @@ def test_agentcore_memory_builds_a_session_manager_for_the_session(monkeypatch):
         {"MEMORY_BACKEND": "elsewhere"},
         {"AGENT_PROTOCOL": "soap"},
         {"AGENT_MCP_URLS": "http://tools.example.com/mcp"},
+        {"AGENT_MCP_URLS": "ftp://tools/mcp"},
+        {"AGENT_MCP_URLS": "https:///mcp"},
     ],
 )
 def test_unsafe_or_incomplete_settings_are_refused(env):
@@ -42,6 +44,7 @@ def test_default_ports_follow_the_protocol():
     assert Settings.from_env({}).port == 8080
     assert Settings.from_env({"AGENT_PROTOCOL": "a2a"}).port == 9000
     assert Settings.from_env({"AGENT_MCP_URLS": "http://localhost:8100/mcp"}).mcp_urls == ("http://localhost:8100/mcp",)
+    assert Settings.from_env({"AGENT_MCP_URLS": "http://tools:8000/mcp"}).mcp_urls == ("http://tools:8000/mcp",)
 
 
 def test_passages_are_delimited_bounded_and_marked_untrusted():

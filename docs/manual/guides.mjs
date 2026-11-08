@@ -2,6 +2,8 @@
 // decisions) is read from the kit itself by scripts/build-manual.mjs, so it never goes stale.
 // Text uses a small Markdown subset: `code`, **bold**, [link](url) and "- " lists.
 
+import { platformGuides } from "./guides-platform.mjs";
+
 export const principles = [
   { title: "An agentic lifecycle, not a relay race", body: "The flow is a loop: intent → spec → plan → code + tests → review record → production signal → new intent. Agents do the work with context and skills; executable gates and continuous evals decide; people own intent and approvals." },
   { title: "Spec to small units, test first", body: "Every feature starts as a spec with Given/When/Then criteria, is cut into single-responsibility units and is built red → green → refactor. The TDD-guard hook blocks production code without a test." },
@@ -9,10 +11,13 @@ export const principles = [
   { title: "Challenged from several sides", body: "A round table of independent reviewers for specs and designs, red vs blue for code. A moderator merges the findings into one decision you approve." },
   { title: "Rebuild, don't patch", body: "When a contract changes, the unit is rebuilt from a new spec and new tests and the old one is deleted — no flags, no bolted-on parameters." },
   { title: "Decisions pop up and are remembered", body: "Open choices stop at the decision gate and become ADRs in `docs/memory/`. Only the relevant memory items are loaded per task." },
+  { title: "Agents on any platform", body: "Agents, MCP servers, Telegram/WhatsApp gateways, memory and RAG are small tested components. The same container runs on Docker Desktop, Kubernetes and AWS Bedrock AgentCore; the platform is an ADR, not a code change." },
+  { title: "Always current", body: "Components are created with the latest compatible library versions and moved forward with one command; the kit tracks the libraries behind its templates and follows them with `/sdlc:update-stack`." },
   { title: "Evidence when it matters", body: "For GxP functions the GAMP 5 track turns every scenario run into audit-ready evidence; people review and sign in the QMS." },
 ];
 
 export const guides = [
+  ...platformGuides,
   {
     id: "existing-project",
     title: "Adopting the kit in an existing codebase",
@@ -30,6 +35,7 @@ export const guides = [
     title: "Your first feature, step by step",
     summary: "What happens in every phase and what you are asked to do.",
     steps: [
+      { title: "0 · Intent", body: "`/sdlc:intent`: you say what you want and why in your own words; Claude asks for what is missing and never rewrites it. You confirm `docs/intent/INT-nnn-<slug>.md`." },
       { title: "1 · Spec", body: "Claude brainstorms with you (superpowers:brainstorming) and the product-owner agent sharpens scope and criteria. You approve `docs/specs/<feature>.md`." },
       { title: "2 · Threat model + UX", body: "STRIDE threat model, the decision gate for open choices (login? data classes?), and a round table: security-architect, ux-critic, product-owner and qa-strategist review independently; the moderator synthesises. You approve." },
       { title: "3 · Design", body: "The architect writes contracts and ADRs with an archify diagram; the ui-designer picks a design system with ui-ux-pro-max on the first feature and turns it into tokens." },
@@ -39,7 +45,8 @@ export const guides = [
       { title: "6 · Challenge", body: "Red vs blue: red-team, code-reviewer and security-reviewer attack; every finding becomes a failing test first. Max three rounds, no open Critical/High." },
       { title: "7 · Verify", body: "`/sdlc:verify` runs everything for real: tests, coverage, linters, scans, audit, cleanup gate, Playwright on mobile/tablet/desktop with axe, Maestro on mobile, GAMP 5 runs." },
       { title: "8 · PR", body: "Conventional commits, PR template with threat-model delta and test evidence, preview environment, merge queue, squash merge — you merge." },
-      { title: "9 · Release", body: "release-please, signed images with SBOM, GitOps PR to staging, ZAP and black-box pentest, then production only after your explicit approval." },
+      { title: "9 · Release", body: "release-please, signed images with SBOM, GitOps PR to staging (9a: ZAP and black-box pentest), then production (9b) only after your explicit approval." },
+      { title: "10 · Learn", body: "Production signals become new intents; the bug agent watches the release, registers bugs, reproduces them as failing tests and prepares fixes through the same phases (see *Let the bug agent watch a release*)." },
     ],
   },
   {
@@ -70,7 +77,7 @@ export const guides = [
     title: "GAMP 5 validation for GxP functions",
     summary: "Requirements, risk, scenarios, automated evidence and an audit-ready package.",
     steps: [
-      { title: "Enable it", body: "Scaffold with `-Gxp`, or copy `templates/optional/gxp` into an existing project. Fill in `validation/system.yaml` (intended use, GAMP category, Part 11 / Annex 11)." },
+      { title: "Enable it", body: "Scaffold with `--gxp`, or copy `templates/optional/gxp` into an existing project. Fill in `validation/system.yaml` (intended use, GAMP category, Part 11 / Annex 11)." },
       { title: "Requirements and risk", body: "`/sdlc:gxp <feature>` derives `URS-nnn` items from the spec and a risk assessment per requirement (severity × probability × detectability) that sets the test rigour." },
       { title: "Scenarios", body: "Each `validation/scenarios/TS-nnn-*.yaml` holds steps with expected results and data checks — the single source for the automated run and the manual scripts. `pnpm gxp:check` proves coverage and structure." },
       { title: "Automate", body: "Implement each scenario test-first in `apps/web/e2e/gxp/TS-nnn.gxp.spec.ts` with `gxp.step()` and `gxp.check()`; expected values come from the YAML." },
@@ -119,9 +126,11 @@ export const guides = [
     summary: "New languages, frameworks, identity providers or systems.",
     steps: [
       { title: "New guardrail", body: "`/sdlc:add-guardrail <name>` researches current docs and OWASP guidance, writes the guardrail in the fixed format with automatic checks, runs a round table and evals, and registers it in the catalog and `deps-map.json`." },
+      { title: "New component kind", body: "A template in `templates/components/`, a kind in `scripts/lib/components.mjs`, tests, and a step in `scripts/components-smoketest.mjs`; then `/sdlc:aws` or `/sdlc:component` can use it." },
+      { title: "Follow new library releases", body: "`/sdlc:update-stack` (skill stack-upgrade) compares `plugins/sdlc/guardrails/stack.json` with the latest releases, proves the templates still pass and rebuilds changed guardrails. Details: *Keep the libraries and the kit current*." },
       { title: "Automatic detection", body: "The dependency-watch hook notices new dependencies without a guardrail and suggests the command." },
       { title: "Regenerate this manual", body: "After any change to skills, agents, commands or the catalog.", code: "node scripts/build-manual.mjs" },
-      { title: "Prove it still works", body: "Runs the hook tests, scaffolds a fresh project and runs every check on it.", code: "node scripts/smoketest.mjs" },
+      { title: "Prove it still works", body: "Runs the kit's tests, the component smoke test, scaffolds a fresh project and runs every check on it.", code: "node scripts/smoketest.mjs" },
     ],
   },
 ];
@@ -132,6 +141,7 @@ export const finder = [
   { goal: "See context, tools and agents while working", command: "/claude-hud:setup", why: "One-time setup of the Claude HUD status line." },
   { goal: "Start or reconfigure a project (new or existing)", command: "/sdlc:setup", why: "Setup wizard: work tracking, databases, knowledge, platform choices and routing." },
   { goal: "Re-check tooling and guardrails", command: "/sdlc:init", why: "Technical checks: tools, plugins, guardrails, CLAUDE.md, graphify." },
+  { goal: "Write down what I want (an intent) in the standard structure", command: "/sdlc:intent", why: "Next id, the four sections, questions for what is missing; you confirm, Claude never rewrites your words." },
   { goal: "Build a feature or fix a bug", command: "/sdlc:feature", why: "Takes the work through every phase with gates." },
   { goal: "Get a clickable demo before coding", command: "/sdlc:prototype", why: "Design brief + Claude Design artifact + comment hand-off." },
   { goal: "Connect two applications", command: "/sdlc:integrate", why: "Contract first; both sides generated and secured." },
@@ -166,15 +176,22 @@ export const troubleshooting = [
   { q: "pre-commit hooks fail with \"uv: command not found\" on Windows", a: "The kit's hooks call tools directly (no `bash -c`), because `bash` on Windows may be WSL. Re-run the scaffolder's template or copy `.pre-commit-config.yaml` from the kit." },
   { q: "Does the kit work on Linux and macOS?", a: "Yes. All kit scripts are Node (`node scripts/<name>.mjs`) and start tools with argument arrays, never a shell string; hooks are Node too; the project template runs CI on Ubuntu. The smoketest is run on Windows and in a Linux container. On Linux, add your user to the `docker` group so the scaffolder and smoketest can reach Docker without sudo." },
   { q: "`docker compose` or Playwright cannot reach the app from WSL or a dev container", a: "Published ports listen on the Docker host. Run the smoketest with `--host <address>` (for example `host.docker.internal`) when the checks run in a different network namespace than the Docker host." },
+  { q: "`uv add` or tests use the wrong Python environment", a: "A `VIRTUAL_ENV` from another project is set in your shell and uv installs into it. Unset it (`unset VIRTUAL_ENV`, or `$env:VIRTUAL_ENV=$null` in PowerShell) or run uv from the component folder; the kit's scripts always work inside the component's own `.venv`." },
+  { q: "The agent answers `NoCredentialsError` or `AccessDeniedException`", a: "Bedrock needs AWS credentials and model access in the region: set `AWS_PROFILE` (or run `aws sso login`), set `AWS_REGION`, enable the model in the Bedrock console and give the role `bedrock:InvokeModel` on it. On Kubernetes annotate the service account (IRSA or workload identity). To use another provider, change `build_model` in `app/agent.py`." },
+  { q: "A Telegram or WhatsApp webhook answers 401 or 403", a: "401: the secret header (Telegram) or the signature (WhatsApp) does not match; the signature is computed over the raw body with the app secret, so a proxy that rewrites the body breaks it. 403 on the WhatsApp handshake: the verify token differs. Nothing happens: the chat or number is not on the allow-list (it is ignored with a 200 on purpose)." },
+  { q: "The gateway refuses to start", a: "By design, unsafe configuration stops it: a channel without an allow-list, a short webhook secret or verify token, a partly configured channel, or no channel at all. The message names the missing variable." },
+  { q: "AgentCore answers 403 or the container does not start", a: "403: the caller's IAM identity (or JWT) is not allowed for that runtime. Start problems: the image must be `linux/arm64`, listen on `0.0.0.0` on the protocol's port (HTTP 8080, MCP 8000, A2A 9000) and answer `/ping` with a JSON body; the CDK app builds arm64 images for you." },
+  { q: "`components check` fails after `upgrade`", a: "A new major release changed an API. Read the library's migration guide, fix the code test-first, or cap the version with the reason in the component's `pyproject.toml`. Libraries that need different majors of the same package (for example MCP 2 and Strands) must stay in separate components." },
   { q: "A GxP scenario failed — can I re-run it?", a: "Not to obtain a pass: retries are disabled and the failure is a deviation in the package. Fix the cause (script, system or environment), then execute a new run and keep both records." },
 ];
 
 export const faq = [
   { q: "Does Claude sign or approve anything?", a: "No. Claude prepares, executes and packages. Approvals, risk acceptances, merges to production and GxP signatures are always yours or QA's." },
   { q: "Which language are the artefacts in?", a: "English — the kit, the generated projects, docs, ADRs, validation material and commit messages — whatever language you chat in." },
-  { q: "Can I run it headless?", a: "There is a proposal for a Control Room artifact fed by headless Claude Code runs: `docs/proposals/headless-control-room.md`. It is not built yet." },
+  { q: "Can I run it headless?", a: "Yes: the Control Room. A runner on your own machine runs Claude Code on a schedule and every gate becomes a pull request or issue in GitHub that you decide in the GitHub app. See the guide *Run unattended and decide from your phone*." },
   { q: "Which external plugins does it use?", a: "Superpowers (v7.0.1), ui-ux-pro-max (v2.15.0), frontend-design, Expo skills, Claude HUD (v0.13.0), the Playwright MCP and a pinned gstack install — all free and open source; see `THIRD_PARTY.md`." },
   { q: "What is gstack used for, and what not?", a: "Only for idea and plan challenge (`/office-hours`, `/plan-ceo-review`), design (`/design-consultation`, `/design-shotgun`, `/plan-design-review`, `/design-review`) and an extra security voice (`/cso`). Its ship/review/QA skills and its browser rule are not used: Superpowers and the kit's own flow cover those." },
+  { q: "What is the difference between a command and a skill?", a: "None for you. In Claude Code every command is a skill: the ones you call yourself (`/sdlc:setup`, `/sdlc:feature`, `/sdlc:verify`, …) are marked so that only you start them; the others load automatically when their description matches the work. The manual lists the user-called ones under Commands and the rest under Skills." },
   { q: "Why is there no Firecrawl?", a: "By choice. Research during brainstorming uses Claude's built-in web search and fetch." },
 ];
 
@@ -188,5 +205,8 @@ export const externalTools = [
   { name: "Claude HUD", pin: "v0.13.0", role: "Session monitoring in the status line: context, tools, agents, todos", phases: "every session" },
   { name: "Ollama (optional)", pin: "≥ 0.14", role: "Local model for light tasks via its Anthropic-compatible API", phases: "any, light tasks" },
   { name: "Playwright MCP", pin: "exact npm version", role: "Claude drives the real app; screenshots per viewport", phases: "5, 7" },
+  { name: "Strands Agents, bedrock-agentcore (AWS)", pin: "latest (uv.lock)", role: "Agent framework and the AgentCore runtime app, memory integration and A2A helper", phases: "5" },
+  { name: "MCP Python SDK 2.x", pin: "latest (uv.lock)", role: "MCP servers over streamable HTTP", phases: "5" },
+  { name: "AWS CDK (Python)", pin: "latest (uv.lock)", role: "AgentCore Runtime, Memory, Knowledge Base on S3 Vectors; tested with synthesised templates", phases: "3, 9" },
   { name: "archify, graphify", pin: "vendored", role: "Diagrams with validation; code knowledge graph", phases: "3, all" },
 ];

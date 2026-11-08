@@ -1,8 +1,9 @@
 ---
+name: redteam
 description: Run a red-vs-blue round on the current branch or a unit — red-team, security-reviewer and code-reviewer attack in parallel, findings become failing tests, the developer fixes them test-first (max 3 rounds).
 argument-hint: "[unit id or branch; default the current branch]"
+disable-model-invocation: true
 ---
-
 Run part B of the skill `adversarial-review` on: $ARGUMENTS (empty = the current branch)
 
 1. Make sure the local stack is running (`docker compose --profile prod-like up -d`) when dynamic tests are needed.

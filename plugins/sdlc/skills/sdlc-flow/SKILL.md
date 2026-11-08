@@ -23,7 +23,7 @@ You guard the process. You never skip a phase, not even when the change is "smal
 
 | # | Phase | Do | Output | Gate (must be true) |
 |---|---|---|---|---|
-| 0 | Intent | the originator writes what should be built and why, in their own words (Claude helps only to complete the template, never rewrites the intent); production signals from phase 10 also arrive here | `docs/intent/INT-nnn-<slug>.md` | originator confirms it says what they mean |
+| 0 | Intent | the originator writes what should be built and why, in their own words, with `/sdlc:intent` (skill `intent`: standard structure, Claude asks for what is missing and never rewrites the intent); production signals from phase 10 also arrive here | `docs/intent/INT-nnn-<slug>.md` | originator confirms it says what they mean |
 | 1 | Spec | `superpowers:brainstorming` with the user (optionally gstack `/office-hours` first); agent `product-owner` and gstack `/plan-ceo-review` sharpen value, scope and acceptance criteria | `docs/specs/<feature>.md` (frontmatter `intent: INT-nnn`) | user approves; every criterion is Given/When/Then and traces to the intent |
 | 2 | Threat model + UX | skill `threat-model`; `decision-gate` on the spec; round table (`adversarial-review`) with security-architect, ux-critic, product-owner, qa-strategist | `docs/security/<feature>-stride.md`, ADRs | moderator synthesis + user approves; security criteria added to the spec |
 | 3 | Design | agent `architect` (contracts, components, archify diagram); `ui-designer` (design system via gstack `/design-consultation` + ui-ux-pro-max on the first feature, afterwards reuse tokens; `design-tokens-bridge`); gstack `/plan-design-review` joins the round table | ADRs, diagram, screen design | round table + user approves |

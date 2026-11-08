@@ -1,8 +1,9 @@
 ---
+name: release
 description: Phase-9 release — release-please PR, signed image with SBOM, GitOps promotion to staging, ZAP and black-box pentest on staging, GAMP 5 validation package for GxP releases, then production only after explicit approval.
 argument-hint: "[version; default what release-please proposes]"
+disable-model-invocation: true
 ---
-
 Let the `platform-engineer` run phase 9 of `sdlc-flow` for version $ARGUMENTS (empty = what release-please proposes).
 
 1. Check that `main` is green and the release-please PR is right (CHANGELOG, SemVer). Merge only after the user approves.

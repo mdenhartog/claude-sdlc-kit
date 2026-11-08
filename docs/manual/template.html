@@ -198,11 +198,14 @@ dialog.search li small { display: block; color: var(--ink-2); }
   <nav class="side" id="side" aria-label="Sections">
     <div class="group">Start</div>
     <a href="#first-app">Your first app (start here)</a>
+    <a href="#first-agent">Your first agent system</a>
     <a href="#overview">Overview</a>
     <a href="#flow">The flow</a>
+    <a href="#create">Create a project (all options)</a>
     <a href="#start">The setup wizard</a>
     <div class="group">Reference</div>
     <a href="#commands">Commands</a>
+    <a href="#scripts">Scripts &amp; options</a>
     <a href="#skills">Skills</a>
     <a href="#guardrails">Guardrails</a>
     <a href="#agents">Agents</a>
@@ -230,6 +233,21 @@ dialog.search li small { display: block; color: var(--ink-2); }
       <div id="first-app-body"></div>
     </section>
 
+    <section class="doc prose" id="first-agent" aria-labelledby="h-first-agent">
+      <h2 id="h-first-agent">Your first agent system</h2>
+      <div id="first-agent-body"></div>
+    </section>
+
+    <section class="doc" id="create" aria-labelledby="h-create">
+      <h2 id="h-create">Create a project: every option</h2>
+      <p class="lede" id="create-intro"></p>
+      <h3>Recipes</h3>
+      <div class="grid" id="create-recipes" style="margin-bottom:22px"></div>
+      <h3>All options</h3>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead><tbody id="create-options"></tbody></table></div>
+      <p id="create-after" style="margin-top:14px"></p>
+    </section>
+
     <section class="doc" id="start" aria-labelledby="h-start">
       <h2 id="h-start">Start a project — the setup wizard</h2>
       <p class="lede">Everything starts with one command. The wizard asks whether the project is new or existing, where your work lives and which data stores and knowledge sources you need — then records every answer as a decision and routes all later actions to the right place. Run it again any time to reconfigure.</p>
@@ -241,7 +259,7 @@ dialog.search li small { display: block; color: var(--ink-2); }
       <h3>3 · Data and knowledge</h3>
       <div class="table-wrap" style="margin-bottom:22px"><table><thead><tr><th scope="col">Need</th><th scope="col">Options (recommended first)</th><th scope="col">Guardrail</th></tr></thead><tbody id="setup-data"></tbody></table></div>
       <h3>4 · GAMP 5, platform and integrations</h3>
-      <p>The GAMP 5 question is always asked — it decides whether functions may run in production without a QA-approved validation package. Then mobile, login, prototype, hosting and the <b>design style</b> — your own brand assets (brand guide, logo, fonts, colours, Figma or tokens) go into <code>docs/design/brand/</code> and become design tokens, or a Claude Design system, or a new style generated in three directions — and every system the application must talk to: for a system the kit does not know yet, the wizard researches it on the web, asks you what the research cannot answer, and creates its guardrail.</p>
+      <p>The GAMP 5 question is always asked — it decides whether functions may run in production without a QA-approved validation package. Then mobile, login, prototype, hosting, the <b>bug agent</b> after a release (off, watch or fix), <b>agents, MCP servers and chat channels</b> (self-hosted, AWS AgentCore or both) and the <b>design style</b> — your own brand assets (brand guide, logo, fonts, colours, Figma or tokens) go into <code>docs/design/brand/</code> and become design tokens, or a Claude Design system, or a new style generated in three directions — and every system the application must talk to: for a system the kit does not know yet, the wizard researches it on the web, asks you what the research cannot answer, and creates its guardrail.</p>
       <h3>The complete questionnaire</h3>
       <div class="table-wrap" style="margin-bottom:22px"><table><thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Default / recommendation</th><th scope="col">Recorded as</th></tr></thead><tbody id="setup-questions"></tbody></table></div>
       <h3>5 · Your project's workflow</h3>
@@ -262,12 +280,19 @@ dialog.search li small { display: block; color: var(--ink-2); }
 
     <section class="doc" id="commands" aria-labelledby="h-cmd">
       <h2 id="h-cmd">Commands</h2>
+      <p class="lede">In Claude Code a command is a skill that you start yourself by typing <code>/sdlc:&lt;name&gt;</code>. The commands below are the ones you call; everything else is a skill that loads when its description matches the work.</p>
       <div class="finder card answer" style="margin-bottom:18px">
         <label for="goal"><b>What do you want to do?</b></label>
         <select id="goal"></select>
         <div id="goal-answer"></div>
       </div>
       <div class="grid" id="command-list"></div>
+    </section>
+
+    <section class="doc" id="scripts" aria-labelledby="h-scripts">
+      <h2 id="h-scripts">Scripts &amp; options</h2>
+      <p class="lede">Every script of the kit and of the projects it creates, with all its options. The kit's scripts run from the claude-sdlc-kit folder; project scripts run inside a generated project. A test fails when a script gets an option that is not listed here.</p>
+      <div id="script-list"></div>
     </section>
 
     <section class="doc" id="skills" aria-labelledby="h-skills">
@@ -414,6 +439,21 @@ dialog.search li small { display: block; color: var(--ink-2); }
   // --- your first app (docs/GETTING-STARTED.md, converted at build time from the kit's own file) ---
   $("#first-app-body").innerHTML = DATA.firstApp;
   $("#first-app-body").querySelectorAll("pre").forEach((pre) => pre.replaceWith(codeBlock(pre.textContent)));
+
+  // --- your first agent system (docs/GETTING-STARTED-AGENTS.md) ---
+  $("#first-agent-body").innerHTML = DATA.firstAgent;
+  $("#first-agent-body").querySelectorAll("pre").forEach((pre) => pre.replaceWith(codeBlock(pre.textContent)));
+
+  // --- create a project: every option of scripts/new-project.mjs, and the reference of all scripts ---
+  const optionRows = (options) => options.map(([flag, def, text]) => el("tr", {}, el("td", {}, el("code", {}, flag)), el("td", { html: md(def ? "`" + def + "`" : "") }), el("td", { html: md(text) })));
+  $("#create-intro").innerHTML = md(DATA.createProject.intro);
+  $("#create-recipes").append(...DATA.createProject.recipes.map((r) => el("article", { class: "card" }, el("h3", {}, r.title), codeBlock(r.code), el("div", { html: md(r.note) }))));
+  $("#create-options").append(...optionRows(DATA.createProject.options));
+  $("#create-after").innerHTML = md(DATA.createProject.after);
+  $("#script-list").append(...DATA.scripts.map((s) => el("details", { id: "script-" + s.id }, el("summary", {}, s.title, el("span", { class: "summary-note" }, (s.where === "kit" ? "kit folder" : "inside a project") + " — " + String(s.summary).replace(/[`*]/g, "").slice(0, 90))),
+    el("div", { class: "inner" }, el("div", { html: md(s.summary) }), codeBlock(s.usage),
+      s.options.length ? el("div", { class: "table-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, ["Option", "Default", "What it does"].map((h) => el("th", { scope: "col" }, h)))), el("tbody", {}, optionRows(s.options)))) : el("p", { class: "meta" }, "No options."),
+      (s.examples ?? []).map((x) => codeBlock(x))))));
 
   // --- readable flows: the diagrams' main path as numbered steps (who does what), side paths below ---
   const flowList = (flow, href) => el("div", { class: "flow" },
@@ -591,6 +631,8 @@ dialog.search li small { display: block; color: var(--ink-2); }
     ...DATA.skills.filter((s) => s.kind !== "guardrail").map((s) => ({ title: s.name, text: s.description, kind: s.kind === "process" ? "Process skill" : "Supporting skill", target: "skill-" + s.dir, skillKind: s.kind })),
     ...DATA.guardrails.map((g) => ({ title: g.Guardrail, text: (desc[g.Guardrail] ?? "") + " " + g["Automatic check"], kind: "Guardrail", target: "gr-" + g.Guardrail.replace(/[^a-z0-9]+/gi, "-") })),
     ...DATA.agents.map((a) => ({ title: a.name, text: a.description, kind: "Agent", target: "agent-" + a.name })),
+    { title: "Create a project: every option", text: "new-project.mjs " + DATA.createProject.options.map((o) => o[0]).join(" "), kind: "Reference", target: "create" },
+    ...DATA.scripts.map((s) => ({ title: s.title, text: s.summary + " " + s.options.map((o) => o[0] + " " + o[2]).join(" "), kind: "Script", target: "script-" + s.id })),
     ...DATA.guides.map((g) => ({ title: g.title, text: g.summary + " " + g.steps.map((s) => s.title + " " + s.body).join(" "), kind: "Guide", target: "guide-" + g.id })),
     ...DATA.troubleshooting.map((t, i) => ({ title: t.q, text: t.a, kind: "Troubleshooting", target: "trouble-" + i })),
     ...DATA.faq.map((t, i) => ({ title: t.q, text: t.a, kind: "FAQ", target: "faq-" + i })),

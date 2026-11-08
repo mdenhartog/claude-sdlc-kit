@@ -1,7 +1,8 @@
 ---
+name: verify
 description: Phase-7 verification — full test suites, coverage, security scans, dependency audit, cleanup-gate, Playwright on three viewports with axe, Maestro for mobile, GAMP 5 evidence runs, and the web-design-guidelines review.
+disable-model-invocation: true
 ---
-
 Run phase 7 of `sdlc-flow` with `superpowers:verification-before-completion`. Really run everything and show the outcome; claim nothing you did not run.
 
 1. Backend: `uv run ruff check .`, `uv run pyright`, `uv run pytest` (coverage threshold), `uv run bandit -q -c pyproject.toml -r app`, `uv run pip-audit`, `uv run deptry .`.

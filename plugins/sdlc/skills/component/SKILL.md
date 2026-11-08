@@ -1,8 +1,9 @@
 ---
+name: component
 description: Add an agent, MCP server, Telegram/WhatsApp channel gateway, the AWS CDK app or the Helm chart to the project, with tests, Dockerfile, compose and the latest library versions.
 argument-hint: "<mcp-server|agent|channel|aws|chart> [name] [--protocol http|a2a]"
+disable-model-invocation: true
 ---
-
 Use the skill `agent-platform` for: $ARGUMENTS
 
 1. Read the platform decision (ADR `agent-platform`, `docs/memory/index.md`). None yet: ask with the `decision-gate` (self, aws or hybrid; channels; RAG) and record the ADR first.

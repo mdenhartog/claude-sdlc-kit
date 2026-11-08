@@ -10,25 +10,30 @@ Optional **agent platform**: agents (Strands), MCP servers, agent-to-agent (A2A)
 
 **[`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md)** — build your first app (a to-do list) with the kit, step by step: every command written out, and after each step what you should see. The same guide is the first section of the manual.
 
+**[`docs/GETTING-STARTED-AGENTS.md`](docs/GETTING-STARTED-AGENTS.md)** — your first agent system: MCP server, agent, optional Telegram gateway and AWS, with what you should see after each step.
+
 ## Manual
 
-**[`docs/manual/index.html`](docs/manual/index.html)** — an interactive manual generated from the kit itself (every skill, agent, command, guardrail, phase and decision area), with a quick-start checklist, a phase explorer (incl. the GAMP 5 track), a "which command do I need" finder, step-by-step guides, search (`/` or Ctrl+K), dark mode, and diagrams made with the kit's archify skill. Open it in a browser; regenerate it with `node scripts/build-manual.mjs`.
+**[`docs/manual/index.html`](docs/manual/index.html)** — an interactive manual generated from the kit itself (every skill, agent, command, guardrail, phase and decision area), with two walk-throughs (a to-do app and an agent system), a reference of every project-creation option and every script option, a quick-start checklist, a phase explorer (incl. the GAMP 5 track), a "which command do I need" finder, step-by-step guides, search (`/` or Ctrl+K), dark mode, and diagrams made with the kit's archify skill. Open it in a browser; regenerate it with `node scripts/build-manual.mjs`.
 
 ## Install
 
-Works on **Windows, Linux and macOS**: every kit script is Node (`node scripts/<name>.mjs`), hooks are Node, and generated projects run CI on Ubuntu. Needs Git, Node 24+, Docker, uv, pnpm and pre-commit.
+Works on **Windows, Linux and macOS**: every kit script is Node (`node scripts/<name>.mjs`), hooks are Node, and generated projects run CI on Ubuntu. Needs Git, Node 22+ (24 recommended), Docker, uv, pnpm and pre-commit; `node scripts/check-tools.mjs --install` checks and installs what is missing.
 
 ```bash
 # 1. Once: gstack (pinned, optional but recommended for design and plan challenge; needs Bun)
 node scripts/install-gstack.mjs
 # 2. New project from the template
 node scripts/new-project.mjs --name "My App" --mobile expo --gxp   # --mobile expo|capacitor|none, --gxp optional, --git-host github|bitbucket
+# more: --optional redis,apscheduler  --agents  --platform self|aws|hybrid  --channels telegram,whatsapp  --owner <login>  --path <dir>  --skip-install
 # 3. Open the project folder in Claude Code; the plugins from .claude/settings.json are offered
 # 4. In Claude Code:
 /claude-hud:setup
 /sdlc:setup            # wizard: new or existing project, work tracking, databases, knowledge, routing
 /sdlc:feature <name>
 ```
+
+Every option of `new-project.mjs` (and of every other script) is described in the manual under *Create a project: every option* and *Scripts & options*; `node scripts/new-project.mjs --help` prints the usage line. A first walk-through for agents: [`docs/GETTING-STARTED-AGENTS.md`](docs/GETTING-STARTED-AGENTS.md).
 
 In an existing project you can add the plugin on its own: `/plugin marketplace add mdenhartog/claude-sdlc-kit`, then `/plugin install sdlc@claude-sdlc-kit`.
 
@@ -100,7 +105,7 @@ Each step below says what happens, what it leaves behind in the repository, the 
 - **What happens:** you write down, in your own words, what you want and why. Claude only helps to fill in the template; it never rewrites your intent. Signals from production (phase 10) also arrive here.
 - **You get:** `docs/intent/INT-nnn-<slug>.md`
 - **Gate:** you confirm that it says what you mean.
-- **You:** write the idea, then answer "yes, that is it" or say what is missing.
+- **You:** run `/sdlc:intent`, tell it in your own words, answer its questions, then confirm "yes, that is it" or say what is missing.
 
 #### Phase 1 · Spec: what exactly will be built
 
@@ -234,14 +239,14 @@ INT-nnn   docs/specs   docs/plans   Refs: INT-nnn   docs/reviews   SIG-nnn   INT
 
 | Part | Content |
 |---|---|
-| **Process skills** | `project-setup` (setup wizard), `control-room` (unattended runs, approvals from the phone), `production-signals` (phase 10: production → new intent), `bug-loop` (the bug agent: find, register and fix bugs after a release), `agent-platform` (agents, MCP servers, channels, AWS AgentCore), `stack-upgrade` (follow new library releases), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
+| **Process skills** | `project-setup` (setup wizard), `control-room` (unattended runs, approvals from the phone), `production-signals` (phase 10: production → new intent), `intent` (phase 0: write an intent in the standard structure), `bug-loop` (the bug agent: find, register and fix bugs after a release), `agent-platform` (agents, MCP servers, channels, AWS AgentCore), `stack-upgrade` (follow new library releases), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
 | **Agent platform** (optional) | agents, MCP servers, A2A, memory, RAG, Telegram/WhatsApp gateways, AWS Bedrock AgentCore + Agent Registry, Helm chart; skills `agent-platform`, `stack-upgrade`; commands `/sdlc:component`, `/sdlc:aws`, `/sdlc:update-stack`; templates in `templates/components/` |
 | **Guardrails** (one per language/framework/tool) | see [`plugins/sdlc/guardrails/catalog.md`](plugins/sdlc/guardrails/catalog.md) |
 | **Agents** | round table: `product-owner`, `architect`, `security-architect`, `ux-critic`, `qa-strategist` → `moderator` · build: `backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`, `ui-designer` · red vs blue: `red-team`, `code-reviewer` (+ skill `security-reviewer`) · after release: `bug-agent` |
-| **Commands** | `/sdlc:setup` (start here), `/sdlc:control-room`, `/sdlc:signals`, `/sdlc:bugs`, `/sdlc:component`, `/sdlc:aws`, `/sdlc:update-stack`, `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
+| **Commands** | `/sdlc:setup` (start here), `/sdlc:intent`, `/sdlc:control-room`, `/sdlc:signals`, `/sdlc:bugs`, `/sdlc:component`, `/sdlc:aws`, `/sdlc:update-stack`, `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
 | **External tools** | Superpowers (v7.0.1), gstack selected skills (pinned commit), UI/UX Pro Max (v2.15.0), frontend-design, Expo skills, Claude HUD (v0.13.0) for session monitoring, Playwright MCP — see the manual's *External tools* |
 | **Model routing** | cheapest model per task with automatic escalation (`model-routing`, `scout` agent on Haiku); optional local Ollama session for light tasks (`scripts/claude-local.mjs`) |
-| **GAMP 5** | optional validation track: URS, risk assessment, scenario YAML, Playwright evidence per step, audit-ready package with SHA-256 manifest (`-Gxp`) |
+| **GAMP 5** | optional validation track: URS, risk assessment, scenario YAML, Playwright evidence per step, audit-ready package with SHA-256 manifest (`--gxp`) |
 | **Hooks** | TDD guard, git guard, dependency watch, stop check — active only in projects with `.sdlc/project.json` |
 | **Project template** | see `templates/project`; verified end to end by `scripts/smoketest.mjs` |
 

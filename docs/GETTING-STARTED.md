@@ -72,6 +72,8 @@ Next steps:
 
 It takes 30 seconds to a few minutes, depending on your internet connection.
 
+The command has more options (mobile app, GxP track, Bitbucket, agents, AWS, chat channels): see *Create a project: every option* in the manual, or run `node scripts/new-project.mjs --help`.
+
 ### B2. Put the project on GitHub (recommended)
 
 The flow ends with a pull request, so the project needs a (private) repository:
@@ -149,12 +151,18 @@ At the end Claude shows a **project workflow**: per phase what will happen and w
 
 ## Part E — Build the to-do feature (1–2 hours, you approve about five times)
 
-### E1. Start the feature
+### E1. Write down what you want, then start the feature
 
-Type (you can use your own words; this is an example):
+First the intent: what you want and why, in your own words. Type (this is an example; use your own words):
 
 ```
-/sdlc:feature to-do list: I want to add tasks with a title, see my open tasks, mark a task as done, and delete a task. Done tasks are shown separately. Everything is stored in the database. No login yet.
+/sdlc:intent to-do list: I want to add tasks with a title, see my open tasks, mark a task as done, and delete a task. Done tasks are shown separately. Everything is stored in the database. No login yet.
+```
+
+Claude asks a few short questions for what is missing (why, how you will know it works, what it must not do), writes your answers into `docs/intent/INT-001-…md` as you gave them, and asks **"Does this say what you mean?"** Answer yes. Then start the work:
+
+```
+/sdlc:feature to-do list
 ```
 
 ### E2. The moments where Claude stops for you
@@ -163,7 +171,7 @@ Claude works through the phases and says after each one where it is. It stops an
 
 | # | Phase | What Claude shows you | What you check | What you answer |
 |---|---|---|---|---|
-| 1 | **0 Intent** | `docs/intent/INT-001-…md`: your idea in your own words, completed into a short template | Does it say what you mean? | "Yes, that's it" — or tell what is missing |
+| 1 | **0 Intent** | `docs/intent/INT-001-…md`: your idea in your own words, in the standard structure (you confirmed it in E1) | Does it say what you mean? | "Yes, that's it" — or tell what is missing |
 | 2 | **1 Spec** | `docs/specs/to-do-list.md`: the acceptance criteria as *Given / When / Then* | Is every behaviour you want there, and nothing you don't want? | "Approved" — or the changes |
 | 3 | **2 Threat model + UX** | the threat model and the round-table summary (security, UX, QA and product owner reviewed independently; the moderator merged their views) | Do the points make sense? Anything to decide? | "Approved", and answer any decision question |
 | 4 | **3 Design** | the design: API contract, screens and the design style (colours, fonts) | Do you like the look; does the structure fit? | "Approved" — or what to change |

@@ -1,8 +1,9 @@
 ---
+name: init
 description: Initialise (or re-check) a project for the SDLC kit — stack questions, active guardrails, CLAUDE.md, app-memory, tooling and a first graphify run.
 argument-hint: "[project name]"
+disable-model-invocation: true
 ---
-
 Initialise this project for the SDLC kit. Project name (optional): $ARGUMENTS
 
 > For a first setup or a reconfiguration use `/sdlc:setup` (skill `project-setup`): it asks whether the project is new or existing, where the work lives (repo docs, Claude Docs, Jira, Jira Product Discovery, Confluence), databases and knowledge MCP servers. `/sdlc:init` runs the technical checks below and calls the setup wizard when `.sdlc/project.json` has no `setup` block yet.

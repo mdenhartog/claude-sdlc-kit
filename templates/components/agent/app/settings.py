@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast, get_args
+from urllib.parse import urlparse
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -28,6 +29,18 @@ def _choice(source: Mapping[str, str], key: str, default: str, allowed: tuple[st
     if value not in allowed:
         raise SettingsError(f"{key} must be one of {', '.join(allowed)}")
     return value
+
+
+def _check_mcp_url(url: str) -> None:
+    """Allow https anywhere, and plain http only inside the container network (a name without a dot) or on localhost."""
+    parsed = urlparse(url)
+    host = parsed.hostname or ""
+    inside_cluster = host in {"localhost", "127.0.0.1"} or (host != "" and "." not in host)
+    allowed = (parsed.scheme == "https" and host != "") or (parsed.scheme == "http" and inside_cluster)
+    if not allowed:
+        raise SettingsError(
+            "AGENT_MCP_URLS must use https://, or http:// to localhost or a service name in the cluster"
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,12 +71,7 @@ class Settings:
             raise SettingsError("MEMORY_ID is required when MEMORY_BACKEND=agentcore")
         urls = tuple(u.strip() for u in source.get("AGENT_MCP_URLS", "").split(",") if u.strip())
         for url in urls:
-            if (
-                not url.startswith("https://")
-                and not url.startswith("http://localhost")
-                and not url.startswith("http://127.0.0.1")
-            ):
-                raise SettingsError("AGENT_MCP_URLS must use https:// (http:// only for localhost)")
+            _check_mcp_url(url)
         return cls(
             protocol=protocol,
             port=int(source.get("PORT", str(DEFAULT_PORTS[protocol]))),
