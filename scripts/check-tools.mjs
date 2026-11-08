@@ -46,8 +46,14 @@ const tools = [
   },
   {
     name: "pre-commit", cmd: "pre-commit", required: true,
-    auto: hasTool("uv") ? ["uv", "tool", "install", "pre-commit"] : null,
-    ready: () => (hasTool("pre-commit") ? out("pre-commit", ["--version"]).stdout.trim() : null),
+    // --force also repairs a broken launcher ("uv trampoline failed to canonicalize script path" after Python moved)
+    auto: hasTool("uv") ? ["uv", "tool", "install", "--force", "pre-commit"] : null,
+    manual: "If it is installed but fails to start: uv tool install --force pre-commit",
+    ready: () => {
+      if (!hasTool("pre-commit")) return null;
+      const result = out("pre-commit", ["--version"]);
+      return result.status === 0 ? result.stdout.trim() : null; // present but not running counts as missing
+    },
   },
   {
     name: "Docker (running)", cmd: "docker", required: true,

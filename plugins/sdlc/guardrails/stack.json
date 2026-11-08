@@ -137,6 +137,27 @@
       "guardrail": "guardrail-aws-cdk",
       "known": "2.1148.0",
       "note": "The CDK command line; its version must be at least that of aws-cdk-lib's cloud assembly schema."
+    },
+    {
+      "name": "eslint",
+      "registry": "npm",
+      "guardrail": "guardrail-typescript",
+      "known": "10.14.0",
+      "constraint": "stay on eslint 9: eslint-plugin-react and eslint-plugin-jsx-a11y do not support eslint 10 yet (the template allows the deprecation in pnpm-workspace.yaml)"
+    },
+    {
+      "name": "eslint-plugin-react",
+      "registry": "npm",
+      "guardrail": "guardrail-react",
+      "known": "7.37.5",
+      "note": "Move to eslint 10 when its peer range includes it."
+    },
+    {
+      "name": "eslint-plugin-jsx-a11y",
+      "registry": "npm",
+      "guardrail": "guardrail-a11y",
+      "known": "6.10.2",
+      "note": "Move to eslint 10 when its peer range includes it."
     }
   ],
   "watch": [

@@ -49,6 +49,11 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
 testpaths = ["tests"]
+# Deprecations raised inside the AWS and Strands libraries themselves are not ours to fix; ours still fail the run if promoted.
+filterwarnings = [
+    "ignore::DeprecationWarning:bedrock_agentcore.*",
+    "ignore::DeprecationWarning:strands.*",
+]
 addopts = "-q --strict-markers --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=90"
 
 [tool.coverage.run]

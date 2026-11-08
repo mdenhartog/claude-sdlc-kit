@@ -275,9 +275,14 @@ step("Initial commit on main");
 run("git", ["add", "-A"], { cwd: target });
 run("git", ["-c", "commit.gpgsign=false", "commit", "-q", "-m", `chore: scaffold project from claude-sdlc-kit ${kitVersion}`], { cwd: target });
 
-if (hasTool("pre-commit")) {
+const hookCommand = "pre-commit install --hook-type pre-commit --hook-type commit-msg";
+const hooks = hasTool("pre-commit") ? run("pre-commit", ["--version"], { capture: true, allowFail: true }) : null;
+if (hooks && hooks.status === 0) {
   step("Installing pre-commit hooks");
-  run("pre-commit", ["install", "--hook-type", "pre-commit", "--hook-type", "commit-msg"], { cwd: target });
+  const installed = run("pre-commit", ["install", "--hook-type", "pre-commit", "--hook-type", "commit-msg"], { cwd: target, allowFail: true });
+  if (installed.status !== 0) console.log(yellow(`The pre-commit hooks could not be installed. The project is complete; later run: ${hookCommand}`));
+} else if (hooks) {
+  console.log(yellow(`pre-commit is installed but does not start (often a broken launcher after Python moved). Repair it with: uv tool install --force pre-commit  (or node scripts/check-tools.mjs --install), then run in the project: ${hookCommand}`));
 } else {
   console.log(yellow("pre-commit not found: install it with 'uv tool install pre-commit' and run 'pre-commit install --hook-type pre-commit --hook-type commit-msg'."));
 }
