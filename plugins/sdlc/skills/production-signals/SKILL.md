@@ -29,6 +29,9 @@ description: >
 - **Kit health**: guardrail evals (guardrail-author step 6) after kit upgrades.
 Schedule them with CI cron jobs or Claude Code routines (`/schedule`); results land in `docs/signals/` as signal files.
 
+## Bugs go to the bug agent
+A signal that is a **bug in a released version** (broken behaviour, a new error pattern, a failing journey) is handed to the bug agent: skill `bug-loop`, command `/sdlc:bugs`, agent `bug-agent`. It registers the bug (`kind: bug` in the signal file), reproduces it as a failing test and fixes it through the same stages as any other change, up to a pull request. This skill still decides everything that is not a bug (incidents, reliability, security advisories, product feedback). With `setup.bugAgent.mode` = `off` bugs are triaged by hand with the rules below.
+
 ## Signal file `docs/signals/SIG-nnn-<slug>.md`
 ```markdown
 ---
@@ -43,6 +46,7 @@ date: 2026-10-24
 ## Impact                 (users, data, compliance)
 ## Decision               (new intent / accepted / duplicate of SIG-nnn) — by whom
 ```
+Bug signals add `kind: bug`, `status`, `fingerprint`, `attempts`, `first_seen` and `occurrences` (see `bug-loop`).
 
 ## Triage rules
 1. Critical/high: immediate intent + `systematic-debugging`; incidents get a **postmortem ADR** (timeline, cause, what changes) within 5 working days — blameless, facts only.

@@ -139,6 +139,7 @@ Claude asks a series of questions, at most four at a time, with its recommendati
 | Systems to integrate with? | **None** |
 | Hosting | **Kubernetes, choices deferred** (you will not release in this test) |
 | Production signals | the recommendation (nothing to connect yet) |
+| Bug agent after a release | **Off** (there is no release yet in this test; switch it on later with `/sdlc:setup`) |
 | Models and token budget | **Automatic model routing, no local model** |
 | Autonomy: extra stops beyond the fixed gates? | **Fixed gates only** |
 

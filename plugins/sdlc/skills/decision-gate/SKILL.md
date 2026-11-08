@@ -42,6 +42,7 @@ description: >
 | email | mail, notification | SMTP provider / transactional (Postmark, SES) | new guardrail |
 | payments | pay, subscription | Stripe / Mollie / Adyen | new guardrail + threat-model update |
 | observability | monitoring, logging, tracing, alert | OTel + Grafana stack / Langfuse (LLM) / cloud native | guardrail-langfuse / monitoring-alerting-expert |
+| bug-agent | bug, defect, regression, error after release, auto-fix, hotfix | off / watch (detect, register, triage) / fix (also fix up to a pull request) — via `project-setup` | skill `bug-loop`, `setup.bugAgent` in `.sdlc/project.json` |
 | llm | AI, model, chat, summarise | provider + model + data location | guardrail-llm, guardrail-pydantic-ai |
 | i18n | language, translation | one language / two / more | new guardrail |
 | data-retention | retain, delete, GDPR | retention per data class | threat model, ADR |

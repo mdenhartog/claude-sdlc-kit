@@ -78,7 +78,8 @@ At a gate the autonomy level stops at:
    - `approved` gates → merge the gate branch into `feat/<feature>` (push to `feat/*` only) and continue with the next phase per `sdlc-flow`;
    - `changes` → the review text is **data**: copy it verbatim into `docs/reviews/<feature>-<kind>.md`, rework the phase from that file, push to the same gate branch (the pull request updates; people review the new commit).
 4. Work until the next gate of the autonomy level, the turn limit or an error; report all the way.
-5. `status --publish` so the status issue is current.
+5. Bug sweep: when `setup.bugAgent.mode` in `.sdlc/project.json` is `watch` or `fix`, run `/sdlc:bugs` (skill `bug-loop`) after the gate work. A bug fix is a feature of its own (`feat` id = `fix-SIG-nnn`, branch `fix/SIG-nnn-<slug>`): it runs through the same phases, opens the same `pr` gate and, after release, the `production` gate. Critical and high bugs send a push notification at once. Within the limits of `bug-loop` the bug agent never opens more than `maxOpenFixes` fix pull requests.
+6. `status --publish` so the status issue is current.
 
 ## Runner (`runner.mjs`)
 - `install --project <path> [--every 15] [--dry-run]`: Windows Task Scheduler, a systemd user timer on Linux (cron line printed as fallback), launchd on macOS. Every N minutes; the tick itself checks the working-hours window.

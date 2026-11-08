@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1016 704" width="1016" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title id="t">The SDLC flow of the kit</title>
+<desc id="d">Four equally wide stages from top to bottom: Define (intent, spec, threat model), Design (design, prototype, units), Build (build, challenge, verify) and Ship (finish, staging, production). Beside them the Learn stage with the bug agent feeds back into Define.</desc>
+<style>
+:root{--bg:#ffffff;--stage:#f3f5f8;--stage-line:#cfd6e0;--box:#ffffff;--box-line:#8a96a8;--text:#1b2430;--muted:#5b6778;--you:#d97706;--learn:#e8f5f3;--learn-line:#2a9d8f;--bug:#fff1f0;--bug-line:#d6453d;--arrow:#6b7686}
+@media (prefers-color-scheme: dark){:root{--bg:#0f141b;--stage:#1a212b;--stage-line:#2f3946;--box:#222b37;--box-line:#6f7c8f;--text:#e8edf3;--muted:#a3afbf;--you:#f5a524;--learn:#14302d;--learn-line:#3fbfae;--bug:#341b1a;--bug-line:#f0716a;--arrow:#9aa6b6}}
+.bg{fill:var(--bg)}.stage{fill:var(--stage);stroke:var(--stage-line)}.box{fill:var(--box);stroke:var(--box-line);stroke-width:1.5}
+.you{stroke:var(--you);stroke-width:3}.opt{stroke-dasharray:6 4}
+.learn{fill:var(--learn);stroke:var(--learn-line);stroke-width:1.5}.bug{fill:var(--bug);stroke:var(--bug-line);stroke-width:1.5}
+.h{font-size:13px;font-weight:700;letter-spacing:.08em;fill:var(--text)}.hs{font-size:12px;fill:var(--muted)}.note{font-size:11px;font-weight:600;fill:var(--you)}.noteplain{font-size:11px;fill:var(--muted)}
+.t{font-size:14px;font-weight:700;fill:var(--text)}.s{font-size:11px;fill:var(--muted)}.b{font-size:12px;fill:var(--text)}.lab{font-size:10px;fill:var(--muted)}
+.ln{stroke:var(--arrow);stroke-width:1.8;fill:none}.dash{stroke-dasharray:5 4}.ah{fill:var(--arrow)}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+<rect class="bg" width="1016" height="704" rx="10"/>
+<rect class="stage" x="16" y="16" width="680" height="132" rx="12"/>
+<text class="h" x="36" y="41">DEFINE<tspan class="hs" font-weight="400" letter-spacing="0"> · what and why</tspan></text>
+<text class="note" x="676" y="41" text-anchor="end">you approve each step</text>
+<rect class="box you" x="36" y="56" width="200" height="60" rx="8"/>
+<text class="t" x="136" y="82" text-anchor="middle">0 Intent</text>
+<text class="s" x="136" y="101" text-anchor="middle">you write it</text>
+<line class="ln" x1="238" y1="86" x2="254" y2="86" marker-end="url(#a)"/>
+<rect class="box you" x="256" y="56" width="200" height="60" rx="8"/>
+<text class="t" x="356" y="82" text-anchor="middle">1 Spec</text>
+<text class="s" x="356" y="101" text-anchor="middle">acceptance criteria</text>
+<line class="ln" x1="458" y1="86" x2="474" y2="86" marker-end="url(#a)"/>
+<rect class="box you" x="476" y="56" width="200" height="60" rx="8"/>
+<text class="t" x="576" y="82" text-anchor="middle">2 Threat model + UX</text>
+<text class="s" x="576" y="101" text-anchor="middle">STRIDE, round table</text>
+<line class="ln" x1="356" y1="150" x2="356" y2="182" marker-end="url(#a)"/>
+<rect class="stage" x="16" y="184" width="680" height="132" rx="12"/>
+<text class="h" x="36" y="209">DESIGN<tspan class="hs" font-weight="400" letter-spacing="0"> · how</tspan></text>
+<text class="note" x="676" y="209" text-anchor="end">you approve the design</text>
+<rect class="box you" x="36" y="224" width="200" height="60" rx="8"/>
+<text class="t" x="136" y="250" text-anchor="middle">3 Design</text>
+<text class="s" x="136" y="269" text-anchor="middle">contracts, design system</text>
+<line class="ln" x1="238" y1="254" x2="254" y2="254" marker-end="url(#a)"/>
+<rect class="box you opt" x="256" y="224" width="200" height="60" rx="8"/>
+<text class="t" x="356" y="250" text-anchor="middle">3a Prototype</text>
+<text class="s" x="356" y="269" text-anchor="middle">optional, clickable</text>
+<line class="ln" x1="458" y1="254" x2="474" y2="254" marker-end="url(#a)"/>
+<rect class="box" x="476" y="224" width="200" height="60" rx="8"/>
+<text class="t" x="576" y="250" text-anchor="middle">4 Units</text>
+<text class="s" x="576" y="269" text-anchor="middle">small and testable</text>
+<line class="ln" x1="356" y1="318" x2="356" y2="350" marker-end="url(#a)"/>
+<rect class="stage" x="16" y="352" width="680" height="132" rx="12"/>
+<text class="h" x="36" y="377">BUILD<tspan class="hs" font-weight="400" letter-spacing="0"> · Claude works on its own</tspan></text>
+<text class="noteplain" x="676" y="377" text-anchor="end">stops only on a failing check</text>
+<rect class="box" x="36" y="392" width="200" height="60" rx="8"/>
+<text class="t" x="136" y="418" text-anchor="middle">5 Build</text>
+<text class="s" x="136" y="437" text-anchor="middle">test first, per unit</text>
+<line class="ln" x1="238" y1="422" x2="254" y2="422" marker-end="url(#a)"/>
+<rect class="box" x="256" y="392" width="200" height="60" rx="8"/>
+<text class="t" x="356" y="418" text-anchor="middle">6 Challenge</text>
+<text class="s" x="356" y="437" text-anchor="middle">red team vs blue team</text>
+<line class="ln" x1="458" y1="422" x2="474" y2="422" marker-end="url(#a)"/>
+<rect class="box" x="476" y="392" width="200" height="60" rx="8"/>
+<text class="t" x="576" y="418" text-anchor="middle">7 Verify</text>
+<text class="s" x="576" y="437" text-anchor="middle">tests, scans, cleanup</text>
+<line class="ln" x1="356" y1="486" x2="356" y2="518" marker-end="url(#a)"/>
+<rect class="stage" x="16" y="520" width="680" height="132" rx="12"/>
+<text class="h" x="36" y="545">SHIP<tspan class="hs" font-weight="400" letter-spacing="0"> · you decide</tspan></text>
+<text class="note" x="676" y="545" text-anchor="end">you merge and approve</text>
+<rect class="box you" x="36" y="560" width="200" height="60" rx="8"/>
+<text class="t" x="136" y="586" text-anchor="middle">8 Finish</text>
+<text class="s" x="136" y="605" text-anchor="middle">pull request + preview</text>
+<line class="ln" x1="238" y1="590" x2="254" y2="590" marker-end="url(#a)"/>
+<rect class="box you" x="256" y="560" width="200" height="60" rx="8"/>
+<text class="t" x="356" y="586" text-anchor="middle">9a Staging</text>
+<text class="s" x="356" y="605" text-anchor="middle">ZAP scan + pentest</text>
+<line class="ln" x1="458" y1="590" x2="474" y2="590" marker-end="url(#a)"/>
+<rect class="box you" x="476" y="560" width="200" height="60" rx="8"/>
+<text class="t" x="576" y="586" text-anchor="middle">9b Production</text>
+<text class="s" x="576" y="605" text-anchor="middle">owner approves</text>
+<path class="ln dash" d="M316 454 C316 478 176 478 176 456" marker-end="url(#a)"/>
+<text class="lab" x="246" y="488" text-anchor="middle">finding = new failing test</text>
+<rect class="learn" x="760" y="16" width="240" height="636" rx="12"/>
+<text class="h" x="776" y="41">LEARN<tspan class="hs" font-weight="400" letter-spacing="0"> · after release</tspan></text>
+<rect class="box" x="776" y="546" width="192" height="80" rx="8"/>
+<text class="t" x="872" y="570" text-anchor="middle">10 Watch</text>
+<text class="s" x="872" y="589" text-anchor="middle">alerts, errors, evals,</text>
+<text class="s" x="872" y="604" text-anchor="middle">user feedback</text>
+<rect class="box" x="776" y="436" width="192" height="80" rx="8"/>
+<text class="t" x="872" y="460" text-anchor="middle">Triage</text>
+<text class="s" x="872" y="479" text-anchor="middle">one SIG-nnn per signal:</text>
+<text class="s" x="872" y="494" text-anchor="middle">bug or feature?</text>
+<rect class="box" x="776" y="52" width="192" height="60" rx="8"/>
+<text class="t" x="872" y="76" text-anchor="middle">New intent</text>
+<text class="s" x="872" y="95" text-anchor="middle">feature: you write it</text>
+<rect class="bug" x="776" y="142" width="192" height="264" rx="8"/>
+<text class="t" x="872" y="168" text-anchor="middle">Bug agent</text>
+<text class="s" x="872" y="186" text-anchor="middle">after every release</text>
+<text class="b" x="790" y="218">• watches the new release</text>
+<text class="b" x="790" y="242">• registers each bug</text>
+<text class="b" x="790" y="266">• reproduces it as a failing test</text>
+<text class="b" x="790" y="290">• drafts the bug intent</text>
+<text class="b" x="790" y="314">• fixes it: Define → Ship</text>
+<text class="b" x="790" y="338">• you merge, you approve prod</text>
+<line class="ln" x1="872" y1="544" x2="872" y2="518" marker-end="url(#a)"/>
+<line class="ln" x1="872" y1="434" x2="872" y2="408" marker-end="url(#a)"/>
+<line class="ln" x1="872" y1="140" x2="872" y2="114" marker-end="url(#a)"/>
+<text class="lab" x="880" y="425">bug</text>
+<path class="ln dash" d="M970 476 H980 V82 H972" marker-end="url(#a)"/>
+<text class="lab" transform="translate(992 264) rotate(-90)" text-anchor="middle">feature / improvement</text>
+<line class="ln" x1="698" y1="586" x2="758" y2="586" marker-end="url(#a)"/>
+<text class="lab" x="728" y="578" text-anchor="middle">released</text>
+<line class="ln" x1="762" y1="82" x2="698" y2="82" marker-end="url(#a)"/>
+<text class="lab" x="728" y="74" text-anchor="middle">new intent</text>
+<rect class="box you" x="16" y="676" width="28" height="16" rx="4"/><text class="s" x="54" y="689">you approve before Claude continues</text>
+<rect class="box" x="286" y="676" width="28" height="16" rx="4"/><text class="s" x="324" y="689">Claude works on its own</text>
+<rect class="box you opt" x="486" y="676" width="28" height="16" rx="4"/><text class="s" x="524" y="689">optional</text>
+<rect class="bug" x="606" y="676" width="28" height="16" rx="4"/><text class="s" x="644" y="689">bug agent</text>
+</svg>

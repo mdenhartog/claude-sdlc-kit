@@ -19,7 +19,7 @@ description: >
 | **standard** | `sonnet` | implementing units test-first, frontend/backend/mobile work, code review, QA strategy, UX critique, platform work | — |
 | **heavy** | `opus` | architecture and contracts, threat models and security architecture, red team, moderator decisions, validation lead, debugging that failed twice, cross-cutting refactors | trivial edits (waste) |
 
-The kit's agents carry their tier in their frontmatter (`model:`): `scout` = haiku; builders, code-reviewer, qa-strategist, ux-critic, ui-designer = sonnet; product-owner, architect, security-architect, red-team, moderator, validation-lead = opus. When spawning a subagent for ad-hoc work, pass the `model` parameter from this table; an agent without a `model` runs on the session's model, which is usually more expensive than needed.
+The kit's agents carry their tier in their frontmatter (`model:`): `scout` = haiku; builders, `bug-agent`, code-reviewer, qa-strategist, ux-critic, ui-designer = sonnet; product-owner, architect, security-architect, red-team, moderator, validation-lead = opus. When spawning a subagent for ad-hoc work, pass the `model` parameter from this table; an agent without a `model` runs on the session's model, which is usually more expensive than needed.
 
 ## Automatic escalation
 1. Start at the lowest tier allowed for the task class.

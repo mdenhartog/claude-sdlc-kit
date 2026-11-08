@@ -102,6 +102,7 @@ Always ask as well: light/dark mode, accessibility level (WCAG 2.2 AA default), 
 | 12 | Hosting: Kubernetes (cluster, registry, GitOps) | Kubernetes, choices deferred | ADR `hosting` |
 | 13b | Production signals for phase 10: which monitoring, error tracking, feedback/support and eval sources; schedule of continuous evals | Sentry/Grafana if present, synthetic journeys daily | ADR `observability`, `production-signals` sources |
 | 13c | Models and token budget: automatic model routing (Haiku → Sonnet → Opus with escalation), a local model via Ollama for light tasks (which model), or a hybrid gateway | routing on, no local model | ADR `model-routing`, `.sdlc/project.json` `models` |
+| 13d | Bug agent after a release: off, watch (detect, register and triage only) or fix (also fix up to a pull request); watch window after a release, attempt budget, maximum open fix pull requests | fix, 48 hours, 3 attempts, 3 open fixes (off for a first test without a release) | ADR `bug-agent`, `.sdlc/project.json` `setup.bugAgent` |
 | 13 | Autonomy: where must Claude stop for your approval beyond the fixed gates? | fixed gates only | ADR `process` |
 
 ## Recording the answers

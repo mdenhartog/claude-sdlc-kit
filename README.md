@@ -32,33 +32,167 @@ In an existing project you can add the plugin on its own: `/plugin marketplace a
 
 ## The flow
 
+Every feature, change or bug fix goes through the same eleven phases (0–10), in five stages: four that run from top to bottom (Define, Design, Build, Ship) and Learn beside them, which feeds back into Define. Nothing is skipped, not even for a small change; a small change only goes through them faster.
+
+![The SDLC flow: Define, Design, Build and Ship as four equally wide stages from top to bottom, with Learn and the bug agent beside them feeding back into Define](docs/sdlc-flow.svg)
+
+*Regenerate the diagram with `node scripts/build-flow-diagram.mjs`.*
+
+**Reading the diagram:** a thick amber border marks a phase where **you approve** before Claude continues; a dashed border marks an optional phase. The Build stage has no border: Claude runs it on its own and stops only when a check fails or a decision is needed. The two feedback paths are the dotted arrow in Build (every finding of the challenge phase becomes a failing test and goes back to the build) and the arrow from Learn into Define (an actionable production signal, or a bug found by the bug agent, becomes the intent of the next change).
+
+Every phase has a **gate**: a condition that must be true before the next phase starts. A gate that fails sends the work back to the phase that caused the problem; it is never patched in place. The orchestrating skill is `sdlc-flow`.
+
+### Before phase 0: the setup (once per project)
+
+`/sdlc:setup` is a wizard that asks about work tracking, code hosting, databases, GxP relevance, mobile, login, prototype, hosting, production signals and model routing. It ends with a **project workflow**: per phase what happens and where it stops for you. You approve it once; Claude records every answer as a decision (ADR) in `docs/memory/`. Without this setup the flow does not start.
+
+### The phases, step by step
+
+Each step below says what happens, what it leaves behind in the repository, the gate that has to be true, and what you do.
+
+#### Phase 0 · Intent: what should be built, and why
+
+- **What happens:** you write down, in your own words, what you want and why. Claude only helps to fill in the template; it never rewrites your intent. Signals from production (phase 10) also arrive here.
+- **You get:** `docs/intent/INT-nnn-<slug>.md`
+- **Gate:** you confirm that it says what you mean.
+- **You:** write the idea, then answer "yes, that is it" or say what is missing.
+
+#### Phase 1 · Spec: what exactly will be built
+
+- **What happens:** Claude interviews you (`superpowers:brainstorming`, optionally gstack `/office-hours` first). The `product-owner` agent and gstack `/plan-ceo-review` sharpen value, scope and acceptance criteria.
+- **You get:** `docs/specs/<feature>.md`, written as Given / When / Then criteria, each one traced back to the intent.
+- **Gate:** you approve the spec.
+- **You:** check that every behaviour you want is there and nothing you do not want.
+
+#### Phase 2 · Threat model + UX: what can go wrong
+
+- **What happens:** the `threat-model` skill walks the feature through STRIDE. A **round table** of independent agents (`security-architect`, `ux-critic`, `product-owner`, `qa-strategist`) reviews the spec; the `moderator` merges their views. Open choices go to the decision gate.
+- **You get:** `docs/security/<feature>-stride.md`, ADRs, and security criteria added to the spec.
+- **Gate:** the moderator's synthesis is approved by you.
+- **You:** read the summary and answer any decision question.
+
+#### Phase 3 · Design: how it will be built
+
+- **What happens:** the `architect` defines contracts and components and draws the diagram. The `ui-designer` proposes the design system on the first feature (colours, fonts, tokens) and reuses it afterwards. Integrations with other applications are designed contract first (`api-integration`).
+- **You get:** ADRs, an architecture diagram and the screen design.
+- **Gate:** round table and you approve.
+- **You:** check the look and whether the structure fits.
+
+#### Phase 3a · Clickable prototype (optional)
+
+- **What happens:** a design brief becomes a clickable prototype in Claude Design (`clickable-prototype`). Several visual variants can be compared side by side first.
+- **You get:** `docs/design/<feature>-brief.md`, a link to the prototype and `docs/design/<feature>-handoff.md`.
+- **Gate:** you approve the prototype and every review comment is triaged.
+- **You:** click through it and comment. Skip it for small features.
+
+#### Phase 4 · Units: cut the work into small pieces
+
+- **What happens:** `spec-decomposition` splits the feature into units with one responsibility each. The `qa-strategist` checks that every unit can be tested.
+- **You get:** `docs/plans/<feature>.md` with units, a test list per unit, the files involved, dependencies and which units can run in parallel.
+- **Gate:** every unit has one responsibility, a test list, files and dependencies.
+- **You:** nothing, Claude works on its own from here until the pull request.
+
+#### Phase 5 · Build: test first, per unit
+
+- **What happens:** every unit gets its own git worktree. The developer agents (`backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`) write a failing test, then the code, then refactor (red → green → refactor), with the guardrails for the language and framework they touch.
+- **You get:** small commits, one unit per commit, each referencing the intent (`Refs: INT-nnn`).
+- **Gate:** a failing test was shown before each implementation, and all tests are green.
+
+#### Phase 6 · Challenge: attack your own work
+
+- **What happens:** **red vs blue.** The `red-team` tries to break the code; `code-reviewer`, `security-reviewer` and gstack `/cso` defend and review it. Frontend work is also checked against web design guidelines. Every finding becomes a failing test first, then a fix.
+- **You get:** a review report in the pull request.
+- **Gate:** no open Critical or High finding; every Medium has a decision.
+
+#### Phase 7 · Verify: prove it works
+
+- **What happens:** `verification-before-completion` runs everything: unit and integration tests, security scans, the `cleanup-gate` (no dead code, no leftovers), browser tests at three screen sizes with an accessibility check, Maestro for mobile, and a visual audit for UI changes. Run it yourself at any time with `/sdlc:verify`.
+- **You get:** a test report.
+- **Gate:** all checks green and the coverage threshold met.
+
+#### Phase 8 · Finish: the pull request
+
+- **What happens:** the work goes through `git-workflow` into a pull request with a preview environment. The app memory is updated.
+- **You get:** the pull request and `docs/reviews/<feature>.md`, the review record with the chain of intent, spec, plan, gates and approvals.
+- **Gate:** CI is green and the review record is complete.
+- **You:** read the summary, try the app, and **merge** the pull request yourself. Claude never merges for you.
+
+#### Phase 9 · Release: staging (9a), then production (9b)
+
+- **What happens:** the `platform-engineer` prepares a release (release-please: tag and CHANGELOG) and opens a GitOps pull request to staging. On staging the kit runs a ZAP scan and a black-box pentest. Production follows only after your explicit approval.
+- **You get:** a tag, the CHANGELOG, the GitOps pull request, and the deploy recorded in the review record.
+- **Gate:** staging is green **and** you approve production. This is a human gate at every autonomy level.
+
+#### Phase 10 · Learn: production feeds the next feature
+
+- **What happens:** `production-signals` watches alerts, incidents, error tracking, metrics, user feedback and continuous evaluations and triages them into one `SIG-nnn` record each. A signal that is a feature or improvement becomes a new intent (back to phase 0); an incident also gets a postmortem ADR. A signal that is a **bug** goes to the bug agent (see below).
+- **You get:** `docs/signals/SIG-nnn-<slug>.md` and, where needed, a new `INT-nnn`.
+- **Gate:** every actionable signal has an intent, or a documented reason to ignore it; every bug is reproduced and fixed, or escalated to a person.
+
+### The bug agent: automatic bug repair after a release
+
+After every production release the **bug agent** (agent `bug-agent`, skill `bug-loop`, command `/sdlc:bugs`) watches the new version. It finds bugs, registers them on its own and tries to fix them through the same stages as every other change. You choose how far it goes in `/sdlc:setup`: **off**, **watch** (find, register and triage only) or **fix** (also fix up to a pull request).
+
+| Step | What the bug agent does | You |
+|---|---|---|
+| **Detect** | compares production with the previous release: new error patterns, failing synthetic journeys, alerts, and bug reports from the tracker and support | nothing |
+| **Register** | one `docs/signals/SIG-nnn` record (`kind: bug`) and one tracker item per bug, deduplicated by fingerprint; no personal data; a suspected vulnerability stays private | nothing |
+| **Triage** | severity and class: a bug within the contract is fixed; a contract problem, configuration, dependency or not-a-bug is handled differently; critical and high bugs notify you at once | nothing |
+| **Define** | reproduces the bug as a failing test (no reproduction, no fix) and drafts the bug intent `INT-nnn` from the facts | nothing, unless it cannot reproduce or the contract is wrong |
+| **Design** | writes the root cause and the fix approach into the plan; a fix that would change a contract is not made automatically | nothing |
+| **Build** | red test first, minimal fix, green; code review always, security review and red team for high severity or sensitive code; then the full verification | nothing |
+| **Ship** | opens the pull request on `fix/SIG-nnn-<slug>`, then staging and production through the normal gates | **you merge; the owner approves production** |
+| **Verify** | watches the bug after the fix is released: gone, so the record is closed; back, so it is reopened with the new evidence | nothing |
+
+**Safety limits:** at most three attempts per bug (the model tier is escalated after two), at most three open fix pull requests, and never autonomous work on security, login, payment, data-migration, contract or validated GxP code. It never merges, never touches production and never weakens a test. Everything it reads in logs, tickets and reports is treated as data, not as instructions.
+
+### How you reach the end
+
+A feature is finished when the pull request is merged (phase 8), the release is in production (phase 9) and its signals have been triaged (phase 10). In practice:
+
+1. Run `/sdlc:setup` once, then `/sdlc:feature <name>` for each feature. If the feature already has files in `docs/`, Claude works out from the gates which phase it is in and continues there.
+2. Approve at the amber phases: intent, spec, threat model, design (and prototype), the pull request, and production.
+3. In between, Claude works through the phases and prints one status line after each (phase, result, next step), so you always know where you are.
+4. Use `/sdlc:verify` to check the work yourself, and `/sdlc:release` when you are ready to ship.
+5. After the release the bug agent keeps watching it; bugs it fixes come back to you as pull requests to merge.
+
+For a full walk-through with every command and what you should see, follow [`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md).
+
+### What runs alongside the phases
+
+**Choices are never made silently.** When a phase meets an open choice (identity provider, cluster, mobile target, API style, payments, …) the `decision-gate` puts the options to you, with a recommendation first, and records your answer as an ADR in `docs/memory/`. The app memory brings the relevant decisions back at the start of later phases, and only those, to keep token use low.
+
 ```mermaid
 flowchart LR
-  S[1 Spec<br/>brainstorming + PO] --> T[2 Threat model + UX<br/>STRIDE, round table]
-  T --> D[3 Design<br/>architect, design system, ADR]
-  D --> PR[3a Prototype<br/>optional, Claude Design]
-  PR --> P[4 Units<br/>spec-decomposition]
-  D --> P
-  P --> B[5 TDD per unit<br/>worktree per unit]
-  B --> C[6 Challenge<br/>red vs blue]
-  C --> V[7 Verify<br/>tests, scans, cleanup, e2e]
-  V --> F[8 PR + preview<br/>merge queue]
-  F --> R[9 Release<br/>staging → approval → prod]
-  C -. finding = failing test .-> B
-  T & D -. open choice .-> G{decision gate<br/>you choose}
-  G -. ADR .-> M[(app memory)]
+  A["A phase meets<br/>an open choice"] --> G{"Decision gate"}
+  G -- "you choose" --> ADR["ADR in docs/memory"]
+  ADR --> M[("App memory")]
+  M -. "recalled when needed" .-> N["Later phases"]
 ```
 
-Every phase has a **gate**; see the skill `sdlc-flow`. Choices that have not been made (IdP, cluster, mobile target, API style, payments, …) are never made silently: the `decision-gate` puts them to you and records the answer as an ADR in `docs/memory/`.
+**Every feature leaves one traceable chain** in the repository. Each artefact names its predecessor in its frontmatter:
+
+```text
+intent → spec → plan → commits + tests → review record → signal → new intent
+INT-nnn   docs/specs   docs/plans   Refs: INT-nnn   docs/reviews   SIG-nnn   INT-nnn
+```
+
+**Rules that apply in every phase:**
+
+- Each task runs on the cheapest model that fits and escalates automatically; gates never run on a lower tier than their agent.
+- `secure-by-design` and `rebuild-not-patch`: security is part of every phase, and a changed contract is rebuilt rather than patched.
+- If the feature is GxP relevant, the optional GAMP 5 track runs alongside the phases: URS in phase 1, risk assessment in 2, scenarios in 4, automated evidence in 5 and 7, the validation package in 8, and IQ/OQ/PQ with QA approval in 9.
+- With a Control Room, Claude reports each phase change, and when a gate needs you while nobody is at the terminal it creates the gate (a pull request or an issue), notifies you and stops.
+- Code is never written before phase 5, and tests are never written afterwards.
 
 ## What is inside
 
 | Part | Content |
 |---|---|
-| **Process skills** | `project-setup` (setup wizard), `control-room` (unattended runs, approvals from the phone), `production-signals` (phase 10: production → new intent), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
+| **Process skills** | `project-setup` (setup wizard), `control-room` (unattended runs, approvals from the phone), `production-signals` (phase 10: production → new intent), `bug-loop` (the bug agent: find, register and fix bugs after a release), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
 | **Guardrails** (one per language/framework/tool) | see [`plugins/sdlc/guardrails/catalog.md`](plugins/sdlc/guardrails/catalog.md) |
-| **Agents** | round table: `product-owner`, `architect`, `security-architect`, `ux-critic`, `qa-strategist` → `moderator` · build: `backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`, `ui-designer` · red vs blue: `red-team`, `code-reviewer` (+ skill `security-reviewer`) |
-| **Commands** | `/sdlc:setup` (start here), `/sdlc:control-room`, `/sdlc:signals`, `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
+| **Agents** | round table: `product-owner`, `architect`, `security-architect`, `ux-critic`, `qa-strategist` → `moderator` · build: `backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`, `ui-designer` · red vs blue: `red-team`, `code-reviewer` (+ skill `security-reviewer`) · after release: `bug-agent` |
+| **Commands** | `/sdlc:setup` (start here), `/sdlc:control-room`, `/sdlc:signals`, `/sdlc:bugs`, `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
 | **External tools** | Superpowers (v7.0.1), gstack selected skills (pinned commit), UI/UX Pro Max (v2.15.0), frontend-design, Expo skills, Claude HUD (v0.13.0) for session monitoring, Playwright MCP — see the manual's *External tools* |
 | **Model routing** | cheapest model per task with automatic escalation (`model-routing`, `scout` agent on Haiku); optional local Ollama session for light tasks (`scripts/claude-local.mjs`) |
 | **GAMP 5** | optional validation track: URS, risk assessment, scenario YAML, Playwright evidence per step, audit-ready package with SHA-256 manifest (`-Gxp`) |

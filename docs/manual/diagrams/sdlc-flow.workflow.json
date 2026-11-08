@@ -213,7 +213,7 @@
       "col": 5,
       "type": "cloud",
       "label": "Learn",
-      "sublabel": "signals → intent"
+      "sublabel": "signals, bug agent"
     }
   ],
   "edges": [

@@ -144,12 +144,14 @@ export const finder = [
   { goal: "Release to staging and production", command: "/sdlc:release", why: "Signed images, GitOps promotion, approval gate." },
   { goal: "Support a new language or system", command: "/sdlc:add-guardrail", why: "Researched, challenged and tested guardrail." },
   { goal: "Learn from production (alerts, incidents, feedback, evals)", command: "/sdlc:signals", why: "Signals become new intents; incidents get a postmortem." },
+  { goal: "Find, register and fix bugs in released software automatically", command: "/sdlc:bugs", why: "The bug agent watches each release, registers bugs, reproduces them as a failing test and fixes them through Define, Design, Build and Ship up to a pull request you merge." },
   { goal: "Run the flow unattended and approve gates from my phone", command: "/sdlc:control-room setup", why: "Gates become GitHub pull requests you review on your phone; a runner on your own machine continues after each decision. Production always waits for you." },
   { goal: "Save tokens on light tasks (local model)", command: "node scripts/claude-local.mjs", why: "Claude Code against a local Ollama model; gates still run on the normal tiers." },
   { goal: "Clean up project memory", command: "/sdlc:memory-audit", why: "Index, conflicts, stale references, expiring risks." },
 ];
 
 export const troubleshooting = [
+  { q: "Does the bug agent fix bugs without asking me?", a: "It finds, registers and reproduces bugs on its own and prepares the fix through the same stages as any change, but it stops at the pull request (you merge) and at production (the owner approves). It never fixes security, login, payment, data-migration, contract or validated GxP code alone, and it hands over to a person after three failed attempts." },
   { q: "Where is the audit trail of a feature?", a: "In the artefact chain: `docs/intent/INT-nnn` → `docs/specs` → `docs/plans` → commits with `Refs: INT-nnn` → `docs/reviews/<feature>.md` → `docs/signals/SIG-nnn`. GxP projects add the validation package to the review record." },
   { q: "The TDD guard blocks my edit", a: "Write or change the test for the acceptance criterion first and run it red; then the implementation edit is allowed. For a pure refactor with green tests, tell Claude so; switching the guard off needs `.sdlc/tdd-guard-off` plus an ADR." },
   { q: "git-guard refuses my commit", a: "You are on `main`. Create a branch or worktree: `git switch -c feat/<feature>-<unit>`." },
