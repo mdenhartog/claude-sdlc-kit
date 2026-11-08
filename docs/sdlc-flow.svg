@@ -76,32 +76,32 @@
 <text class="lab" x="246" y="488" text-anchor="middle">finding = new failing test</text>
 <rect class="learn" x="760" y="16" width="240" height="636" rx="12"/>
 <text class="h" x="776" y="41">LEARN<tspan class="hs" font-weight="400" letter-spacing="0"> · after release</tspan></text>
-<rect class="box" x="776" y="546" width="192" height="80" rx="8"/>
-<text class="t" x="872" y="570" text-anchor="middle">10 Watch</text>
-<text class="s" x="872" y="589" text-anchor="middle">alerts, errors, evals,</text>
-<text class="s" x="872" y="604" text-anchor="middle">user feedback</text>
-<rect class="box" x="776" y="436" width="192" height="80" rx="8"/>
-<text class="t" x="872" y="460" text-anchor="middle">Triage</text>
-<text class="s" x="872" y="479" text-anchor="middle">one SIG-nnn per signal:</text>
-<text class="s" x="872" y="494" text-anchor="middle">bug or feature?</text>
-<rect class="box" x="776" y="52" width="192" height="60" rx="8"/>
-<text class="t" x="872" y="76" text-anchor="middle">New intent</text>
-<text class="s" x="872" y="95" text-anchor="middle">feature: you write it</text>
-<rect class="bug" x="776" y="142" width="192" height="264" rx="8"/>
-<text class="t" x="872" y="168" text-anchor="middle">Bug agent</text>
-<text class="s" x="872" y="186" text-anchor="middle">after every release</text>
+<rect class="box" x="776" y="546" width="180" height="80" rx="8"/>
+<text class="t" x="866" y="570" text-anchor="middle">10 Watch</text>
+<text class="s" x="866" y="589" text-anchor="middle">alerts, errors, evals,</text>
+<text class="s" x="866" y="604" text-anchor="middle">user feedback</text>
+<rect class="box" x="776" y="436" width="180" height="80" rx="8"/>
+<text class="t" x="866" y="460" text-anchor="middle">Triage</text>
+<text class="s" x="866" y="479" text-anchor="middle">one SIG-nnn per signal:</text>
+<text class="s" x="866" y="494" text-anchor="middle">bug or feature?</text>
+<rect class="box" x="776" y="52" width="180" height="60" rx="8"/>
+<text class="t" x="866" y="76" text-anchor="middle">New intent</text>
+<text class="s" x="866" y="95" text-anchor="middle">feature: you write it</text>
+<rect class="bug" x="776" y="142" width="180" height="264" rx="8"/>
+<text class="t" x="866" y="168" text-anchor="middle">Bug agent</text>
+<text class="s" x="866" y="186" text-anchor="middle">after every release</text>
 <text class="b" x="790" y="218">• watches the new release</text>
 <text class="b" x="790" y="242">• registers each bug</text>
-<text class="b" x="790" y="266">• reproduces it as a failing test</text>
+<text class="b" x="790" y="266">• reproduces it as failing test</text>
 <text class="b" x="790" y="290">• drafts the bug intent</text>
 <text class="b" x="790" y="314">• fixes it: Define → Ship</text>
-<text class="b" x="790" y="338">• you merge, you approve prod</text>
-<line class="ln" x1="872" y1="544" x2="872" y2="518" marker-end="url(#a)"/>
-<line class="ln" x1="872" y1="434" x2="872" y2="408" marker-end="url(#a)"/>
-<line class="ln" x1="872" y1="140" x2="872" y2="114" marker-end="url(#a)"/>
-<text class="lab" x="880" y="425">bug</text>
-<path class="ln dash" d="M970 476 H980 V82 H972" marker-end="url(#a)"/>
-<text class="lab" transform="translate(992 264) rotate(-90)" text-anchor="middle">feature / improvement</text>
+<text class="b" x="790" y="338">• you merge and approve</text>
+<line class="ln" x1="866" y1="544" x2="866" y2="518" marker-end="url(#a)"/>
+<line class="ln" x1="866" y1="434" x2="866" y2="408" marker-end="url(#a)"/>
+<line class="ln" x1="866" y1="140" x2="866" y2="114" marker-end="url(#a)"/>
+<text class="lab" x="874" y="425">bug</text>
+<path class="ln dash" d="M958 476 H982 V82 H959" marker-end="url(#a)"/>
+<text class="lab" transform="translate(993 264) rotate(-90)" text-anchor="middle">feature / improvement</text>
 <line class="ln" x1="698" y1="586" x2="758" y2="586" marker-end="url(#a)"/>
 <text class="lab" x="728" y="578" text-anchor="middle">released</text>
 <line class="ln" x1="762" y1="82" x2="698" y2="82" marker-end="url(#a)"/>

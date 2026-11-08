@@ -83,7 +83,7 @@ stages.forEach((st, i) => {
 }
 
 // Learn block beside the stages
-const lx = LEARN_X + 16, lw = LEARN_W - 48, ly0 = TOP, lh = BOTTOM - TOP;
+const lx = LEARN_X + 16, lw = LEARN_W - 60, ly0 = TOP, lh = BOTTOM - TOP;
 add(`<rect class="learn" x="${LEARN_X}" y="${ly0}" width="${LEARN_W}" height="${lh}" rx="12"/>`);
 add(`<text class="h" x="${LEARN_X + 16}" y="${ly0 + 25}">LEARN<tspan class="hs" font-weight="400" letter-spacing="0"> · after release</tspan></text>`);
 const midShip = stageY(3) + STAGE_H / 2, midDefine = stageY(0) + STAGE_H / 2;
@@ -108,16 +108,16 @@ mini(D, "box", "New intent", ["feature: you write it"]);
 add(`<rect class="bug" x="${lx}" y="${C.y}" width="${lw}" height="${C.h}" rx="8"/>`);
 add(`<text class="t" x="${cx}" y="${C.y + 26}" text-anchor="middle">Bug agent</text>`);
 add(`<text class="s" x="${cx}" y="${C.y + 44}" text-anchor="middle">after every release</text>`);
-["watches the new release", "registers each bug", "reproduces it as a failing test", "drafts the bug intent", "fixes it: Define → Ship", "you merge, you approve prod"].forEach((l, k) =>
+["watches the new release", "registers each bug", "reproduces it as failing test", "drafts the bug intent", "fixes it: Define → Ship", "you merge and approve"].forEach((l, k) =>
   add(`<text class="b" x="${lx + 14}" y="${C.y + 76 + k * 24}">• ${esc(l)}</text>`));
 // arrows inside Learn (upwards)
 const up = (from, to) => add(`<line class="ln" x1="${cx}" y1="${from.y - 2}" x2="${cx}" y2="${to.y + to.h + 2}" marker-end="url(#a)"/>`);
 up(A, B); up(B, C); up(C, D);
 add(`<text class="lab" x="${cx + 8}" y="${B.y - 11}">bug</text>`);
 // feature bypass: triage -> new intent along the right edge
-const bx = lx + lw + 12;
-add(`<path class="ln dash" d="M${lx + lw + 2} ${B.y + B.h / 2} H${bx} V${D.y + D.h / 2} H${lx + lw + 4}" marker-end="url(#a)"/>`);
-add(`<text class="lab" transform="translate(${bx + 12} ${(B.y + D.y) / 2 + 20}) rotate(-90)" text-anchor="middle">feature / improvement</text>`);
+const bx = lx + lw + 26;
+add(`<path class="ln dash" d="M${lx + lw + 2} ${B.y + B.h / 2} H${bx} V${D.y + D.h / 2} H${lx + lw + 3}" marker-end="url(#a)"/>`);
+add(`<text class="lab" transform="translate(${bx + 11} ${(B.y + D.y) / 2 + 20}) rotate(-90)" text-anchor="middle">feature / improvement</text>`);
 
 // Arrows between the main column and Learn
 add(`<line class="ln" x1="${MAIN_X + MAIN_W + 2}" y1="${midShip}" x2="${LEARN_X - 2}" y2="${midShip}" marker-end="url(#a)"/>`);
