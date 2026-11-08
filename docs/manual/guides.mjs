@@ -144,6 +144,9 @@ export const finder = [
   { goal: "Release to staging and production", command: "/sdlc:release", why: "Signed images, GitOps promotion, approval gate." },
   { goal: "Support a new language or system", command: "/sdlc:add-guardrail", why: "Researched, challenged and tested guardrail." },
   { goal: "Learn from production (alerts, incidents, feedback, evals)", command: "/sdlc:signals", why: "Signals become new intents; incidents get a postmortem." },
+  { goal: "Add an agent, an MCP server or a Telegram/WhatsApp gateway", command: "/sdlc:component", why: "A tested skeleton with Dockerfile, compose and the latest libraries; behaviour comes from /sdlc:feature." },
+  { goal: "Deploy to AWS Bedrock AgentCore, turn on RAG, register in the Agent Registry", command: "/sdlc:aws", why: "CDK app: runtime per agent and MCP server, AgentCore Memory, optional Knowledge Base; sandbox first." },
+  { goal: "Move to the latest library versions (and let the kit grow with them)", command: "/sdlc:update-stack", why: "Compares the stack with the latest releases, proves the templates still pass, rebuilds changed guardrails." },
   { goal: "Find, register and fix bugs in released software automatically", command: "/sdlc:bugs", why: "The bug agent watches each release, registers bugs, reproduces them as a failing test and fixes them through Define, Design, Build and Ship up to a pull request you merge." },
   { goal: "Run the flow unattended and approve gates from my phone", command: "/sdlc:control-room setup", why: "Gates become GitHub pull requests you review on your phone; a runner on your own machine continues after each decision. Production always waits for you." },
   { goal: "Save tokens on light tasks (local model)", command: "node scripts/claude-local.mjs", why: "Claude Code against a local Ollama model; gates still run on the normal tiers." },
@@ -151,6 +154,8 @@ export const finder = [
 ];
 
 export const troubleshooting = [
+  { q: "Do I have to use AWS for agents?", a: "No. Agents, MCP servers and chat gateways are containers that run on Docker Desktop and Kubernetes as they are; AWS Bedrock AgentCore is a deployment choice (`--platform aws` or `hybrid`) with managed Runtime, Memory and the Agent Registry. The choice is an ADR and can be changed later." },
+  { q: "How do I keep the libraries current?", a: "Components are created with the latest compatible versions (no pins, the lockfile makes builds reproducible). In a project run `node scripts/components.mjs upgrade`; in the kit run `/sdlc:update-stack`, which compares `plugins/sdlc/guardrails/stack.json` with the latest releases, proves the templates still pass and rebuilds changed guardrails." },
   { q: "Does the bug agent fix bugs without asking me?", a: "It finds, registers and reproduces bugs on its own and prepares the fix through the same stages as any change, but it stops at the pull request (you merge) and at production (the owner approves). It never fixes security, login, payment, data-migration, contract or validated GxP code alone, and it hands over to a person after three failed attempts." },
   { q: "Where is the audit trail of a feature?", a: "In the artefact chain: `docs/intent/INT-nnn` → `docs/specs` → `docs/plans` → commits with `Refs: INT-nnn` → `docs/reviews/<feature>.md` → `docs/signals/SIG-nnn`. GxP projects add the validation package to the review record." },
   { q: "The TDD guard blocks my edit", a: "Write or change the test for the acceptance criterion first and run it red; then the implementation edit is allowed. For a pure refactor with green tests, tell Claude so; switching the guard off needs `.sdlc/tdd-guard-off` plus an ADR." },

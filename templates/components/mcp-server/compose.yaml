@@ -1,0 +1,12 @@
+# Local run of the {{NAME}} MCP server: docker compose --profile components up {{NAME}}
+services:
+  {{NAME}}:
+    profiles: ["components"]
+    build: { context: . }
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    tmpfs: ["/tmp"]
+    environment:
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN_{{NAME_UPPER}}:?set a token of at least 32 characters in .env}
+    ports: ["127.0.0.1:${PORT_{{NAME_UPPER}}:-{{PORT}}}:{{CONTAINER_PORT}}"]

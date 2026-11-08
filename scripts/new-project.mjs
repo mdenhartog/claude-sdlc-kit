@@ -8,7 +8,9 @@
 //   node scripts/new-project.mjs --name "Notes" --mobile expo
 //   node scripts/new-project.mjs --name "Planner" --path ~/projects/planner --optional redis,apscheduler
 //   node scripts/new-project.mjs --name "Batch Records" --gxp          # adds the GAMP 5 validation track
+//   node scripts/new-project.mjs --name "Assistant" --agents --platform aws --channels telegram,whatsapp
 //   options: --mobile expo|capacitor|none  --git-host github|bitbucket  --owner <login>  --skip-install
+//            --agents (starter agent + MCP server)  --platform self|aws|hybrid  --channels telegram,whatsapp
 import { randomBytes } from "node:crypto";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -18,7 +20,8 @@ import { freePort, green, hasTool, installHint, isTemplateText, projectsRoot, ru
 
 const usage = `Usage: node scripts/new-project.mjs --name <name> [--path <dir>] [--mobile expo|capacitor|none]
        [--optional celery,redis,langfuse,pydantic-ai,fastmcp,apscheduler,llm] [--owner <login>]
-       [--gxp] [--git-host github|bitbucket] [--skip-install]`;
+       [--gxp] [--git-host github|bitbucket] [--skip-install]
+       [--agents] [--platform self|aws|hybrid] [--channels telegram,whatsapp]`;
 
 const { values: opts } = parseArgs({
   options: {
@@ -28,6 +31,9 @@ const { values: opts } = parseArgs({
     optional: { type: "string", default: "" },
     owner: { type: "string" },
     gxp: { type: "boolean", default: false },
+    agents: { type: "boolean", default: false },
+    platform: { type: "string", default: "self" },
+    channels: { type: "string", default: "" },
     "git-host": { type: "string", default: "github" },
     "skip-install": { type: "boolean", default: false },
     help: { type: "boolean", short: "h", default: false },
@@ -49,6 +55,10 @@ const gitHost = oneOf("git-host", opts["git-host"], ["github", "bitbucket"]);
 const optional = opts.optional.split(",").map((s) => s.trim()).filter(Boolean);
 for (const opt of optional) oneOf("optional", opt, ["celery", "redis", "langfuse", "pydantic-ai", "fastmcp", "apscheduler", "llm"]);
 const gxp = opts.gxp;
+const platform = oneOf("platform", opts.platform, ["self", "aws", "hybrid"]);
+const channels = opts.channels.split(",").map((s) => s.trim()).filter(Boolean);
+for (const channel of channels) oneOf("channels", channel, ["telegram", "whatsapp"]);
+const agents = opts.agents || channels.length > 0 || platform !== "self";
 const skipInstall = opts["skip-install"];
 
 const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -87,6 +97,11 @@ const mobileTargets = {
 const mobileGuardrails = mobileTargets[mobile].guardrails;
 guardrails.push(...mobileGuardrails, ...optional.map((opt) => `guardrail-${opt}`));
 if (gxp) guardrails.push("guardrail-gxp-data-integrity");
+if (agents) {
+  guardrails.push("guardrail-mcp-server", "guardrail-strands-agents", "guardrail-agent-memory", "guardrail-rag", "guardrail-a2a", "guardrail-llm");
+  if (platform !== "self") guardrails.push("guardrail-aws-agentcore", "guardrail-bedrock", "guardrail-aws-cdk");
+  guardrails.push(...channels.map((channel) => `guardrail-${channel}`));
+}
 
 let pnpmVersion = "12.15.0";
 let mcpVersion = "0.0.83";
@@ -223,6 +238,31 @@ if (gxp) {
     run("npm", ["pkg", "set", "scripts.gxp:check=node scripts/gxp/validate-scenarios.mjs", "scripts.gxp:package=node scripts/gxp/build-package.mjs", "scripts.gxp:verify=node scripts/gxp/verify-package.mjs"], { cwd: target });
     run("npm", ["pkg", "set", "scripts.e2e:gxp=playwright test -c playwright.gxp.config.ts"], { cwd: web });
   }
+}
+
+if (agents) {
+  step(`Adding the agent platform (platform: ${platform}${channels.length ? `, channels: ${channels.join(", ")}` : ""})`);
+  const add = (...args) => run("node", [join(kitRoot, "scripts", "add-component.mjs"), "--project", target, ...(skipInstall ? ["--skip-install"] : []), ...args]);
+  add("--kind", "mcp-server", "--name", "tools");
+  add("--kind", "agent", "--name", "assistant");
+  if (channels.length > 0) add("--kind", "channel", "--name", "chat-gateway");
+  add("--kind", "chart");
+  if (platform !== "self") add("--kind", "aws");
+  const where = {
+    self: "They run on Docker Desktop and Kubernetes (deploy/charts/component); models through Amazon Bedrock unless build_model is changed.",
+    aws: "They are hosted on Amazon Bedrock AgentCore Runtime with AgentCore Memory (deploy/aws); channel gateways run as ordinary containers.",
+    hybrid: "The same containers run on Docker Desktop, Kubernetes and AgentCore Runtime (deploy/aws); choose per environment.",
+  }[platform];
+  const tags = `agents,mcp,a2a${platform === "self" ? "" : ",aws,agentcore,bedrock"}`;
+  writeFileSync(join(target, "docs", "memory", "decisions", "ADR-0005-agent-platform.md"), [
+    "---", "id: ADR-0005", `title: Agent platform ${platform}${channels.length ? ` with ${channels.join(" and ")}` : ""}`, "status: accepted",
+    `date: ${today()}`, "area: agent-platform", `tags: [${tags}]`, "---", "## Decision",
+    "Agents, MCP servers and channel gateways are separate containers (agents/, mcp-servers/, channels/), registered in .sdlc/components.json.",
+    `Platform: **${platform}**. ${where}`, "## Consequences",
+    "Libraries are resolved to their latest compatible versions when a component is created; move them later with `node scripts/components.mjs upgrade`. Changing platform is a new ADR that supersedes this one.", "",
+  ].join("\n"), "utf8");
+  appendFileSync(join(target, "docs", "memory", "index.md"),
+    `- ADR-0005 ${dot} Agent platform: ${platform} ${dot} area:agent-platform ${dot} tags:${tags} ${dot} decisions/ADR-0005-agent-platform.md\n`, "utf8");
 }
 
 step("Initial commit on main");

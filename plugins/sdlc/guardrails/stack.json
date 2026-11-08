@@ -1,0 +1,186 @@
+{
+  "$comment": "The libraries the kit's templates and guardrails depend on, and the places whose changes can make a guardrail outdated. `node scripts/check-stack.mjs` compares `known` with the latest release and flags new majors and licence changes; `--write` records what was checked. A `constraint` is a deliberate cap with the reason; remove it when the reason is gone. Skill: stack-upgrade; command: /sdlc:update-stack.",
+  "checked": "2026-11-08",
+  "allowedLicenses": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "PSF-2.0",
+    "Unlicense",
+    "0BSD"
+  ],
+  "packages": [
+    {
+      "name": "mcp",
+      "registry": "pypi",
+      "guardrail": "guardrail-mcp-server",
+      "known": "2.3.0",
+      "note": "2.x renamed FastMCP to MCPServer. strands-agents still needs mcp<2, so MCP servers and agents are separate uv projects."
+    },
+    {
+      "name": "fastmcp",
+      "registry": "pypi",
+      "guardrail": "guardrail-fastmcp",
+      "known": "4.1.6"
+    },
+    {
+      "name": "bedrock-agentcore",
+      "registry": "pypi",
+      "guardrail": "guardrail-aws-agentcore",
+      "known": "1.25.4",
+      "note": "Its Strands memory integration has to match the installed strands-agents version."
+    },
+    {
+      "name": "strands-agents",
+      "registry": "pypi",
+      "guardrail": "guardrail-strands-agents",
+      "known": "1.64.0"
+    },
+    {
+      "name": "a2a-sdk",
+      "registry": "pypi",
+      "guardrail": "guardrail-a2a",
+      "known": "1.3.0",
+      "note": "bedrock-agentcore[a2a] pins an older a2a-sdk than the latest release."
+    },
+    {
+      "name": "boto3",
+      "registry": "pypi",
+      "guardrail": "guardrail-bedrock",
+      "known": "1.43.126"
+    },
+    {
+      "name": "aws-cdk-lib",
+      "registry": "pypi",
+      "guardrail": "guardrail-aws-cdk",
+      "known": "2.275.0"
+    },
+    {
+      "name": "constructs",
+      "registry": "pypi",
+      "guardrail": "guardrail-aws-cdk",
+      "known": "10.8.1"
+    },
+    {
+      "name": "fastapi",
+      "registry": "pypi",
+      "guardrail": "guardrail-fastapi",
+      "known": "0.162.2"
+    },
+    {
+      "name": "starlette",
+      "registry": "pypi",
+      "guardrail": "guardrail-fastapi",
+      "known": "1.10.0"
+    },
+    {
+      "name": "httpx2",
+      "registry": "pypi",
+      "guardrail": "guardrail-api-client",
+      "known": "2.16.0",
+      "note": "Successor of httpx (pydantic/httpx2); Starlette's TestClient now prefers it."
+    },
+    {
+      "name": "pydantic",
+      "registry": "pypi",
+      "guardrail": "guardrail-pydantic",
+      "known": "2.14.3"
+    },
+    {
+      "name": "uvicorn",
+      "registry": "pypi",
+      "guardrail": "guardrail-fastapi",
+      "known": "0.54.0"
+    },
+    {
+      "name": "pytest",
+      "registry": "pypi",
+      "guardrail": "guardrail-pytest",
+      "known": "9.2.0"
+    },
+    {
+      "name": "ruff",
+      "registry": "pypi",
+      "guardrail": "guardrail-python",
+      "known": "0.17.4"
+    },
+    {
+      "name": "pyright",
+      "registry": "pypi",
+      "guardrail": "guardrail-python",
+      "known": "1.1.414"
+    },
+    {
+      "name": "bandit",
+      "registry": "pypi",
+      "guardrail": "guardrail-python",
+      "known": "1.9.4"
+    },
+    {
+      "name": "pip-audit",
+      "registry": "pypi",
+      "guardrail": "guardrail-python",
+      "known": "2.10.1"
+    },
+    {
+      "name": "pnpm",
+      "registry": "npm",
+      "guardrail": "guardrail-typescript",
+      "known": "12.18.0"
+    },
+    {
+      "name": "aws-cdk",
+      "registry": "npm",
+      "guardrail": "guardrail-aws-cdk",
+      "known": "2.1148.0",
+      "note": "The CDK command line; its version must be at least that of aws-cdk-lib's cloud assembly schema."
+    }
+  ],
+  "watch": [
+    {
+      "name": "AWS Bedrock AgentCore developer guide",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+      "guardrail": "guardrail-aws-agentcore",
+      "why": "new services, protocols and the Agent Registry change here first"
+    },
+    {
+      "name": "AWS Agent Registry",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry.html",
+      "guardrail": "guardrail-aws-agentcore",
+      "why": "preview namespace changes and record types"
+    },
+    {
+      "name": "Amazon Bedrock Knowledge Bases",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-create.html",
+      "guardrail": "guardrail-rag",
+      "why": "supported vector stores"
+    },
+    {
+      "name": "Agent2Agent protocol",
+      "url": "https://a2a-protocol.org/latest/",
+      "guardrail": "guardrail-a2a",
+      "why": "specification versions"
+    },
+    {
+      "name": "Model Context Protocol",
+      "url": "https://modelcontextprotocol.io/specification",
+      "guardrail": "guardrail-mcp-server",
+      "why": "specification versions and transports"
+    },
+    {
+      "name": "Telegram Bot API changelog",
+      "url": "https://core.telegram.org/bots/api-changelog",
+      "guardrail": "guardrail-telegram",
+      "why": "webhook and sendMessage changes"
+    },
+    {
+      "name": "WhatsApp Cloud API changelog",
+      "url": "https://developers.facebook.com/docs/whatsapp/cloud-api/changelog",
+      "guardrail": "guardrail-whatsapp",
+      "why": "Graph API version, webhook payloads, messaging windows"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ const read = (...parts) => readFileSync(path.join(...parts), "utf8");
 const PROCESS_SKILLS = [
   "sdlc-flow", "spec-decomposition", "threat-model", "secure-by-design", "rebuild-not-patch", "cleanup-gate",
   "adversarial-review", "decision-gate", "identity-architecture", "mobile-target", "api-integration",
-  "clickable-prototype", "gamp5-validation", "project-setup", "control-room", "production-signals", "bug-loop", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
+  "clickable-prototype", "gamp5-validation", "project-setup", "control-room", "production-signals", "bug-loop", "agent-platform", "stack-upgrade", "app-memory", "design-tokens-bridge", "git-workflow", "guardrail-author",
 ];
 
 function unquote(value) {

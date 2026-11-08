@@ -35,6 +35,23 @@ Note: the official `superpowers-marketplace` cannot be pinned (its plugin source
 ## Added to generated projects by the scaffolder (latest compatible versions)
 Besides the stack itself (FastAPI, React, Vite, Tailwind, Playwright, …), the GAMP 5 option adds `yaml` (eemeli/yaml, ISC, no dependencies) for reading the scenario files; Bitbucket projects release with `commit-and-tag-version` (ISC, pinned in the pipeline).
 
+## Added by the agent platform components (latest compatible versions, licences checked 2026-11-08 on PyPI and npm)
+The versions are not pinned in the templates: `uv add` resolves the newest compatible release and `uv.lock` records it. `plugins/sdlc/guardrails/stack.json` tracks the libraries, their licences and the last checked version (`node scripts/check-stack.mjs`, skill `stack-upgrade`); a licence outside its allowed list stops an upgrade.
+
+| Library | Licence | Use |
+|---|---|---|
+| bedrock-agentcore (AWS) | Apache-2.0 | AgentCore runtime app, memory integration, A2A helper |
+| strands-agents (AWS) | Apache-2.0 | agent framework |
+| mcp (Model Context Protocol Python SDK) | MIT | MCP servers (2.x) |
+| a2a-sdk | Apache-2.0 | agent-to-agent protocol (through the `bedrock-agentcore[a2a]` extra) |
+| boto3 / botocore | Apache-2.0 | AWS API calls |
+| aws-cdk-lib, constructs, aws-cdk (CLI) | Apache-2.0 | infrastructure as code for AgentCore, Bedrock, S3 Vectors |
+| httpx2 (pydantic) | BSD-3-Clause | HTTP client of the channel gateways; test client of Starlette |
+| FastAPI, Starlette, uvicorn, pydantic | MIT, BSD-3-Clause, BSD-3-Clause, MIT | web layer of agents and gateways |
+| ruff, pyright, bandit, pytest, pip-audit | MIT, MIT, Apache-2.0, MIT, Apache-2.0 | checks of every component |
+
+Not used on purpose: python-telegram-bot (LGPL-3.0): the Telegram and WhatsApp gateways call the official HTTP APIs directly. Telegram and WhatsApp themselves are third-party services with their own terms; WhatsApp needs a Meta business account.
+
 ## Optional local models
 | Tool | Licence | Use |
 |---|---|---|

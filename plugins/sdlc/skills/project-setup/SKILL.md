@@ -73,6 +73,9 @@ Every UI needs a deliberate design style; ask where it comes from:
 | **Decide at the first feature** | — | ADR `deferred`; phase 3 of the first feature asks again |
 Always ask as well: light/dark mode, accessibility level (WCAG 2.2 AA default), languages, and styles to avoid. The anti-generic-AI rules of `guardrail-tailwind` apply unless the chosen style deliberately overrides one (ADR).
 
+## Round 4c — Agents, MCP servers and chat channels (decision areas `agent-platform`, `rag`, `channels`)
+Ask only when the project will contain agents (skill `agent-platform`). Platform: **self** (Docker Desktop, Kubernetes), **aws** (Amazon Bedrock AgentCore Runtime and Memory) or **hybrid**; channels: none, Telegram, WhatsApp, both (each needs an allow-list of chats or numbers); knowledge: none, pgvector, or a Bedrock Knowledge Base; for aws/hybrid also region, inbound auth (IAM or JWT) and whether to publish to the AWS Agent Registry. New project: scaffolder `--agents --platform <p> --channels <list>`; existing project: `/sdlc:component`. Libraries are always resolved to their latest compatible versions.
+
 ## Round 5 — Systems to integrate with (decision area `api-style`)
 1. Ask which systems the application must talk to (ERP, CRM, LIMS, MES, identity provider, payment, e-mail, document management, other internal applications, …) and, per system: direction (we call it / it calls us / events), the interface it offers (REST, SOAP, gRPC, events, files, database), environment (cloud / on-prem), data classification.
 2. Check each system against `guardrails/catalog.md` and `deps-map.json`. **Unknown system ⇒ create its guardrail now** with `guardrail-author`:
@@ -103,6 +106,7 @@ Always ask as well: light/dark mode, accessibility level (WCAG 2.2 AA default), 
 | 13b | Production signals for phase 10: which monitoring, error tracking, feedback/support and eval sources; schedule of continuous evals | Sentry/Grafana if present, synthetic journeys daily | ADR `observability`, `production-signals` sources |
 | 13c | Models and token budget: automatic model routing (Haiku → Sonnet → Opus with escalation), a local model via Ollama for light tasks (which model), or a hybrid gateway | routing on, no local model | ADR `model-routing`, `.sdlc/project.json` `models` |
 | 13d | Bug agent after a release: off, watch (detect, register and triage only) or fix (also fix up to a pull request); watch window after a release, attempt budget, maximum open fix pull requests | fix, 48 hours, 3 attempts, 3 open fixes (off for a first test without a release) | ADR `bug-agent`, `.sdlc/project.json` `setup.bugAgent` |
+| 14 | Agents: does the project contain agents, MCP servers or chat channels? Platform self / aws / hybrid; channels Telegram and/or WhatsApp; RAG store (pgvector or Bedrock Knowledge Base); AWS region and inbound auth when aws or hybrid | none | ADR `agent-platform`, `rag`, `channels`; scaffolder `--agents --platform --channels`, `.sdlc/components.json` |
 | 13 | Autonomy: where must Claude stop for your approval beyond the fixed gates? | fixed gates only | ADR `process` |
 
 ## Recording the answers

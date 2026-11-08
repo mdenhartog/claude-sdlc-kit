@@ -1,0 +1,24 @@
+# Local run of the {{NAME}} agent: docker compose --profile components up {{NAME}}
+# AWS credentials for Bedrock come from your environment (AWS_PROFILE or AWS_ACCESS_KEY_ID...), never from this file.
+services:
+  {{NAME}}:
+    profiles: ["components"]
+    build: { context: . }
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    tmpfs: ["/tmp", "/home/app/.aws"]
+    environment:
+      AGENT_PROTOCOL: {{PROTOCOL}}
+      PORT: "{{CONTAINER_PORT}}"
+      MEMORY_BACKEND: ${MEMORY_BACKEND_{{NAME_UPPER}}:-local}
+      MEMORY_ID: ${MEMORY_ID_{{NAME_UPPER}}:-}
+      AGENT_MODEL_ID: ${AGENT_MODEL_ID:-}
+      AGENT_MCP_URLS: ${AGENT_MCP_URLS_{{NAME_UPPER}}:-}
+      AGENT_MCP_TOKEN: ${AGENT_MCP_TOKEN_{{NAME_UPPER}}:-}
+      KNOWLEDGE_BASE_ID: ${KNOWLEDGE_BASE_ID:-}
+      AWS_REGION: ${AWS_REGION:-eu-west-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+    ports: ["127.0.0.1:${PORT_{{NAME_UPPER}}:-{{PORT}}}:{{CONTAINER_PORT}}"]

@@ -18,6 +18,7 @@ rules:
     message: "Disabling certificate validation is forbidden (guardrail-tls-certificates)."
     pattern-either:
       - pattern: httpx.$CLIENT(..., verify=False, ...)
+      - pattern: httpx2.$CLIENT(..., verify=False, ...)
       - pattern: requests.$METHOD(..., verify=False, ...)
 
   - id: kit-http-client-without-timeout
@@ -31,6 +32,26 @@ rules:
       - pattern-not: httpx.AsyncClient(..., timeout=$T, ...)
       - pattern-not: httpx.Client(..., timeout=$T, ...)
       - pattern-not: httpx.AsyncClient(..., transport=$TR, ...)
+
+  - id: kit-httpx2-client-without-timeout
+    languages: [python]
+    severity: WARNING
+    message: "Set an explicit timeout on every outbound HTTP client (guardrail-api-client)."
+    patterns:
+      - pattern-either:
+          - pattern: httpx2.AsyncClient(...)
+          - pattern: httpx2.Client(...)
+      - pattern-not: httpx2.AsyncClient(..., timeout=$T, ...)
+      - pattern-not: httpx2.Client(..., timeout=$T, ...)
+      - pattern-not: httpx2.AsyncClient(..., transport=$TR, ...)
+
+  - id: kit-bedrock-model-id-literal
+    languages: [python]
+    severity: WARNING
+    message: "Take the Bedrock model id or inference profile from configuration, not from a literal (guardrail-bedrock)."
+    paths:
+      exclude: ["**/tests/**"]
+    pattern-regex: '["''](?:(?:us|eu|apac|global|us-gov)\.)?(?:anthropic|amazon|meta|mistral|cohere|ai21|deepseek|openai|qwen)\.[a-z0-9][a-z0-9.-]*-v\d+(?::\d+)?["'']'
 
   - id: kit-module-level-loader-option
     languages: [python]

@@ -31,6 +31,31 @@ jobs:
       - run: uv run pytest
       - run: uv run pip-audit
 
+  components:
+    # Agents, MCP servers and channel gateways (.sdlc/components.json): lint, types, security, tests, audit, images.
+    runs-on: ubuntu-latest
+    if: hashFiles('.sdlc/components.json') != ''
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node scripts/components.mjs check
+      - run: node scripts/components.mjs audit
+      - name: hadolint
+        run: |
+          for f in agents/*/Dockerfile mcp-servers/*/Dockerfile channels/*/Dockerfile; do
+            if [ -f "$f" ]; then docker run --rm -i hadolint/hadolint:v2.15.1 < "$f"; fi
+          done
+      - name: build and scan the images
+        run: |
+          for dir in agents/* mcp-servers/* channels/*; do
+            if [ -f "$dir/Dockerfile" ]; then
+              docker build -t "local/$(basename "$dir"):ci" "$dir"
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.2 image --exit-code 1 --ignore-unfixed --severity HIGH,CRITICAL "local/$(basename "$dir"):ci"
+            fi
+          done
+
   web:
     runs-on: ubuntu-latest
     steps:

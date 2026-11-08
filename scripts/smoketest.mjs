@@ -7,6 +7,7 @@
 //   node scripts/smoketest.mjs                       # scaffolds <projects>/sdlc-smoketest (mobile: expo)
 //   node scripts/smoketest.mjs --mobile none --keep  # keep the project and containers afterwards
 //   node scripts/smoketest.mjs --no-gxp              # skip the GAMP 5 validation track
+//   (the kit checks include scripts/components-smoketest.mjs: every agent platform template with the latest libraries)
 //   node scripts/smoketest.mjs --host <addr>         # where the published ports are reachable (default 127.0.0.1)
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, appendFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -65,6 +66,7 @@ check("kit: script helper tests", () => sh("node", ["--test", "scripts/tests/*.t
 check("kit: control room tests (decisions, texts, store, GitHub adapter, runner)", () => sh("node", ["--test", "plugins/sdlc/skills/control-room/scripts/*.test.mjs"], kitRoot));
 check("kit: plugin manifest valid", () => sh("claude", ["plugin", "validate", "plugins/sdlc"], kitRoot));
 check("kit: manual builds from the kit sources", () => sh("node", ["scripts/build-manual.mjs"], kitRoot));
+check("kit: agent platform templates pass every check with the latest libraries", () => sh("node", ["scripts/components-smoketest.mjs"], kitRoot));
 
 // 2. scaffold
 if (existsSync(project)) {

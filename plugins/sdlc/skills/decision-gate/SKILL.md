@@ -42,6 +42,9 @@ description: >
 | email | mail, notification | SMTP provider / transactional (Postmark, SES) | new guardrail |
 | payments | pay, subscription | Stripe / Mollie / Adyen | new guardrail + threat-model update |
 | observability | monitoring, logging, tracing, alert | OTel + Grafana stack / Langfuse (LLM) / cloud native | guardrail-langfuse / monitoring-alerting-expert |
+| agent-platform | agent, MCP server, tools for an agent, memory for an agent, AgentCore, Bedrock, run agents on Docker or Kubernetes | self (Docker, Kubernetes) / aws (AgentCore Runtime + Memory) / hybrid — via `project-setup` and `agent-platform` | skill `agent-platform`, `scripts/add-component.mjs`, guardrail-mcp-server, -strands-agents, -agent-memory, (-aws-agentcore, -bedrock, -aws-cdk) |
+| rag | documents as knowledge, answer from our documents, knowledge base, embeddings for an agent | pgvector in the project database / Bedrock Knowledge Base on S3 Vectors / OpenSearch Serverless / Aurora pgvector | guardrail-rag, guardrail-pgvector or deploy/aws `rag` |
+| channels | Telegram, WhatsApp, chat with the agent, messaging | none / Telegram / WhatsApp / both — channel gateway with an allow-list | `channels/<name>`, guardrail-telegram, guardrail-whatsapp |
 | bug-agent | bug, defect, regression, error after release, auto-fix, hotfix | off / watch (detect, register, triage) / fix (also fix up to a pull request) — via `project-setup` | skill `bug-loop`, `setup.bugAgent` in `.sdlc/project.json` |
 | llm | AI, model, chat, summarise | provider + model + data location | guardrail-llm, guardrail-pydantic-ai |
 | i18n | language, translation | one language / two / more | new guardrail |

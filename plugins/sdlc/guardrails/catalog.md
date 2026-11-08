@@ -41,6 +41,15 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-async-events | integration | by choice (api-style = events) | asyncapi validate, schema compatibility |
 | guardrail-webhooks | integration | by choice (webhooks) | signature tests, SSRF tests |
 | guardrail-a2a | integration | by choice (api-style = A2A, agent-to-agent) | agent-card contract + signature tests, auth matrix, SSRF tests |
+| guardrail-mcp-server | agents | by choice (agent-platform: MCP servers) | `components check`: ruff, pyright strict, bandit, in-memory MCP client tests, auth tests |
+| guardrail-strands-agents | agents | by choice (agent-platform: agents) | `components check`: scripted-model tests, request validation, session isolation |
+| guardrail-agent-memory | agents | by choice (agent-platform: agents with memory) | actor/session isolation tests, eviction tests, memory poisoning test |
+| guardrail-rag | agents | by choice (agent-platform: documents as knowledge) | passage format and bound tests, tenant filter test, retrieval evals, CDK test |
+| guardrail-aws-agentcore | AWS | by choice (agent-platform = aws or hybrid) | CDK synth tests (protocol, arm64, authorizer, no wildcard actions), registry checklist |
+| guardrail-bedrock | AWS | by choice (agent-platform = aws or hybrid, or any Bedrock model use) | semgrep model-id literal rule, stubbed-client tests, IAM tests |
+| guardrail-aws-cdk | AWS | by choice (agent-platform = aws or hybrid) | `components check aws`: ruff, `Template.from_stack` tests |
+| guardrail-telegram | channels | by choice (channels: Telegram) | secret-token, allow-list, de-duplication tests |
+| guardrail-whatsapp | channels | by choice (channels: WhatsApp) | raw-body HMAC, handshake, allow-list, de-duplication tests |
 | guardrail-api-client | integration | core once there is an upstream API | semgrep timeout/TLS rules |
 | guardrail-gxp-data-integrity | GxP | by choice (GxP-relevant functions) | audit-trail tests, ALCOA+ checks in GAMP 5 scenarios |
 | guardrail-docker | infra | core | hadolint, trivy, syft, cosign |

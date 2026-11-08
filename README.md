@@ -4,6 +4,8 @@ A reusable SDLC for building applications with Claude Code: **spec → small uni
 
 Stack: Python + FastAPI (backend) · Vite + React + TypeScript + Tailwind (responsive web) · Expo/React Native or Capacitor (mobile) · Docker (local) · Kubernetes + Helm + Argo CD (production).
 
+Optional **agent platform**: agents (Strands), MCP servers, agent-to-agent (A2A), memory, RAG and Telegram/WhatsApp gateways as small tested components that run on Docker Desktop, Kubernetes or **AWS Bedrock AgentCore** (see [Agents, MCP servers and AWS](#agents-mcp-servers-and-aws)). All libraries are resolved to their **latest versions**, and the kit has a built-in way to follow new releases ([Staying current](#staying-current)).
+
 ## Start here
 
 **[`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md)** — build your first app (a to-do list) with the kit, step by step: every command written out, and after each step what you should see. The same guide is the first section of the manual.
@@ -29,6 +31,49 @@ node scripts/new-project.mjs --name "My App" --mobile expo --gxp   # --mobile ex
 ```
 
 In an existing project you can add the plugin on its own: `/plugin marketplace add mdenhartog/claude-sdlc-kit`, then `/plugin install sdlc@claude-sdlc-kit`.
+
+## Agents, MCP servers and AWS
+
+Everything an agent system needs is a **component**: a self-contained uv project with its own tests, Dockerfile, `compose.yaml` and lockfile, registered in `.sdlc/components.json`. The same container runs on Docker Desktop, on Kubernetes and on AWS AgentCore; the platform is a deployment choice (ADR `agent-platform`), not a code change.
+
+```bash
+# New project with a starter agent, MCP server, Telegram + WhatsApp gateway and the AWS app
+node scripts/new-project.mjs --name "Assistant" --agents --platform hybrid --channels telegram,whatsapp
+# --platform self (Docker + Kubernetes) | aws (AgentCore Runtime + Memory) | hybrid (both)
+
+# Add to an existing project, from Claude Code:
+/sdlc:component mcp-server notes-tools        # an MCP server (official MCP SDK 2.x, streamable HTTP, stateless)
+/sdlc:component agent assistant               # a Strands agent: tools, MCP clients, memory switch, optional RAG
+/sdlc:component agent planner --protocol a2a  # an agent other agents can call (Agent2Agent protocol)
+/sdlc:component channel chat-gateway          # Telegram and WhatsApp webhooks in front of an agent
+/sdlc:component aws                           # CDK app: AgentCore Runtime + Memory (+ Knowledge Base)
+/sdlc:component chart                         # one hardened Helm chart for any component
+```
+
+| Component | Directory | Contract | Included |
+|---|---|---|---|
+| **MCP server** | `mcp-servers/<name>` | `POST /mcp` on 8000, health `/ping` | validated and bounded tools, bearer-token or platform auth that fails closed, in-memory client tests |
+| **Agent** | `agents/<name>` | `POST /invocations` + `/ping` on 8080, or A2A on 9000 | one agent per session, MCP tools (`AGENT_MCP_URLS`), memory (`local` or AgentCore Memory), Bedrock Knowledge Base tool, scripted-model tests |
+| **Channel gateway** | `channels/<name>` | public HTTPS webhooks | Telegram secret-token check, WhatsApp HMAC-SHA256 over the raw body, allow-lists, de-duplication, background replies |
+| **AWS app** | `deploy/aws` | CDK (Python) | AgentCore Runtime per agent and MCP server (arm64), IAM least privilege, AgentCore Memory, optional RAG on S3 Vectors, tests that synthesise the stack |
+| **Helm chart** | `deploy/charts/component` | one release per component | non-root, read-only, network policy, probes, optional ingress |
+
+**Run and deploy**
+
+- *Docker Desktop:* `docker compose --profile components up <name>`.
+- *Kubernetes:* `helm upgrade --install <name> deploy/charts/component -f deploy/envs/<env>/<name>.yaml`.
+- *AWS:* `/sdlc:aws deploy` (tests, `cdk diff`, sandbox first; production only through `/sdlc:release`). `/sdlc:aws smoke <component>` invokes a deployed runtime; `/sdlc:aws registry` publishes reviewed components to the **AWS Agent Registry**.
+- *Check everything:* `node scripts/components.mjs check` (ruff, format, pyright, bandit, tests with a 90 % gate; CI runs it plus `pip-audit`, hadolint and Trivy on the images).
+
+**Nine guardrails** are added to the project when you use these components: `guardrail-mcp-server`, `-strands-agents`, `-agent-memory`, `-rag`, `-aws-agentcore`, `-bedrock`, `-aws-cdk`, `-telegram`, `-whatsapp` (plus the existing `-a2a` and `-llm`). They name the contracts, the security rules and the tests; the templates already follow them.
+
+The component is a skeleton with passing tests; what it should *do* goes through the normal flow (`/sdlc:feature`: spec, threat model, design, units, TDD). Remote agents, MCP servers, knowledge bases and chat channels are trust boundaries in the threat model.
+
+## Staying current
+
+- **Latest versions, reproducible builds:** components are created with `uv add` without version pins, so you get the newest compatible releases; `uv.lock` records them. In a project, `node scripts/components.mjs upgrade` moves every component to the newest compatible versions, runs all checks and reports what broke (Renovate keeps the rest current).
+- **The kit follows the ecosystem:** [`plugins/sdlc/guardrails/stack.json`](plugins/sdlc/guardrails/stack.json) lists every library behind the templates and guardrails, its last checked version and licence, and the pages where AWS, A2A, MCP, Telegram and WhatsApp announce changes. `node scripts/check-stack.mjs` compares them with the registries (exit 10 when a minor or major release or a non-free licence needs a look); `node scripts/components-smoketest.mjs` proves the templates still pass with the newest versions; **`/sdlc:update-stack`** walks through triage, tests, guardrail rebuilds and the pull request (skill `stack-upgrade`). A weekly GitHub workflow runs the check in the kit repository and opens an issue when something changed.
+- **New libraries or AWS services:** `/sdlc:add-guardrail <name>`, then `node scripts/check-stack.mjs --add <package> --guardrail <name>`; a new component kind is a template in `templates/components/`, a kind in `scripts/lib/components.mjs` and a step in the smoke test.
 
 ## The flow
 
@@ -189,10 +234,11 @@ INT-nnn   docs/specs   docs/plans   Refs: INT-nnn   docs/reviews   SIG-nnn   INT
 
 | Part | Content |
 |---|---|
-| **Process skills** | `project-setup` (setup wizard), `control-room` (unattended runs, approvals from the phone), `production-signals` (phase 10: production → new intent), `bug-loop` (the bug agent: find, register and fix bugs after a release), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
+| **Process skills** | `project-setup` (setup wizard), `control-room` (unattended runs, approvals from the phone), `production-signals` (phase 10: production → new intent), `bug-loop` (the bug agent: find, register and fix bugs after a release), `agent-platform` (agents, MCP servers, channels, AWS AgentCore), `stack-upgrade` (follow new library releases), `sdlc-flow`, `spec-decomposition`, `threat-model`, `secure-by-design`, `rebuild-not-patch`, `cleanup-gate`, `adversarial-review`, `decision-gate`, `identity-architecture`, `mobile-target`, `api-integration`, `clickable-prototype`, `app-memory`, `design-tokens-bridge`, `git-workflow`, `guardrail-author` |
+| **Agent platform** (optional) | agents, MCP servers, A2A, memory, RAG, Telegram/WhatsApp gateways, AWS Bedrock AgentCore + Agent Registry, Helm chart; skills `agent-platform`, `stack-upgrade`; commands `/sdlc:component`, `/sdlc:aws`, `/sdlc:update-stack`; templates in `templates/components/` |
 | **Guardrails** (one per language/framework/tool) | see [`plugins/sdlc/guardrails/catalog.md`](plugins/sdlc/guardrails/catalog.md) |
 | **Agents** | round table: `product-owner`, `architect`, `security-architect`, `ux-critic`, `qa-strategist` → `moderator` · build: `backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`, `ui-designer` · red vs blue: `red-team`, `code-reviewer` (+ skill `security-reviewer`) · after release: `bug-agent` |
-| **Commands** | `/sdlc:setup` (start here), `/sdlc:control-room`, `/sdlc:signals`, `/sdlc:bugs`, `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
+| **Commands** | `/sdlc:setup` (start here), `/sdlc:control-room`, `/sdlc:signals`, `/sdlc:bugs`, `/sdlc:component`, `/sdlc:aws`, `/sdlc:update-stack`, `/sdlc:init`, `/sdlc:feature`, `/sdlc:prototype`, `/sdlc:integrate`, `/sdlc:roundtable`, `/sdlc:redteam`, `/sdlc:verify`, `/sdlc:gxp`, `/sdlc:validation-package`, `/sdlc:release`, `/sdlc:add-guardrail`, `/sdlc:memory-audit`, `/sdlc:k8s-local` |
 | **External tools** | Superpowers (v7.0.1), gstack selected skills (pinned commit), UI/UX Pro Max (v2.15.0), frontend-design, Expo skills, Claude HUD (v0.13.0) for session monitoring, Playwright MCP — see the manual's *External tools* |
 | **Model routing** | cheapest model per task with automatic escalation (`model-routing`, `scout` agent on Haiku); optional local Ollama session for light tasks (`scripts/claude-local.mjs`) |
 | **GAMP 5** | optional validation track: URS, risk assessment, scenario YAML, Playwright evidence per step, audit-ready package with SHA-256 manifest (`-Gxp`) |

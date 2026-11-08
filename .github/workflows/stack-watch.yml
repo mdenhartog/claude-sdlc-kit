@@ -1,0 +1,43 @@
+# Weekly: are the libraries behind the kit's templates and guardrails still current, and do the templates
+# still pass every check with the newest versions? Opens one issue when something needs a look.
+name: stack-watch
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: astral-sh/setup-uv@v10
+      - id: stack
+        run: |
+          set +e
+          node scripts/check-stack.mjs --markdown > stack-report.md
+          node scripts/check-stack.mjs > /dev/null
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+      - name: templates still pass with the newest libraries
+        id: smoke
+        continue-on-error: true
+        run: node scripts/components-smoketest.mjs
+      - name: open an issue
+        if: steps.stack.outputs.status != '0' || steps.smoke.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The weekly stack check found something. Run \`/sdlc:update-stack\` (skill \`stack-upgrade\`)."
+            echo
+            echo "Component smoke test with the newest libraries: **${{ steps.smoke.outcome }}**"
+            echo
+            cat stack-report.md
+          } > issue.md
+          gh issue create --title "Stack check $(date +%F): updates need a look" --body-file issue.md --label dependencies || gh issue create --title "Stack check $(date +%F): updates need a look" --body-file issue.md
