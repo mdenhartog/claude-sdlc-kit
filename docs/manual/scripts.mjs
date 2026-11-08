@@ -75,6 +75,20 @@ export const scripts = [
     noFlags: true,
   },
   {
+    id: "upgrade-project", title: "upgrade-project.mjs", file: "scripts/upgrade-project.mjs", where: "kit",
+    summary: "Brings a project made with an older kit up to this kit version (what `/sdlc:upgrade` runs). A dry run by default. Adds new tooling scripts, replaces tooling files the project never changed, merges `.gitignore`, `package.json` scripts, `.claude/settings.json` and `CLAUDE.md`, installs the Git hooks and tells how to update the plugin hooks. A file you changed is kept and the kit version is put in `.sdlc/upgrade/<version>/`. Which files are kept current is listed in `templates/upgrade-manifest.json`.",
+    usage: "node scripts/upgrade-project.mjs [--project <dir>] [--apply] [--allow-dirty] [--no-branch] [--no-hooks] [--update-plugin]",
+    options: [
+      ["--project <dir>", "current folder", "The project to upgrade (must contain .sdlc/project.json)."],
+      ["--apply", "off", "Write the changes, on a new branch chore/kit-<version>; without it nothing is written."],
+      ["--allow-dirty", "off", "Apply even when the project has uncommitted changes (otherwise refused)."],
+      ["--no-branch", "off", "Do not create the branch chore/kit-<version>."],
+      ["--no-hooks", "off", "Do not run `pre-commit install`; the command is printed instead."],
+      ["--update-plugin", "off", "Also run `claude plugin marketplace update` and `claude plugin update sdlc@claude-sdlc-kit` (changes your user-level plugin install)."],
+      ["-h, --help", "", "Show the usage line."],
+    ],
+  },
+  {
     id: "status", title: "scripts/status.mjs (in a project)", file: "templates/project/scripts/status.mjs", where: "project",
     summary: "Build status: what is being built right now, split intent, feature and unit, with the TDD stage and the worktree of each unit. Derived from `docs/intent`, `docs/plans`, git worktrees and branches, the commits on each branch, `Unit:` trailers on `main` and pull requests; never typed by hand. Writes `docs/STATUS.md` in the main worktree (gitignored). The plugin hook `status-refresh` runs it after Git commands and when Claude stops; `/sdlc:status` shows it; the Control Room adds the tables to its status issue. Also available as `pnpm status`.",
     usage: "node scripts/status.mjs [--stdout] [--escape] [--no-prs] [--quiet] [--root <dir>]",
@@ -239,6 +253,7 @@ export const commandSkills = [
   "status",
   "tutorial",
   "update-stack",
+  "upgrade",
   "validation-package",
   "verify"
 ];

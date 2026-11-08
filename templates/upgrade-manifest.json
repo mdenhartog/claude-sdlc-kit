@@ -1,0 +1,22 @@
+{
+  "comment": "Which files of a generated project the kit keeps current (scripts/upgrade-project.mjs). A file is replaced only when the project still has the version the kit wrote (recorded in .sdlc/kit-files.json, else the scaffold commit); a locally changed file is kept and the kit version is put in .sdlc/upgrade/<version>/ to merge by hand. Project code, docs and specs are never touched.",
+  "groups": [
+    {
+      "root": "templates/project",
+      "include": ["scripts/**", ".claude/rules/*.md", ".markdownlint-cli2.jsonc", "commitlint.config.mjs", ".pre-commit-config.yaml", ".semgrep/**"],
+      "exclude": [".claude/rules/mobile.md"],
+      "addMissing": true
+    },
+    {
+      "root": "templates/project",
+      "include": [".github/workflows/*.yml", ".github/pull_request_template.md", ".claude/rules/mobile.md"],
+      "addMissing": false
+    },
+    {
+      "root": "templates/optional/gxp",
+      "include": ["scripts/**"],
+      "requires": "validation",
+      "addMissing": true
+    }
+  ]
+}

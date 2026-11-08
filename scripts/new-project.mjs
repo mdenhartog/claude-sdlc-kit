@@ -16,6 +16,7 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSyn
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { recordKitFiles } from "./lib/upgrade.mjs";
 import { freePort, green, hasTool, installHint, isTemplateText, projectsRoot, run, step, today, yellow } from "./lib/kit.mjs";
 
 const usage = `Usage: node scripts/new-project.mjs --name <name> [--path <dir>] [--mobile expo|capacitor|none]
@@ -278,6 +279,9 @@ step("Normalising Markdown (markdownlint-cli2 --fix)");
 const lint = run("npx", ["--yes", "markdownlint-cli2@0.24.0", "--fix"], { cwd: target, capture: true, allowFail: true });
 if (lint.status !== 0) console.log(yellow(`Some Markdown still fails markdownlint; fix it with: npx markdownlint-cli2 --fix
 ${lint.output ?? ""}`));
+
+// Remember the text the kit wrote, so a later /sdlc:upgrade can tell local changes from kit text.
+recordKitFiles({ kitRoot, project: target });
 
 step("Initial commit on main");
 run("git", ["add", "-A"], { cwd: target });
