@@ -31,6 +31,7 @@ This project follows the claude-sdlc-kit flow: start a change with `/sdlc:featur
 cd backend && uv run pytest        # backend tests
 pnpm --filter web test             # web tests
 node scripts/docs.mjs check        # documentation is complete and current
+node scripts/status.mjs            # what is being built now: docs/STATUS.md
 ```
 
 ## Contributing

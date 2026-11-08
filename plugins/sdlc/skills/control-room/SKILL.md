@@ -20,7 +20,7 @@ Mode requested: $ARGUMENTS
 
 - `setup` — walk the user through the bot account, `.sdlc/roles.json` on the default branch, the per-project protection choice, `doctor`, and (on their go) the runner install.
 - `tick` — what the runner starts: check gates and questions on the Git host, act on the decisions, continue the flow up to the next gate of the autonomy level, publish the status issue.
-- `status` — every feature with its phase and what it waits for, with links.
+- `status` — every feature with its phase and what it waits for, with links; when the project has `scripts/status.mjs` the status issue also lists every unit with its stage (see skill `status`).
 - `doctor` — who the runner is, the roles file on the default branch, and whether the server enforces reviews.
 
 The user installs the runner themselves (it prints what it creates):

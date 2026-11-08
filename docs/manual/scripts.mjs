@@ -75,6 +75,18 @@ export const scripts = [
     noFlags: true,
   },
   {
+    id: "status", title: "scripts/status.mjs (in a project)", file: "templates/project/scripts/status.mjs", where: "project",
+    summary: "Build status: what is being built right now, split intent, feature and unit, with the TDD stage and the worktree of each unit. Derived from `docs/intent`, `docs/plans`, git worktrees and branches, the commits on each branch, `Unit:` trailers on `main` and pull requests; never typed by hand. Writes `docs/STATUS.md` in the main worktree (gitignored). The plugin hook `status-refresh` runs it after Git commands and when Claude stops; `/sdlc:status` shows it; the Control Room adds the tables to its status issue. Also available as `pnpm status`.",
+    usage: "node scripts/status.mjs [--stdout] [--escape] [--no-prs] [--quiet] [--root <dir>]",
+    options: [
+      ["--stdout", "off", "Print the page instead of writing `docs/STATUS.md`."],
+      ["--escape", "off", "Escape plan text for a Git host issue (no markup, links or @mentions)."],
+      ["--no-prs", "off", "Do not ask the Git host (`gh`) for pull requests; the hook uses this to stay fast and offline."],
+      ["--quiet", "off", "Print nothing (the hook)."],
+      ["--root <dir>", "current folder", "Project root. From a feature worktree the page is still written in the main worktree."],
+    ],
+  },
+  {
     id: "check-tools", title: "check-tools.mjs", file: "scripts/check-tools.mjs", where: "kit",
     summary: "Checks the tools the kit needs (Git, Node, Docker, uv, pnpm, pre-commit, GitHub CLI, Claude Code) and shows how to fix what is missing.",
     usage: "node scripts/check-tools.mjs [--install]",
@@ -224,6 +236,7 @@ export const commandSkills = [
   "roundtable",
   "setup",
   "signals",
+  "status",
   "tutorial",
   "update-stack",
   "validation-package",

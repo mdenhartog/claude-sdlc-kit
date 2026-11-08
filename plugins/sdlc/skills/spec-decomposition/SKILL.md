@@ -27,6 +27,19 @@ description: >
 5. Let `qa-strategist` challenge testability and criteria coverage.
 6. Write the result to `docs/plans/<feature>.md` in the format below and hand it to `superpowers:writing-plans`.
 
+## Format of the plan file
+`docs/plans/<feature>.md` starts with front matter, which the build status (`docs/STATUS.md`, skill `status`) reads:
+
+```markdown
+---
+intent: INT-003
+feature: pdf-export
+title: PDF export
+---
+```
+
+Unit ids are `U-<feature>-<nn>`; the branch for a unit is `feat/<INT-nnn>/<feature>/<nn>` (see `git-workflow`).
+
 ## Format per unit
 ```markdown
 ### U-<feature>-<nn>: <name>

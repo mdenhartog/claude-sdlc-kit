@@ -17,7 +17,9 @@
 //   node control-room.mjs status [--publish]
 //   node control-room.mjs doctor
 // Common option: --root <project root> (default: current directory).
-import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decideGate, decideQuestion } from "./decide.mjs";
 import { createGithub } from "./github.mjs";
@@ -57,8 +59,17 @@ function reviewersFor(kind, roles, author) {
   return [...new Set(people)].filter((l) => l !== roles.bot && l !== String(author ?? "").toLowerCase());
 }
 
+/** The unit-level build status of the project (scripts/status.mjs), escaped for the host; empty when the project has none. */
+function buildProgress(root) {
+  const script = join(root, "scripts", "status.mjs");
+  if (!existsSync(script)) return "";
+  const r = spawnSync("node", [script, "--root", root, "--stdout", "--escape", "--no-prs"], { encoding: "utf8", timeout: 30_000 });
+  return r.status === 0 ? r.stdout.trim() : "";
+}
+
 function publishStatus(root, gh) {
-  const body = statusBody(store.status(root).features);
+  const progress = buildProgress(root);
+  const body = statusBody(store.status(root).features) + (progress ? `\n\n${progress}` : "");
   const issue = gh.findOpenIssue("sdlc:status") ?? gh.createIssue({ title: "SDLC status", body, labels: ["sdlc:status"] });
   gh.editIssue(issue.number, body);
   return issue;

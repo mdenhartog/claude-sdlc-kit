@@ -1,7 +1,7 @@
 // Tests for the sdlc plugin hooks. Run: node --test plugins/sdlc/hooks/tests/
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -109,4 +109,24 @@ test("stop-check passes when fast checks succeed", () => {
   const { dir } = kitRepo({ activeGuardrails: [], fastChecks: ["node -e \"process.exit(0)\""] });
   writeFileSync(path.join(dir, "app", "s.py"), "x = 1\n");
   assert.equal(run("stop-check.mjs", { cwd: dir, stop_hook_active: false }).stdout, "");
+});
+
+test("status-refresh writes docs/STATUS.md after a git worktree command and stays silent otherwise", () => {
+  const { dir } = kitRepo();
+  mkdirSync(path.join(dir, "scripts"));
+  mkdirSync(path.join(dir, "docs", "plans"), { recursive: true });
+  const kit = path.join(SCRIPTS, "..", "..", "..", "..");
+  writeFileSync(path.join(dir, "scripts", "status.mjs"), readFileSync(path.join(kit, "templates", "project", "scripts", "status.mjs")));
+  writeFileSync(path.join(dir, "docs", "plans", "a.md"), "---\nintent: INT-001\nfeature: a\n---\n### U-a-01: One\n- Depends on: —\n");
+  const ignored = run("status-refresh.mjs", { cwd: dir, tool_name: "Bash", tool_input: { command: "ls -la" } });
+  assert.equal(ignored.code, 0);
+  assert.equal(existsSync(path.join(dir, "docs", "STATUS.md")), false, "an unrelated command does not refresh the page");
+  const r = run("status-refresh.mjs", { cwd: dir, tool_name: "Bash", tool_input: { command: "git worktree add .worktrees/x" } });
+  assert.equal(r.code, 0);
+  assert.match(readFileSync(path.join(dir, "docs", "STATUS.md"), "utf8"), /U-a-01/);
+  rmSync(path.join(dir, "docs", "STATUS.md"));
+  assert.equal(run("status-refresh.mjs", { cwd: dir }).code, 0, "the Stop event refreshes too");
+  assert.equal(existsSync(path.join(dir, "docs", "STATUS.md")), true);
+  const outside = mkdtempSync(path.join(tmpdir(), "plain-"));
+  assert.equal(run("status-refresh.mjs", { cwd: outside }).code, 0);
 });
