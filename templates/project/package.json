@@ -9,8 +9,11 @@
     "knip": "knip",
     "audit": "node scripts/audit.mjs",
     "check:mobile-bundle": "node scripts/check-mobile-bundle.mjs",
+    "status": "node scripts/status.mjs",
     "docs:api": "node scripts/docs.mjs api",
     "docs:check": "node scripts/docs.mjs check",
+    "architecture": "node scripts/architecture.mjs check",
+    "architecture:render": "node scripts/architecture.mjs render",
     "components": "node scripts/components.mjs check",
     "components:upgrade": "node scripts/components.mjs upgrade"
   }

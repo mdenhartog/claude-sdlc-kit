@@ -64,6 +64,25 @@ export const scripts = [
     noFlags: true,
   },
   {
+    id: "architecture", title: "scripts/architecture.mjs (in a project)", file: "templates/project/scripts/architecture.mjs", where: "project",
+    summary: "Architecture tooling (skill `architecture`): keeps the architecture model `docs/architecture/model.json`, the overview `docs/architecture/README.md` and the code consistent. CI, pre-commit and the stop check call `check`; `add-component.mjs` and the scaffolder call `add`; `/sdlc:upgrade` calls `init` for projects without a model. With `enforce: \"warn\"` in the model problems are reported without failing (upgraded projects until their baseline is approved). Also available as `pnpm architecture` and `pnpm architecture:render`.",
+    usage: "node scripts/architecture.mjs check | render | init | add --id <id> --kind <kind> --path <dir> [--name <name>] [--responsibility <text>] [--depends-on <id,id>] [--root <dir>]",
+    options: [
+      ["check", "", "Fails when the model is invalid (unknown kind or dependency, a path that does not exist, no responsibility), a code folder (apps/*, packages/*, backend, agents/*, mcp-servers/*, channels/*, workers/*, deploy) belongs to no component, a TypeScript/JavaScript or Python import crosses into another component that is not in its `dependsOn`, the component table in the overview is stale, or an approved baseline still has sections marked pending."],
+      ["render", "", "Rewrites the component table in `docs/architecture/README.md` from the model."],
+      ["init", "", "Drafts a model from the folders that exist (status draft, enforce warn) when there is none yet."],
+      ["add", "", "Registers a new component in the model and renders the table; nothing happens when the id exists."],
+      ["--id <id>", "", "With add: the component id (lowercase kebab-case)."],
+      ["--kind <kind>", "", "With add: frontend, mobile, backend, shared, agent, mcp-server, channel, worker, datastore, external or platform."],
+      ["--path <dir>", "", "With add: the folder the component owns, relative to the project root."],
+      ["--name <name>", "id", "With add: the display name."],
+      ["--responsibility <text>", "", "With add: one sentence on what the component is for."],
+      ["--depends-on <id,id>", "none", "With add: the components it may depend on."],
+      ["--root <dir>", "project root", "The project to work on."],
+    ],
+    noFlags: true,
+  },
+  {
     id: "docs", title: "scripts/docs.mjs (in a project)", file: "templates/project/scripts/docs.mjs", where: "project",
     summary: "Documentation tooling: generates the API reference from the code and checks that the documentation set is complete and current. CI calls `check`; a pre-commit hook calls `api` when backend code changes. Also available as `pnpm docs:api` and `pnpm docs:check`.",
     usage: "node scripts/docs.mjs api | reference | check",
@@ -73,6 +92,32 @@ export const scripts = [
       ["check", "", "Fails when the README is missing or has placeholders, the reference is stale, a finished spec has no `docs:` page (or reason), or a relative link or image in the docs is broken."],
     ],
     noFlags: true,
+  },
+  {
+    id: "upgrade-project", title: "upgrade-project.mjs", file: "scripts/upgrade-project.mjs", where: "kit",
+    summary: "Brings a project made with an older kit up to this kit version (what `/sdlc:upgrade` runs). A dry run by default. Adds new tooling scripts, replaces tooling files the project never changed, merges `.gitignore`, `package.json` scripts, `.claude/settings.json` and `CLAUDE.md`, installs the Git hooks and tells how to update the plugin hooks. A file you changed is kept and the kit version is put in `.sdlc/upgrade/<version>/`. Which files are kept current is listed in `templates/upgrade-manifest.json`.",
+    usage: "node scripts/upgrade-project.mjs [--project <dir>] [--apply] [--allow-dirty] [--no-branch] [--no-hooks] [--update-plugin]",
+    options: [
+      ["--project <dir>", "current folder", "The project to upgrade (must contain .sdlc/project.json)."],
+      ["--apply", "off", "Write the changes, on a new branch chore/kit-<version>; without it nothing is written."],
+      ["--allow-dirty", "off", "Apply even when the project has uncommitted changes (otherwise refused)."],
+      ["--no-branch", "off", "Do not create the branch chore/kit-<version>."],
+      ["--no-hooks", "off", "Do not run `pre-commit install`; the command is printed instead."],
+      ["--update-plugin", "off", "Also run `claude plugin marketplace update` and `claude plugin update sdlc@claude-sdlc-kit` (changes your user-level plugin install)."],
+      ["-h, --help", "", "Show the usage line."],
+    ],
+  },
+  {
+    id: "status", title: "scripts/status.mjs (in a project)", file: "templates/project/scripts/status.mjs", where: "project",
+    summary: "Build status: what is being built right now, split intent, feature and unit, with the TDD stage and the worktree of each unit. Derived from `docs/intent`, `docs/plans`, git worktrees and branches, the commits on each branch, `Unit:` trailers on `main` and pull requests; never typed by hand. Writes `docs/STATUS.md` in the main worktree (gitignored). The plugin hook `status-refresh` runs it after Git commands and when Claude stops; `/sdlc:status` shows it; the Control Room adds the tables to its status issue. Also available as `pnpm status`.",
+    usage: "node scripts/status.mjs [--stdout] [--escape] [--no-prs] [--quiet] [--root <dir>]",
+    options: [
+      ["--stdout", "off", "Print the page instead of writing `docs/STATUS.md`."],
+      ["--escape", "off", "Escape plan text for a Git host issue (no markup, links or @mentions)."],
+      ["--no-prs", "off", "Do not ask the Git host (`gh`) for pull requests; the hook uses this to stay fast and offline."],
+      ["--quiet", "off", "Print nothing (the hook)."],
+      ["--root <dir>", "current folder", "Project root. From a feature worktree the page is still written in the main worktree."],
+    ],
   },
   {
     id: "check-tools", title: "check-tools.mjs", file: "scripts/check-tools.mjs", where: "kit",
@@ -206,6 +251,7 @@ export const scripts = [
 // an argument-hint or disable-model-invocation is listed. release, aws and setup are user-only; the others Claude may also run.
 export const commandSkills = [
   "add-guardrail",
+  "architecture",
   "aws",
   "bugs",
   "component",
@@ -224,8 +270,10 @@ export const commandSkills = [
   "roundtable",
   "setup",
   "signals",
+  "status",
   "tutorial",
   "update-stack",
+  "upgrade",
   "validation-package",
   "verify"
 ];

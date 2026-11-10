@@ -24,7 +24,7 @@ Documentation is an output of the flow, not an afterthought: a feature is not fi
 | API guide | `docs/api/README.md` | developers who call the API | written: base URL, errors, how to obtain a token, roles and scopes | phase 3 (contract), phase 8 |
 | API reference | `docs/api/openapi.json`, `docs/api/reference.md` | developers | **generated** from the code: `node scripts/docs.mjs api` | every change to a route |
 | Technical guide | `docs/technical/README.md` | developers, operators | written: run, configure, test, deploy, extend | phase 8 when something changes |
-| Architecture | `docs/architecture/README.md` | developers, reviewers | written with an archify diagram; links the ADRs | phase 3, when a design changes |
+| Architecture | `docs/architecture/README.md` + `model.json` | developers, reviewers | written with an archify diagram; the component table is **generated** from the model (`node scripts/architecture.mjs render`); links the ADRs (skill `architecture`) | baseline at setup, phase 3 when a design changes, reconciled in phase 8 |
 | Tutorials (video) | `docs/tutorials/README.md`, videos as CI artifact | new users, demos | recorded by Playwright, see skill `tutorial` | end of the project or a large feature |
 
 ## When: per phase
@@ -32,10 +32,10 @@ Documentation is an output of the flow, not an afterthought: a feature is not fi
 | Phase | Documentation step |
 |---|---|
 | 1 Spec | the spec's frontmatter gets `docs: <path of the user-guide page>` (or `docs: "none: <reason>"` for work with no visible change). The README purpose line is written or checked. |
-| 3 Design | `architect` updates `docs/architecture/README.md` (diagram with `archify`, components, trust boundaries, links to the ADRs). The API contract (skill `api-integration`) fixes the shape that the reference will later show; its authentication choice goes into `docs/api/README.md`. |
+| 3 Design | the main session writes the `architect`'s approved proposal to the architecture model and `docs/architecture/README.md` (placement, diagram with `archify`, components, trust boundaries, links to the ADRs; skill `architecture`). The API contract (skill `api-integration`) fixes the shape that the reference will later show; its authentication choice goes into `docs/api/README.md`. |
 | 5 Build | routes carry what the reference needs: `summary`, a docstring description, `response_model`, `responses` for the error cases, an auth dependency (and `security` once an identity provider exists, so scopes appear). A route without these produces a poor reference. |
-| 7 Verify | `node scripts/docs.mjs check` is part of the checks (also in CI). |
-| 8 Finish | `tech-writer` writes the user-guide page and updates API guide, technical guide and README; the spec gets `status: done`; `node scripts/docs.mjs api` regenerates the reference; `pnpm --filter web docs:screenshots` produces the screenshots. The review record links the documentation. |
+| 7 Verify | `node scripts/docs.mjs check` and `node scripts/architecture.mjs check` are part of the checks (also in CI). |
+| 8 Finish | `tech-writer` writes the user-guide page and updates API guide, technical guide and README; the architecture is reconciled with what was built (skill `architecture`, step *reconcile*); the spec gets `status: done`; `node scripts/docs.mjs api` regenerates the reference; `pnpm --filter web docs:screenshots` produces the screenshots. The review record links the documentation. |
 | 9 Release | for a large feature or the whole application: `/sdlc:tutorial` records the video (skill `tutorial`). |
 
 ## The user-guide page of a feature

@@ -76,6 +76,18 @@ Always ask as well: light/dark mode, accessibility level (WCAG 2.2 AA default), 
 ## Round 4c — Agents, MCP servers and chat channels (decision areas `agent-platform`, `rag`, `channels`)
 Ask only when the project will contain agents (skill `agent-platform`). Platform: **self** (Docker Desktop, Kubernetes), **aws** (Amazon Bedrock AgentCore Runtime and Memory) or **hybrid**; channels: none, Telegram, WhatsApp, both (each needs an allow-list of chats or numbers); knowledge: none, pgvector, or a Bedrock Knowledge Base; for aws/hybrid also region, inbound auth (IAM or JWT) and whether to publish to the AWS Agent Registry. New project: scaffolder `--agents --platform <p> --channels <list>`; existing project: `/sdlc:component`. Libraries are always resolved to their latest compatible versions.
 
+## Round 4d — Quality attributes (decision area `architecture`)
+The targets that shape the start architecture. Ask what is known; unknown ⇒ a sensible default marked as an assumption in the ADR:
+| Attribute | Question | Default |
+|---|---|---|
+| Users and load | how many users (now, in a year), peak concurrent use, expected data volume | tens of users, low load |
+| Availability | office hours or 24/7; acceptable downtime; recovery time and data loss (RTO/RPO) | office hours, RTO 4 h, RPO 24 h |
+| Latency | response time users expect for the main tasks | p95 < 500 ms for API calls |
+| Data residency and retention | where data must stay (EU, on-prem); how long it is kept; deletion duties (GDPR) | EU, retention per data class |
+| Offline and devices | must it work offline; which devices | online only; phone, tablet, desktop |
+| Change rate and team | how often you release; who builds and runs it | weekly, one small team |
+Recorded as ADR `architecture` (quality attributes) and used by the baseline.
+
 ## Round 5 — Systems to integrate with (decision area `api-style`)
 1. Ask which systems the application must talk to (ERP, CRM, LIMS, MES, identity provider, payment, e-mail, document management, other internal applications, …) and, per system: direction (we call it / it calls us / events), the interface it offers (REST, SOAP, gRPC, events, files, database), environment (cloud / on-prem), data classification.
 2. Check each system against `guardrails/catalog.md` and `deps-map.json`. **Unknown system ⇒ create its guardrail now** with `guardrail-author`:
@@ -107,7 +119,9 @@ Ask only when the project will contain agents (skill `agent-platform`). Platform
 | 13c | Models and token budget: automatic model routing (Haiku → Sonnet → Opus with escalation), a local model via Ollama for light tasks (which model), or a hybrid gateway | routing on, no local model | ADR `model-routing`, `.sdlc/project.json` `models` |
 | 13d | Bug agent after a release: off, watch (detect, register and triage only) or fix (also fix up to a pull request); watch window after a release, attempt budget, maximum open fix pull requests | fix, 48 hours, 3 attempts, 3 open fixes (off for a first test without a release) | ADR `bug-agent`, `.sdlc/project.json` `setup.bugAgent` |
 | 13 | Autonomy: where must Claude stop for your approval beyond the fixed gates? | fixed gates only | ADR `process` |
+| 13e | Quality attributes: users and load, availability (RTO/RPO), latency, data residency and retention, offline/devices, change rate | defaults of round 4d | ADR `architecture` (quality attributes) |
 | 14 | Agents: does the project contain agents, MCP servers or chat channels? Platform self / aws / hybrid; channels Telegram and/or WhatsApp; RAG store (pgvector or Bedrock Knowledge Base); AWS region and inbound auth when aws or hybrid | none | ADR `agent-platform`, `rag`, `channels`; scaffolder `--agents --platform --channels`, `.sdlc/components.json` |
+| 15 | Start architecture: approve the baseline (components, placement guide, diagram) made from all answers above | the architect's proposal | ADR `architecture-baseline`, `docs/architecture/model.json` `status: approved` |
 
 ## Recording the answers
 1. One ADR per decision (`app-memory` format) + index lines.
@@ -125,6 +139,9 @@ Ask only when the project will contain agents (skill `agent-platform`). Platform
 4. Guardrails activated in CLAUDE.md; missing ones created with `/sdlc:add-guardrail`.
 5. Compose/config changes (e.g. the pgvector or TimescaleDB Postgres image, an MCP server in `.mcp.json`) are proposed as a diff and applied after approval, test-first where code is involved.
 
+## Make the start architecture (after the answers, before the workflow)
+Every answer above is a separate ADR; the baseline joins them into one architecture that the whole flow follows. Run the skill `architecture`, step *baseline*: the agent `architect` proposes and the main session writes the model (`docs/architecture/model.json`), the overview with context, quality attributes, placement guide, data and trust boundaries, and the archify diagram; a short round table challenges it; the user approves it (`status: approved`, ADR `architecture-baseline`). Reconfiguring later (a superseded ADR that changes a component, a store, an integration or a quality attribute) updates the baseline in the same way.
+
 ## Generate the project workflow (last step of every setup)
 Directly after the answers are recorded, write the workflow **this** application follows, so every later phase knows what to do, skip or add:
 1. `.sdlc/project.json` gets a `workflow` block, e.g.:
@@ -137,7 +154,7 @@ Directly after the answers are recorded, write the workflow **this** application
   "productionGate": ["user", "qa:validation-package"]
 }
 ```
-2. `docs/memory/components/project-workflow.md`: the phase table of `sdlc-flow` rewritten for this project — per phase what runs, which tracks apply (GAMP 5, prototype, integrations, mobile), where the output goes (routing) and who approves. Render it as an archify workflow diagram next to it.
+2. `docs/memory/components/project-workflow.md`: the phase table of `sdlc-flow` rewritten for this project, with the approved architecture baseline as the reference for placement in every feature, — per phase what runs, which tracks apply (GAMP 5, prototype, integrations, mobile), where the output goes (routing) and who approves. Render it as an archify workflow diagram next to it.
 3. `sdlc-flow` reads this file at the start of every feature; changing an answer later re-runs this step (supersede the ADR, regenerate the workflow).
 4. Show the user the generated workflow and ask for approval before the first `/sdlc:feature`.
 
@@ -153,7 +170,7 @@ The repo always keeps the authoritative, traceable copy (ADRs, URS, scenarios); 
 
 ## Existing-project onboarding
 1. **Scan**: graphify on the repo; detect languages, frameworks, databases, CI, containers, IdP; map them to guardrails (`deps-map.json`, catalog). Report coverage gaps.
-2. **Reverse-document**: archify architecture diagram, `docs/memory/components/*.md` per component (contract, dependencies), ADRs with status `accepted (existing)` for decisions already embodied in the code.
+2. **Reverse-document**: the architecture model and overview in the same format as a new project (`node scripts/architecture.mjs init`, then the skill `architecture`, step *baseline*: responsibilities, owned data, the dependencies the code really has), archify architecture diagram, `docs/memory/components/*.md` per component (contract, dependencies), ADRs with status `accepted (existing)` for decisions already embodied in the code. Dependencies that should not exist become backlog items; the model keeps `enforce: "warn"` until the baseline is approved.
 3. **Import requirements**: from the chosen source — Jira (epics/stories via JQL), Confluence or Claude Docs pages (PRD, URS), or a URL the user gives — into `docs/specs/` and, for GxP, `validation/requirements/urs.yaml`, each item linked to its source.
 4. **Baseline quality**: run the kit's checks in report mode (tests, coverage, scans, audit); record the gaps as backlog, not as failures to fix silently.
 5. **Adopt gradually**: hooks and guardrails apply to new and changed code; legacy code is brought up to standard when it is touched (rebuild-not-patch).

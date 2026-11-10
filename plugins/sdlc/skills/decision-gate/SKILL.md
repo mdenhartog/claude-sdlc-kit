@@ -24,6 +24,7 @@ description: >
 ## Decision catalog
 | Area | Triggers | Typical options | Consequence |
 |---|---|---|---|
+| architecture | new component, service, worker, split, move code, new dependency between components, data ownership, quality target (load, availability, latency, residency) | placement per skill `architecture` (existing component / shared package / adapter / new component / platform / external service) | `docs/architecture/model.json`, overview and diagram updated; ADR `architecture-baseline` superseded when the baseline changes |
 | identity | login, sign in, SSO, roles, permissions, account | via `identity-architecture` (Keycloak, Okta, Entra ID, Auth0, Zitadel; session/BFF vs token) | guardrail-oauth2-oidc, -jwt, guardrail-<idp> |
 | work-tracking | spec, story, epic, backlog, PRD, URS, Jira, Confluence, discovery | repo docs / Claude Docs / Jira Software / Jira Product Discovery (+ Confluence) — via `project-setup` | routing in `docs/memory/components/work-routing.md` |
 | database | store, history, search, reporting, embeddings, RAG, vector, measurements, time series | PostgreSQL (default); vector: pgvector / Qdrant / Weaviate; time series: TimescaleDB / InfluxDB / QuestDB | guardrail-sqlalchemy-alembic, guardrail-pgvector, guardrail-timescaledb |

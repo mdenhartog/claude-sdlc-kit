@@ -2,7 +2,7 @@
 // the registry (.sdlc/components.json) that the CDK app, the CI job and `scripts/components.mjs` read.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { isTemplateText } from "./kit.mjs";
+import { isTemplateText, run } from "./kit.mjs";
 
 /** Packages are added WITHOUT a version so uv resolves the latest compatible release at generation time. */
 const DEV = ["pytest", "pytest-asyncio", "pytest-cov", "httpx2", "ruff", "pyright", "bandit", "pip-audit"];
@@ -27,6 +27,21 @@ export const INFRA = {
   aws: { template: "aws", target: join("deploy", "aws"), packages: ["aws-cdk-lib", "constructs"], dev: ["pytest", "ruff", "pip-audit"] },
   chart: { template: "chart", target: join("deploy", "charts", "component"), packages: [], dev: [] },
 };
+
+/** What each component kind is for, as the starting responsibility in the architecture model. */
+const ARCHITECTURE_ROLE = {
+  "mcp-server": "Exposes tools and resources to agents over MCP; refine what it owns in phase 3.",
+  agent: "Agent that answers requests with a model and the tools it is given; refine what it owns in phase 3.",
+  channel: "Gateway between a chat channel (Telegram, WhatsApp) and an agent; refine what it owns in phase 3.",
+};
+
+/** Adds the component to docs/architecture/model.json through the project's own scripts/architecture.mjs (skipped for older projects). */
+export function registerInArchitecture(project, { id, kind, path }) {
+  const script = join(project, "scripts", "architecture.mjs");
+  if (!existsSync(script) || !existsSync(join(project, "docs", "architecture", "model.json"))) return false;
+  run("node", [script, "add", "--root", project, "--id", id, "--kind", kind, "--path", path, "--responsibility", ARCHITECTURE_ROLE[kind]], { cwd: project });
+  return true;
+}
 
 export function validateName(name) {
   if (!/^[a-z][a-z0-9-]{1,30}[a-z0-9]$/.test(name ?? "")) {

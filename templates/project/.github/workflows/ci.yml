@@ -33,7 +33,8 @@ jobs:
       - run: uv run pip-audit
 
   docs:
-    # Markdown lint (specs, ADRs, plans, READMEs, CLAUDE.md) and the documentation check (README, API reference, user guide, links).
+    # Markdown lint (specs, ADRs, plans, READMEs, CLAUDE.md), the documentation check (README, API reference, user guide, links)
+    # and the architecture check (model, overview and imports agree: docs/architecture/model.json).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -41,6 +42,7 @@ jobs:
         with: { node-version: 24 }
       - run: npx --yes markdownlint-cli2@0.24.0
       - run: node scripts/docs.mjs check
+      - run: node scripts/architecture.mjs check
 
   components:
     # Agents, MCP servers and channel gateways (.sdlc/components.json): lint, types, security, tests, audit, images.
