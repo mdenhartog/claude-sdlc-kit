@@ -13,7 +13,8 @@ The tool is `scripts/upgrade-project.mjs` in the **kit** folder (a clone of clau
 4. Apply: `node <kit>/scripts/upgrade-project.mjs --project . --apply`. It also runs `pre-commit install` for the Git hooks.
 5. For every kept file, compare `.sdlc/upgrade/<version>/<path>` with the project's file, merge the kit changes that still apply, and delete the folder when done. For every `?` note, make the change in `CLAUDE.md` by hand.
 6. The plugin hooks (TDD guard, git guard, stop check, status refresh) belong to the sdlc plugin, not to the project: run `claude plugin marketplace update claude-sdlc-kit` and `claude plugin update sdlc@claude-sdlc-kit` (or `/plugin`; the tool does it with `--update-plugin`) and restart Claude Code so they are active.
-7. Check: `node scripts/status.mjs`, `node scripts/docs.mjs check` and `/sdlc:verify`; then commit `chore: upgrade to claude-sdlc-kit <version>` and open a pull request as for any change.
+7. Architecture: a project without `docs/architecture/model.json` gets a draft from its folders (`enforce: "warn"`). Complete and approve it with `/sdlc:architecture baseline` (responsibilities, owned data, the real dependencies); then the check switches to `block`.
+8. Check: `node scripts/status.mjs`, `node scripts/docs.mjs check`, `node scripts/architecture.mjs check` and `/sdlc:verify`; then commit `chore: upgrade to claude-sdlc-kit <version>` and open a pull request as for any change.
 
 ## What is kept current
 

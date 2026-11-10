@@ -108,6 +108,7 @@ check("web: vitest + axe + coverage", () => sh("pnpm", ["test"], web));
 check("web: vite build", () => sh("pnpm", ["build"], web));
 check("workspace: knip", () => sh("pnpm", ["knip"], project));
 check("workspace: audit (accepted risks time-boxed + scoped)", () => sh("pnpm", ["run", "audit"], project));
+check("architecture: model, overview and imports agree", () => sh("node", ["scripts/architecture.mjs", "check"], project));
 if (opts.mobile === "expo") {
   const mobile = join(project, "apps", "mobile");
   check("mobile: expo typecheck", () => sh("pnpm", ["exec", "tsc", "--noEmit"], mobile));

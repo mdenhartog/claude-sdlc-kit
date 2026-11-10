@@ -29,7 +29,7 @@ Load a guardrail only when you touch code of that type. New language/framework/s
 
 1. TDD: a failing test first (the TDD-guard hook enforces this).
 2. Contract or behaviour changes ⇒ `rebuild-not-patch`, no flags or bolted-on parameters.
-3. A choice without an ADR ⇒ `decision-gate`; never choose silently.
+3. A choice without an ADR ⇒ `decision-gate`; never choose silently. Place every new responsibility with the architecture (skill `architecture`, `docs/architecture/`): code goes in the component that owns it, imports follow `model.json`, and a change to the architecture is designed in phase 3, never made while building.
 4. Secure by design; no secrets in code, logs or URLs.
 5. Never commit on `main`; one worktree per unit (`git-workflow`). Branch `feat/INT-nnn/<feature>/<nn>`; every commit has `Refs: INT-nnn` and `Unit: U-<feature>-<nn>` trailers, so `docs/STATUS.md` shows what is being built.
 6. Docs ship with the feature (skill `documentation`): user-guide page, API reference (`node scripts/docs.mjs api`) and architecture/technical updates are phase 8 outputs; `node scripts/docs.mjs check` must pass. Videos only at the end (`/sdlc:tutorial`).
@@ -42,6 +42,7 @@ Load a guardrail only when you touch code of that type. New language/framework/s
 - E2E: `docker compose --profile prod-like up -d --build --wait`, then `pnpm --filter web e2e`
 - What is being built now (intent → feature → unit): `/sdlc:status`, `node scripts/status.mjs`, page `docs/STATUS.md`
 - Dependency audit: `pnpm run audit`
+- Architecture: `/sdlc:architecture`, `node scripts/architecture.mjs check` (render the table: `render`)
 - Docs: `/sdlc:documentation`, `node scripts/docs.mjs check`; tutorial video: `/sdlc:tutorial`
 - Markdown lint: `npx markdownlint-cli2` (add `--fix` to repair)
 - Check everything: `/sdlc:verify`

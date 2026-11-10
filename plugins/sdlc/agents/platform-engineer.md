@@ -27,4 +27,5 @@ Check the release-please PR → image build with digest, SBOM, cosign → GitOps
 ## Rules
 - No secrets in Git; External Secrets.
 - A new choice (cluster, registry, GitOps tool, mesh) ⇒ `decision-gate`.
+- Deployment follows the architecture: one deployable per component in `docs/architecture/model.json`, network policies only along its `dependsOn`, quality attributes (availability, RTO/RPO, data residency) as the targets for replicas, backups and regions.
 - Every infra change goes through red-vs-blue (security-reviewer + red-team review it too).

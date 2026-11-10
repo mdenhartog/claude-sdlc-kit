@@ -16,7 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { green, hasTool, run, step, yellow } from "./lib/kit.mjs";
-import { INFRA, KINDS, declareDependencies, includeInCompose, nextPort, placeholdersFor, readRegistry, renderTemplate, validateName, writeRegistry } from "./lib/components.mjs";
+import { INFRA, KINDS, declareDependencies, registerInArchitecture, includeInCompose, nextPort, placeholdersFor, readRegistry, renderTemplate, validateName, writeRegistry } from "./lib/components.mjs";
 
 const usage = `Usage: node scripts/add-component.mjs --kind mcp-server|agent|channel|aws|chart [--name <kebab-name>]
        [--project <dir>] [--protocol http|a2a] [--skip-install]`;
@@ -94,6 +94,7 @@ registry.components.push({
   port, containerPort, memory: opts.kind === "agent", auth: "iam",
 });
 writeRegistry(project, registry);
+registerInArchitecture(project, { id: name, kind: opts.kind, path: relPath.replaceAll("\\", "/") });
 if (includeInCompose(project, join(relPath, "compose.yaml"))) console.log(`    compose.yaml now includes ${relPath}/compose.yaml`);
 // MCP servers and agents need a bearer token for local runs: the example file documents it, .env (git-ignored) gets a fresh random one.
 const tokenKeys = { "mcp-server": "MCP_AUTH_TOKEN", agent: "AGENT_AUTH_TOKEN" };

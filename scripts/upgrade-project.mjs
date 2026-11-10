@@ -65,6 +65,13 @@ try {
   const result = applyPlan(plan, { kitRoot, project });
   console.log(green(`Added ${result.added.length}, replaced ${result.updated.length}, merged ${result.merged.length}, kept ${result.kept.length} local change(s).`));
 
+  // An older project has no architecture model yet: draft one from its folders (enforce "warn" until the baseline is approved).
+  const architecture = join(project, "scripts", "architecture.mjs");
+  if (existsSync(architecture) && !existsSync(join(project, "docs", "architecture", "model.json"))) {
+    run("node", [architecture, "init", "--root", project], { cwd: project });
+    console.log(yellow("Draft architecture model written (docs/architecture/model.json, warn only). Complete and approve it with /sdlc:architecture baseline."));
+  }
+
   const hookCommand = ["pre-commit", "install", "--hook-type", "pre-commit", "--hook-type", "commit-msg"];
   if (result.added.concat(result.updated).includes(".pre-commit-config.yaml") || !existsSync(join(project, ".git", "hooks", "commit-msg"))) {
     if (opts["no-hooks"]) console.log(`Git hooks not installed (--no-hooks). Run in the project: ${hookCommand.join(" ")}`);

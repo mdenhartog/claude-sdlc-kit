@@ -25,6 +25,7 @@ A test for one criterion (Vitest + Testing Library, user-centric) → show red �
 - Every state: loading (skeleton), error (friendly text), empty, success.
 - Tokens only; no arbitrary values; mobile first.
 - Contract change of an existing component ⇒ `rebuild-not-patch`.
+- Stay inside the unit's `Component:` (`docs/architecture/model.json`); business rules and authorization belong in the API, not in the UI. Needing another component ⇒ stop and report (phase 3). `node scripts/architecture.mjs check` stays green.
 - After the unit: `tsc`, ESLint, Vitest with coverage and knip green for your files; Playwright screenshots for the ux-critic.
 
 ## Report

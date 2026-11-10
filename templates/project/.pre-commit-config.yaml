@@ -70,6 +70,12 @@ repos:
         language: system
         files: ^backend/app/
         pass_filenames: false
+      - id: architecture
+        name: architecture (model, overview and imports agree)
+        entry: node scripts/architecture.mjs check
+        language: system
+        files: ^(apps|packages|backend|agents|mcp-servers|channels|workers|deploy)/|^docs/architecture/
+        pass_filenames: false
       - id: web-lint
         name: eslint (web)
         entry: pnpm --filter web lint

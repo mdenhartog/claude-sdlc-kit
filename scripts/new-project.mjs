@@ -204,6 +204,9 @@ if (!skipInstall) {
     run("pnpm", ["install", "--no-frozen-lockfile"], { cwd: target }); // the scaffolder creates the lockfile, also when CI is set
     // app.json of the template references these plugins; expo install picks SDK-compatible versions.
     run("pnpm", ["exec", "expo", "install", "expo-system-ui", "expo-updates"], { cwd: join(target, "apps", "mobile") });
+    run("node", [join(target, "scripts", "architecture.mjs"), "add", "--root", target, "--id", "mobile", "--kind", "mobile", "--path", "apps/mobile",
+      "--name", "Mobile app", "--depends-on", "api,tokens",
+      "--responsibility", "Native user interface (Expo) for phone and tablet: presentation, interaction and client state; talks to the API over HTTP only."], { cwd: target });
 
     // Mitigated, time-boxed acceptance of the unpatched node-forge advisory in the Expo CLI (ADR-0003).
     const expoTemplates = join(kitRoot, "templates", "optional", "expo");

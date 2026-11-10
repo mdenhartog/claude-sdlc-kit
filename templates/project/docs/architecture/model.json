@@ -1,0 +1,51 @@
+{
+  "status": "draft",
+  "enforce": "block",
+  "components": [
+    {
+      "id": "web",
+      "name": "Web app",
+      "kind": "frontend",
+      "paths": ["apps/web"],
+      "responsibility": "User interface for browser (and the Capacitor shell): presentation, interaction and client state; talks to the API over HTTP only.",
+      "owns": [],
+      "dependsOn": ["api", "tokens"]
+    },
+    {
+      "id": "tokens",
+      "name": "Design tokens",
+      "kind": "shared",
+      "paths": ["packages/tokens"],
+      "responsibility": "The one source of colours, typography, spacing and motion for every user interface.",
+      "owns": [],
+      "dependsOn": []
+    },
+    {
+      "id": "api",
+      "name": "API",
+      "kind": "backend",
+      "paths": ["backend"],
+      "responsibility": "Business rules, authorization per operation and data access; the only component that reads or writes the application database.",
+      "owns": ["application data"],
+      "dependsOn": ["database"]
+    },
+    {
+      "id": "database",
+      "name": "PostgreSQL",
+      "kind": "datastore",
+      "paths": [],
+      "responsibility": "Durable storage of the application data, reached only through the API.",
+      "owns": [],
+      "dependsOn": []
+    },
+    {
+      "id": "platform",
+      "name": "Deployment",
+      "kind": "platform",
+      "paths": ["deploy"],
+      "responsibility": "Container images, Helm charts, GitOps environments and the local kind cluster; configuration and secrets per environment.",
+      "owns": [],
+      "dependsOn": []
+    }
+  ]
+}

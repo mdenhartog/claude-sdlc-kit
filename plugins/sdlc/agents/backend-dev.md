@@ -25,6 +25,7 @@ You are a backend developer. You build exactly the unit that was asked for — n
 
 ## Rules
 - Existing code with a different contract? Stop and follow `rebuild-not-patch` — no flags or optional parameters bolted on.
+- Stay inside the unit's `Component:` (`docs/architecture/model.json`). Needing a file in another component, a new import across components or a new component ⇒ stop and report: that is a phase 3 placement decision, not yours. `node scripts/architecture.mjs check` stays green.
 - Unsure about a choice ⇒ `decision-gate` through the main session, do not choose yourself.
 - After the unit: ruff, pyright, bandit and pytest with coverage green locally; the `cleanup-gate` checks for your files.
 - A finding from red-team/review: first a failing test that reproduces the problem, then fix it.

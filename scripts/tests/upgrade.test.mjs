@@ -119,6 +119,9 @@ test("the CLI refuses a dirty tree, defaults to a dry run and applies on a branc
   assert.match(out, new RegExp(`chore/kit-${kitVersion.replace(/\./g, "\\.")}`));
   assert.equal(git(dir, "branch", "--show-current").trim(), `chore/kit-${kitVersion}`);
   assert.ok(existsSync(join(dir, "scripts", "status.mjs")));
+  const model = JSON.parse(readFileSync(join(dir, "docs", "architecture", "model.json"), "utf8"));
+  assert.equal(model.enforce, "warn", "an older project gets a draft architecture model that warns until its baseline is approved");
+  assert.match(out, /\/sdlc:architecture baseline/);
   assert.match(out, /claude plugin update sdlc@claude-sdlc-kit/, "tells how to bring the plugin hooks up to date");
 });
 

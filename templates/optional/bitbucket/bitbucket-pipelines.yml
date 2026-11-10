@@ -30,10 +30,11 @@ definitions:
           - uv run python -m app.export_openapi --check
           - uv run pip-audit
     - step: &docs
-        name: docs (markdown lint, documentation check)
+        name: docs (markdown lint, documentation check, architecture check)
         script:
           - npx --yes markdownlint-cli2@0.24.0
           - node scripts/docs.mjs check
+          - node scripts/architecture.mjs check
     - step: &web
         name: web (tokens, lint, types, tests, knip, audit)
         caches: [pnpm]
