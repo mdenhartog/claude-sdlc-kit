@@ -40,9 +40,11 @@ const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const project = resolve(opts.project);
 if (!existsSync(join(project, ".sdlc", "project.json"))) throw new Error(`'${project}' is not a project made with the kit (no .sdlc/project.json)`);
 const projectSlug = JSON.parse(readFileSync(join(project, "package.json"), "utf8")).name?.replace(/^@/, "").replace(/\/.*$/, "") ?? "app";
-/** The owner of the git remote (github.com/<owner>/<repo>), for image names in the chart; OWNER when there is none. */
+/** Owner for image names in the chart: the git remote (github.com/<owner>/<repo>), else the one the app chart already uses, else OWNER. */
 const remote = run("git", ["remote", "get-url", "origin"], { cwd: project, capture: true, allowFail: true }).stdout.trim();
-const owner = /[:/]([^/:]+)\/[^/]+?(?:\.git)?$/.exec(remote)?.[1] ?? "OWNER";
+const appValues = join(project, "deploy", "charts", "app", "values.yaml");
+const chartOwner = existsSync(appValues) ? /ghcr\.io\/([\w-]+)\//.exec(readFileSync(appValues, "utf8"))?.[1] : undefined;
+const owner = /[:/]([^/:]+)\/[^/]+?(?:\.git)?$/.exec(remote)?.[1] ?? (chartOwner && chartOwner !== "OWNER" ? chartOwner : "OWNER");
 const skipInstall = opts["skip-install"] || !hasTool("uv");
 if (!opts["skip-install"] && !hasTool("uv")) console.log(yellow("uv not found: dependencies are not installed (see installHint in scripts/lib/kit.mjs)."));
 

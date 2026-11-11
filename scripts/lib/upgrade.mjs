@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { kitRepoOf } from "./kit.mjs";
 
 const norm = (text) => String(text).replace(/\r\n/g, "\n");
 const sha = (text) => createHash("sha256").update(norm(text)).digest("hex");
@@ -123,9 +124,12 @@ function mergeSettings(kitRoot, project) {
   if (!existsSync(file)) return null;
   const before = readText(file);
   const settings = JSON.parse(before);
-  const owner = /github\.com\/([^/]+)\//.exec(JSON.stringify(settings))?.[1] ?? settings.extraKnownMarketplaces?.["claude-sdlc-kit"]?.source?.repo?.split("/")[0] ?? "OWNER";
-  const template = JSON.parse(readText(join(kitRoot, "templates", "project", ".claude", "settings.json")).replaceAll("{{GITHUB_OWNER}}", owner).replaceAll("{{EXPO_ENABLED}}", "false"));
   const added = [];
+  // The marketplace is the kit's own repository; a project scaffolded without a known owner has OWNER/... there.
+  const current = settings.extraKnownMarketplaces?.["claude-sdlc-kit"]?.source;
+  const kitRepo = current?.repo && !current.repo.startsWith("OWNER/") ? current.repo : kitRepoOf(kitRoot);
+  if (current?.repo?.startsWith("OWNER/")) { current.repo = kitRepo; added.push(`marketplace repo ${kitRepo}`); }
+  const template = JSON.parse(readText(join(kitRoot, "templates", "project", ".claude", "settings.json")).replaceAll("{{KIT_REPO}}", kitRepo).replaceAll("{{EXPO_ENABLED}}", "false"));
   for (const section of ["extraKnownMarketplaces", "enabledPlugins"]) {
     settings[section] ??= {};
     for (const [key, value] of Object.entries(template[section] ?? {})) if (!(key in settings[section])) { settings[section][key] = value; added.push(key); }

@@ -20,21 +20,23 @@ export const createProject = {
     ["--optional <list>", "none", "Comma-separated backend building blocks: celery, redis, langfuse, pydantic-ai, fastmcp, apscheduler, llm. Each adds its dependency and guardrail."],
     ["--gxp", "off", "Adds the GAMP 5 validation track: validation/ (URS, risk, scenarios), Playwright evidence tests, `pnpm gxp:*` scripts, ADR-0004, guardrail-gxp-data-integrity."],
     ["--git-host github|bitbucket", "github", "CI and pull request conventions: GitHub Actions and release-please, or Bitbucket Pipelines with commit-and-tag-version."],
-    ["--owner <login>", "from `gh`, else OWNER", "Account or organisation for image names (ghcr.io/<owner>/...) and the suggested remote."],
+    ["--owner <login>", "`gh` login, else git config github.user, else asked (terminal), else OWNER", "Account or organisation that will own the project's repository: image names (ghcr.io/<owner>/...) and the suggested remote. The release workflow pushes to ghcr.io/<repository owner>/, so use the organisation when the repository lives in one."],
+    ["--kit-repo <owner/repo>", "the kit's own origin remote", "GitHub repository the sdlc plugin is loaded from (marketplace in .claude/settings.json)."],
     ["--agents", "off", "Adds the agent platform: MCP server `tools`, agent `assistant`, the Helm chart for components, the agent guardrails and ADR-0005. Implied by --platform other than self and by --channels."],
     ["--platform self|aws|hybrid", "self", "Where agents run: self (Docker Desktop, Kubernetes), aws (Bedrock AgentCore Runtime and Memory; adds deploy/aws and the AWS guardrails) or hybrid (both). Recorded in ADR-0005."],
     ["--channels <list>", "none", "Comma-separated chat channels: telegram, whatsapp. Adds the gateway `chat-gateway` and the channel guardrails; each channel needs an allow-list before it starts."],
     ["--skip-install", "off", "Copy and fill the template but do not run uv, pnpm, Expo or Capacitor installs."],
+    ["--skip-plugins", "off", "Do not install the Claude Code plugins the project enables. Without it they are installed with the claude CLI (on PATH or inside the VS Code extension) at the versions the settings pin; a plugin you already have from another marketplace is switched off for the project in .claude/settings.local.json instead of installed twice."],
     ["-h, --help", "", "Show the usage line and exit."],
   ],
-  after: "The script prints the next steps: open the folder in Claude Code, trust the plugins from `.claude/settings.json`, run `/sdlc:setup`, then `/sdlc:intent` and `/sdlc:feature`. Add more building blocks later with `/sdlc:component`.",
+  after: "Running it again on a folder that is already a kit project scaffolds nothing: it repairs what was left open (the plugin source, `ghcr.io/OWNER/` image names when `--owner` is now given, missing Git hooks) and stops. When pre-commit does not start it is reinstalled with uv on Python 3.13, which has ready-made packages for every hook. The script prints the next steps:open the folder in Claude Code, trust the plugins from `.claude/settings.json`, run `/sdlc:setup`, then `/sdlc:intent` and `/sdlc:feature`. Add more building blocks later with `/sdlc:component`.",
 };
 
 export const scripts = [
   {
     id: "new-project", title: "new-project.mjs", file: "scripts/new-project.mjs", where: "kit",
     summary: "Creates a project from the template. Every option is described under *Create a project*.",
-    usage: "node scripts/new-project.mjs --name <name> [--path <dir>] [--mobile expo|capacitor|none] [--optional <list>] [--owner <login>] [--gxp] [--git-host github|bitbucket] [--agents] [--platform self|aws|hybrid] [--channels telegram,whatsapp] [--skip-install]",
+    usage: "node scripts/new-project.mjs --name <name> [--path <dir>] [--mobile expo|capacitor|none] [--optional <list>] [--owner <login>] [--kit-repo <owner/repo>] [--gxp] [--git-host github|bitbucket] [--agents] [--platform self|aws|hybrid] [--channels telegram,whatsapp] [--skip-install] [--skip-plugins]",
     options: createProject.options,
   },
   {

@@ -9,7 +9,7 @@
 // Docker Desktop and the Claude desktop app are never installed for you; the script tells you what to do.
 // Exit code 0 when every required tool is ready, 1 otherwise.
 import { parseArgs } from "node:util";
-import { green, hasTool, installHint, isWindows, red, run, step, yellow } from "./lib/kit.mjs";
+import { dockerRunning, green, hasTool, installHint, isWindows, preCommitInstallArgs, preCommitInstallHint, red, run, step, workingPreCommit, yellow } from "./lib/kit.mjs";
 
 const { values: opts } = parseArgs({ options: { install: { type: "boolean", default: false }, help: { type: "boolean", short: "h", default: false } } });
 if (opts.help) {
@@ -46,20 +46,20 @@ const tools = [
   },
   {
     name: "pre-commit", cmd: "pre-commit", required: true,
-    // --force also repairs a broken launcher ("uv trampoline failed to canonicalize script path" after Python moved)
-    auto: hasTool("uv") ? ["uv", "tool", "install", "--force", "pre-commit"] : null,
-    manual: "If it is installed but fails to start: uv tool install --force pre-commit",
+    // --force also repairs a broken launcher ("uv trampoline failed to canonicalize script path" after Python moved);
+    // --python pins a released Python with wheels for every hook dependency (no C compiler needed).
+    auto: hasTool("uv") ? ["uv", ...preCommitInstallArgs] : null,
+    manual: `If it is installed but fails to start: ${preCommitInstallHint}. "Access denied" on pre-commit.exe means antivirus or company policy blocks the file: ask IT to allow ~/.local/bin/pre-commit.exe.`,
     ready: () => {
-      if (!hasTool("pre-commit")) return null;
-      const result = out("pre-commit", ["--version"]);
-      return result.status === 0 ? result.stdout.trim() : null; // present but not running counts as missing
+      const command = workingPreCommit(); // present but not running counts as missing
+      return command ? `${out(command, ["--version"]).stdout.trim()}${command === "pre-commit" ? "" : " (not on PATH yet: reopen the terminal)"}` : null;
     },
   },
   {
     name: "Docker (running)", cmd: "docker", required: true,
     auto: null,
     manual: isWindows || mac ? "Install Docker Desktop, start it and wait until it says 'running'." : "Install Docker Engine and make sure the daemon runs (then: sudo usermod -aG docker $USER, log in again).",
-    ready: () => (hasTool("docker") && out("docker", ["info"]).status === 0 ? "docker daemon is running" : null),
+    ready: () => (dockerRunning() ? "docker daemon is running" : null),
   },
   {
     name: "GitHub CLI", cmd: "gh", required: false,
@@ -69,7 +69,7 @@ const tools = [
   {
     name: "GitHub login", cmd: "gh", required: false,
     auto: null,
-    manual: "Run: gh auth login",
+    manual: "Run: gh auth login   (new-project then knows the owner for image names; otherwise pass --owner)",
     ready: () => {
       if (!hasTool("gh")) return null;
       const status = out("gh", ["auth", "status"]);

@@ -14,6 +14,7 @@ htmlcov/
 .env.*
 !.env.example
 .worktrees/
+.claude/settings.local.json
 docs/STATUS.md
 graphify-out/cache/
 .DS_Store

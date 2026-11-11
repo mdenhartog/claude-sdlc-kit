@@ -74,7 +74,7 @@ if (existsSync(project)) {
   rmSync(project, { recursive: true, force: true });
 }
 const scaffolded = check(`scaffold (${opts.mobile}, ${gxp ? "gxp" : "no gxp"})`, () =>
-  sh("node", ["scripts/new-project.mjs", "--name", "SDLC Smoketest", "--path", project, "--mobile", opts.mobile, ...(gxp ? ["--gxp"] : [])], kitRoot));
+  sh("node", ["scripts/new-project.mjs", "--name", "SDLC Smoketest", "--path", project, "--mobile", opts.mobile, "--skip-plugins", ...(gxp ? ["--gxp"] : [])], kitRoot));
 if (!scaffolded) {
   console.log(red("Scaffold failed; see output above."));
   process.exit(1);

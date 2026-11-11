@@ -15,7 +15,7 @@ COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins /usr/local/libexec/docker/cli-plugins
 COPY --from=uv /uv /uvx /usr/local/bin/
 RUN npm install -g pnpm@12 @anthropic-ai/claude-code \
- && uv tool install pre-commit \
+ && uv tool install --python 3.13 pre-commit \
  && npx -y playwright@latest install-deps chromium \
  && git config --global user.name "Linux smoketest" \
  && git config --global user.email "smoketest@example.invalid" \
