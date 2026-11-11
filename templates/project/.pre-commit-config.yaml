@@ -70,6 +70,12 @@ repos:
         language: system
         files: ^backend/app/
         pass_filenames: false
+      - id: images
+        name: image names follow the GitHub repository (ghcr.io/<owner>/<repo>)
+        entry: node scripts/images.mjs sync
+        language: system
+        always_run: true
+        pass_filenames: false
       - id: architecture
         name: architecture (model, overview and imports agree)
         entry: node scripts/architecture.mjs check
