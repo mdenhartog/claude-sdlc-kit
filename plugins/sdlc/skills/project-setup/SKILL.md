@@ -20,7 +20,7 @@ Ask in rounds of at most four questions (AskUserQuestion), recommendation first.
 ## Round 0 — Which situation?
 | Option | What happens next |
 |---|---|
-| **New project, empty folder** | run `node scripts/check-tools.mjs` from the kit first (Docker must be running, `gh` logged in); then run the kit's `scripts/new-project.mjs` with the options from the questionnaire (ask before running). Always pass `--owner`: ask who will own the project's repository (the user's account or an organisation), because images are pushed to `ghcr.io/<repository owner>/`. When the folder already holds the project, running the script again only repairs it; never delete the folder. Then continue here |
+| **New project, empty folder** | run `node scripts/check-tools.mjs` from the kit first (Docker must be running, `gh` logged in); then run the kit's `scripts/new-project.mjs` with the options from the questionnaire (ask before running). Do not ask for an owner: the image names default to the logged-in GitHub account and follow the repository by themselves (`scripts/images.mjs` in pre-commit, checked in CI). Pass `--owner <organisation>` only when the user says the repository goes to an organisation; creating the repository there is enough as well. When the folder already holds the project, running the script again only repairs it; never delete the folder. Then continue here |
 | **New project, already scaffolded** | continue with round 1 |
 | **Existing codebase, adopt the kit** | run *Existing-project onboarding* (below) first, then the questionnaire with the detected values pre-filled |
 | **Reconfigure** | show the current `.sdlc/project.json` + ADRs and ask only what the user wants to change |

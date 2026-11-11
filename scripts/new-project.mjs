@@ -15,7 +15,6 @@
 import { randomBytes } from "node:crypto";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { recordKitFiles } from "./lib/upgrade.mjs";
@@ -83,23 +82,15 @@ const target = resolve(opts.path ?? join(projectsRoot(), slug));
 // the project's repository (images go to ghcr.io/<owner>/...). They are different things.
 const kitRepo = opts["kit-repo"] ?? kitRepoOf(kitRoot);
 if (!/^[\w.-]+\/[\w.-]+$/.test(kitRepo)) throw new Error(`--kit-repo must be <owner>/<repo> (got '${kitRepo}')`);
-let owner = opts.owner || githubLogin() || (await askOwner()) || "OWNER";
+// The owner is only a starting value: the logged-in GitHub account, or --owner for an organisation. From the
+// first commit with a GitHub remote, scripts/images.mjs (pre-commit) makes the image names follow the repository.
+const owner = opts.owner || githubLogin() || "OWNER";
 if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(owner)) throw new Error(`--owner must be a GitHub account or organisation name (got '${owner}')`);
-
-/** Asks for the owner on an interactive terminal; empty when there is none (Claude, CI) or the user skips. */
-async function askOwner() {
-  if (!process.stdin.isTTY) return "";
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await rl.question("GitHub account or organisation that will own this project's repository (Enter = decide later): ");
-  rl.close();
-  return answer.trim();
-}
 
 function warnOwner(current) {
   if (current !== "OWNER") return;
-  console.log(yellow("No owner known (no --owner, 'gh' not logged in): image names still say ghcr.io/OWNER/... in deploy/."));
-  console.log(yellow("  Fix it later with the same command plus --owner <account-or-organisation>; it repairs the existing project."));
-  console.log(yellow("  Use the owner of the project's repository: the release workflow pushes images to ghcr.io/<repository owner>/<repository>/."));
+  console.log(yellow("Not logged in to GitHub: image names say ghcr.io/OWNER/... for now. They are filled in by the pre-commit hook"));
+  console.log(yellow("  (node scripts/images.mjs sync) as soon as the project has a GitHub remote or after 'gh auth login'."));
 }
 
 /** Installs the Git hooks, repairing pre-commit first (pinned Python) when it does not start. */

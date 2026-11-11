@@ -20,7 +20,7 @@ export const createProject = {
     ["--optional <list>", "none", "Comma-separated backend building blocks: celery, redis, langfuse, pydantic-ai, fastmcp, apscheduler, llm. Each adds its dependency and guardrail."],
     ["--gxp", "off", "Adds the GAMP 5 validation track: validation/ (URS, risk, scenarios), Playwright evidence tests, `pnpm gxp:*` scripts, ADR-0004, guardrail-gxp-data-integrity."],
     ["--git-host github|bitbucket", "github", "CI and pull request conventions: GitHub Actions and release-please, or Bitbucket Pipelines with commit-and-tag-version."],
-    ["--owner <login>", "`gh` login, else git config github.user, else asked (terminal), else OWNER", "Account or organisation that will own the project's repository: image names (ghcr.io/<owner>/...) and the suggested remote. The release workflow pushes to ghcr.io/<repository owner>/, so use the organisation when the repository lives in one."],
+    ["--owner <login>", "the logged-in GitHub account (`gh`), else git config github.user, else OWNER", "Only needed for an organisation. The starting owner of the image names (ghcr.io/<owner>/...) and the suggested remote; afterwards the image names follow the repository the project is pushed to (`scripts/images.mjs`), so moving the repository to an organisation needs no option."],
     ["--kit-repo <owner/repo>", "the kit's own origin remote", "GitHub repository the sdlc plugin is loaded from (marketplace in .claude/settings.json)."],
     ["--agents", "off", "Adds the agent platform: MCP server `tools`, agent `assistant`, the Helm chart for components, the agent guardrails and ADR-0005. Implied by --platform other than self and by --channels."],
     ["--platform self|aws|hybrid", "self", "Where agents run: self (Docker Desktop, Kubernetes), aws (Bedrock AgentCore Runtime and Memory; adds deploy/aws and the AWS guardrails) or hybrid (both). Recorded in ADR-0005."],
@@ -64,6 +64,15 @@ export const scripts = [
       ["upgrade [name]", "all components", "`uv lock --upgrade`, `uv sync`, then `check`: moves to the latest compatible versions and shows what broke."],
     ],
     noFlags: true,
+  },
+  {
+    id: "images", title: "scripts/images.mjs (in a project)", file: "templates/project/scripts/images.mjs", where: "project",
+    summary: "Keeps the container image names in `deploy/` pointing where the release workflow pushes them: `ghcr.io/<repository owner>/<repository>/<image>`. The owner follows the GitHub repository (origin remote, or GITHUB_REPOSITORY in Actions); before there is a remote it is the logged-in GitHub account. The pre-commit hook runs `sync`, CI runs `check`. Also available as `pnpm images`.",
+    usage: "node scripts/images.mjs check | sync",
+    options: [
+      ["check", "", "Fails when an image name in deploy/ points to another owner or repository than the project's GitHub repository. A placeholder OWNER with no remote and no GitHub login is only a warning."],
+      ["sync", "", "Rewrites the project's image names in deploy/ to the repository's owner and name; never fails."],
+    ],
   },
   {
     id: "architecture", title: "scripts/architecture.mjs (in a project)", file: "templates/project/scripts/architecture.mjs", where: "project",

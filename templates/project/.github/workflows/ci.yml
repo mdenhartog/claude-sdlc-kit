@@ -43,6 +43,7 @@ jobs:
       - run: npx --yes markdownlint-cli2@0.24.0
       - run: node scripts/docs.mjs check
       - run: node scripts/architecture.mjs check
+      - run: node scripts/images.mjs check   # image names in deploy/ match ghcr.io/<this repository>
 
   components:
     # Agents, MCP servers and channel gateways (.sdlc/components.json): lint, types, security, tests, audit, images.

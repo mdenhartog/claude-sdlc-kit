@@ -216,7 +216,7 @@ docker compose --profile dev down
 |---|---|
 | `Missing tools: …` when creating the project | Run `node scripts/check-tools.mjs --install` (Part A), reopen PowerShell, run the command again. |
 | `… is already a kit project: nothing is scaffolded again` | You already made it once; running the command again only repairs what was left open (owner, plugin source, Git hooks). For a second project use another name (`--name "Todo List 2"`). |
-| `No owner known … ghcr.io/OWNER/…` | You were not logged in to GitHub. Run the same command again with `--owner <your account or organisation>`: the owner of the project's repository, because the release workflow pushes images to `ghcr.io/<repository owner>/`. |
+| `Not logged in to GitHub: image names say ghcr.io/OWNER/…` | Nothing to do by hand: the image names follow the GitHub repository. Run `gh auth login` or push the project to GitHub; the next commit fills in the owner (`node scripts/images.mjs sync`). For an organisation, create the repository there. |
 | pre-commit fails to install with a C compiler or `Microsoft C++ Build Tools` error | uv picked a brand-new Python without ready-made packages. Run `uv tool install --force --python 3.13 pre-commit`. |
 | `Access denied` (`Toegang geweigerd`) when starting `pre-commit.exe` | Antivirus or company policy blocks the file in `~/.local/bin`. Ask IT to allow it; until then the hooks do not run locally (CI still checks everything). |
 | Plugins are missing in a new project (the VS Code extension showed no prompt to install them) | Run the create command again (it repairs the existing project and installs the plugins with the `claude` CLI, also the one inside the VS Code extension), then reload the window (*Developer: Reload Window*). |
