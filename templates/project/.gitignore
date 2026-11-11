@@ -14,6 +14,7 @@ htmlcov/
 .env.*
 !.env.example
 .worktrees/
+.sdlc/run/
 .claude/settings.local.json
 docs/STATUS.md
 graphify-out/cache/

@@ -72,12 +72,12 @@ try {
     console.log(yellow("Draft architecture model written (docs/architecture/model.json, warn only). Complete and approve it with /sdlc:architecture baseline."));
   }
 
-  const hookCommand = ["pre-commit", "install", "--hook-type", "pre-commit", "--hook-type", "commit-msg"];
-  if (result.added.concat(result.updated).includes(".pre-commit-config.yaml") || !existsSync(join(project, ".git", "hooks", "commit-msg"))) {
+  const hookCommand = ["pre-commit", "install", "--hook-type", "pre-commit", "--hook-type", "commit-msg", "--hook-type", "pre-push"];
+  if (result.added.concat(result.updated).includes(".pre-commit-config.yaml") || !existsSync(join(project, ".git", "hooks", "commit-msg")) || !existsSync(join(project, ".git", "hooks", "pre-push"))) {
     if (opts["no-hooks"]) console.log(`Git hooks not installed (--no-hooks). Run in the project: ${hookCommand.join(" ")}`);
     else if (which("pre-commit")) {
       const r = run(hookCommand[0], hookCommand.slice(1), { cwd: project, capture: true, allowFail: true });
-      console.log(r.status === 0 ? "Git hooks (pre-commit, commit-msg) installed." : yellow(`The Git hooks could not be installed. Run in the project: ${hookCommand.join(" ")}`));
+      console.log(r.status === 0 ? "Git hooks (pre-commit, commit-msg, pre-push) installed." : yellow(`The Git hooks could not be installed. Run in the project: ${hookCommand.join(" ")}`));
     } else console.log(yellow(`pre-commit not found. Install it (uv tool install --force --python 3.13 pre-commit), then run in the project: ${hookCommand.join(" ")}`));
   }
 

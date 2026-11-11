@@ -25,7 +25,7 @@ Jest + React Native Testing Library for components/hooks (red → green → refa
 - Validate deep links; ask for permissions only when used.
 - Contract change ⇒ `rebuild-not-patch`.
 - Stay inside the unit's `Component:` (`docs/architecture/model.json`); shared logic goes to a shared package by design, not by copying. Needing another component ⇒ stop and report (phase 3). `node scripts/architecture.mjs check` stays green.
-- After the unit: `tsc`, ESLint, Jest coverage, `expo-doctor` and `pnpm run check:mobile-bundle` green; the Maestro flow locally on an emulator.
+- After the unit: `node scripts/check.mjs unit` green (ESLint on your files, `tsc`, the Jest tests that touch them); the Maestro flow of the journey locally on an emulator. `expo-doctor`, `pnpm run check:mobile-bundle`, the whole suite and coverage are phase 7 and the rolling integration run, not per unit.
 
 ## Report
 Criteria → test names → status; screenshots (Android/iOS); changed files; open points.

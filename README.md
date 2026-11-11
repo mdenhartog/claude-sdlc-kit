@@ -247,7 +247,7 @@ INT-nnn   docs/specs   docs/plans   Refs: INT-nnn   docs/reviews   SIG-nnn   INT
 | **External tools** | Superpowers (v7.0.1), gstack selected skills (pinned commit), UI/UX Pro Max (v2.15.0), frontend-design, Expo skills, Claude HUD (v0.13.0) for session monitoring, Playwright MCP — see the manual's *External tools* |
 | **Model routing** | cheapest model per task with automatic escalation (`model-routing`, `scout` agent on Haiku); optional local Ollama session for light tasks (`scripts/claude-local.mjs`) |
 | **GAMP 5** | optional validation track: URS, risk assessment, scenario YAML, Playwright evidence per step, audit-ready package with SHA-256 manifest (`--gxp`) |
-| **Hooks** | TDD guard, git guard, dependency watch, stop check — active only in projects with `.sdlc/project.json` |
+| **Hooks** | TDD guard, git guard, dependency watch, stop check (also reports the rolling integration run) — active only in projects with `.sdlc/project.json` |
 | **Project template** | see `templates/project`; verified end to end by `scripts/smoketest.mjs` |
 
 ## Extending

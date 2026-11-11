@@ -130,3 +130,46 @@ test("status-refresh writes docs/STATUS.md after a git worktree command and stay
   const outside = mkdtempSync(path.join(tmpdir(), "plain-"));
   assert.equal(run("status-refresh.mjs", { cwd: outside }).code, 0);
 });
+
+function integrationRepo(project = { activeGuardrails: [] }, state = null, stub = "// stub\n") {
+  const { dir, g } = kitRepo(project);
+  mkdirSync(path.join(dir, "scripts"));
+  writeFileSync(path.join(dir, "scripts", "integrate.mjs"), stub);
+  if (state) {
+    mkdirSync(path.join(dir, ".sdlc", "run"), { recursive: true });
+    writeFileSync(path.join(dir, ".sdlc", "run", "integrate.json"), JSON.stringify(state));
+  }
+  return { dir, g, head: execFileSync("git", ["rev-parse", "main"], { cwd: dir, encoding: "utf8" }).trim() };
+}
+
+test("stop-check reports a failed integration run once", () => {
+  const { dir, head } = integrationRepo({ activeGuardrails: [], fastChecks: ["node -e \"process.exit(0)\""] }, null);
+  mkdirSync(path.join(dir, ".sdlc", "run"), { recursive: true });
+  const failed = { requested: { sha: head }, last: { ref: "abc1234def", ok: false, reported: false, failures: [{ name: "pytest with coverage (backend)", tail: "boom in test_orders" }] } };
+  writeFileSync(path.join(dir, ".sdlc", "run", "integrate.json"), JSON.stringify(failed));
+  const first = run("stop-check.mjs", { cwd: dir, stop_hook_active: false });
+  const reason = JSON.parse(first.stdout).reason;
+  assert.match(reason, /integration run on abc1234 failed/);
+  assert.match(reason, /boom in test_orders/);
+  assert.equal(JSON.parse(readFileSync(path.join(dir, ".sdlc", "run", "integrate.json"), "utf8")).last.reported, true);
+  assert.equal(run("stop-check.mjs", { cwd: dir, stop_hook_active: false }).stdout, "", "reported once, then quiet");
+});
+
+test("stop-check asks for an integration run when main has moved, and not when it is covered", () => {
+  const stub = 'import { writeFileSync } from "node:fs";\nwriteFileSync("requested.txt", process.argv.slice(2).join(" "));\n';
+  const { dir, head } = integrationRepo({ activeGuardrails: [], fastChecks: ["node -e \"process.exit(0)\""] }, null, stub);
+  run("stop-check.mjs", { cwd: dir, stop_hook_active: false });
+  assert.equal(readFileSync(path.join(dir, "requested.txt"), "utf8"), "request --ref main");
+  rmSync(path.join(dir, "requested.txt"));
+  mkdirSync(path.join(dir, ".sdlc", "run"), { recursive: true });
+  writeFileSync(path.join(dir, ".sdlc", "run", "integrate.json"), JSON.stringify({ requested: { sha: head }, last: null }));
+  run("stop-check.mjs", { cwd: dir, stop_hook_active: false });
+  assert.equal(existsSync(path.join(dir, "requested.txt")), false, "the newest main commit is already requested");
+});
+
+test("stop-check leaves integration alone when the project switches it off", () => {
+  const stub = 'import { writeFileSync } from "node:fs";\nwriteFileSync("requested.txt", "x");\n';
+  const { dir } = integrationRepo({ activeGuardrails: [], integration: false }, null, stub);
+  run("stop-check.mjs", { cwd: dir, stop_hook_active: false });
+  assert.equal(existsSync(path.join(dir, "requested.txt")), false);
+});

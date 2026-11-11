@@ -117,7 +117,15 @@ if (opts.mobile === "expo") {
 }
 
 // 4b. commit-level hooks exactly as a developer gets them (semgrep and gitleaks run in Docker)
-check("pre-commit: all hooks on all files", () => sh("pre-commit", ["run", "--all-files"], project, { env: { SKIP: "no-commit-to-branch" } }));
+check("pre-commit: commit-stage hooks on all files", () => sh("pre-commit", ["run", "--all-files"], project, { env: { SKIP: "no-commit-to-branch" } }));
+check("pre-commit: push-stage hooks (pyright, bandit, eslint, tsc, generated docs) on all files", () => sh("pre-commit", ["run", "--all-files", "--hook-stage", "pre-push"], project, { env: { SKIP: "no-commit-to-branch" } }));
+check("check unit: lint, types, security and the affected tests of a backend file", () => sh("node", ["scripts/check.mjs", "unit", "--files", "backend/app/main.py"], project));
+check("check unit: a web file runs eslint, tsc and the related tests", () => sh("node", ["scripts/check.mjs", "unit", "--files", "apps/web/src/main.tsx"], project));
+check("integrate and ci-changes: status and path scoping work in a generated project", () => {
+  const status = sh("node", ["scripts/integrate.mjs", "status"], project);
+  if (!/no run yet/.test(status.stdout ?? status)) throw new Error("unexpected integrate status");
+  sh("node", ["scripts/ci-changes.mjs", "--files", "README.md"], project);
+});
 
 // 5. containers + e2e
 const webPort = readFileSync(join(project, ".env"), "utf8").match(/^WEB_PORT=(\d+)/m)[1];
