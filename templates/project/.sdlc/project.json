@@ -2,5 +2,6 @@
   "kitVersion": "0.1.0",
   "activeGuardrails": {{ACTIVE_GUARDRAILS_JSON}},
   "ignoredDependencies": [],
-  "fastChecks": []
+  "fastChecks": [],
+  "integration": true
 }

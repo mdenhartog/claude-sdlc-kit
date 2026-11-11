@@ -51,6 +51,7 @@ The versions are not pinned in the templates: `uv add` resolves the newest compa
 | httpx2 (pydantic) | BSD-3-Clause | HTTP client of the channel gateways; test client of Starlette |
 | FastAPI, Starlette, uvicorn, pydantic | MIT, BSD-3-Clause, BSD-3-Clause, MIT | web layer of agents and gateways |
 | ruff, pyright, bandit, pytest, pip-audit | MIT, MIT, Apache-2.0, MIT, Apache-2.0 | checks of every component |
+| pytest-testmon | MIT (PyPI metadata, checked 2026-11-11) | in the backend of generated projects: runs only the tests a change affects (`node scripts/check.mjs unit`) |
 
 Not used on purpose: python-telegram-bot (LGPL-3.0): the Telegram and WhatsApp gateways call the official HTTP APIs directly. Telegram and WhatsApp themselves are third-party services with their own terms; WhatsApp needs a Meta business account.
 

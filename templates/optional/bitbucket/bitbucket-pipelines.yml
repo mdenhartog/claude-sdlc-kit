@@ -2,6 +2,8 @@
 # Secrets: secured repository/deployment variables (REGISTRY, REGISTRY_USER, REGISTRY_PASSWORD,
 # COSIGN_PRIVATE_KEY, COSIGN_PASSWORD) — never in this file. Branch restrictions and merge checks
 # (passing builds, approvals, no direct push to main) are set in the repository settings.
+# A step runs only when its files changed (condition: changesets), like the path-scoped jobs of ci.yml;
+# docs and security always run. Add a nightly full run: Repository settings > Pipelines > Schedules (main, custom: full).
 image: node:24-bookworm-slim
 
 definitions:
@@ -15,6 +17,9 @@ definitions:
     - step: &backend
         name: backend (lint, types, security, tests)
         image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+        condition:
+          changesets:
+            includePaths: ["backend/**", "bitbucket-pipelines.yml"]
         caches: [uv]
         script:
           - cd backend
@@ -37,6 +42,9 @@ definitions:
           - node scripts/architecture.mjs check
     - step: &web
         name: web (tokens, lint, types, tests, knip, audit)
+        condition:
+          changesets:
+            includePaths: ["apps/**", "packages/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "bitbucket-pipelines.yml"]
         caches: [pnpm]
         script:
           - corepack enable
@@ -57,6 +65,9 @@ definitions:
           - docker run --rm -v "$BITBUCKET_CLONE_DIR:/src" aquasec/trivy:0.76.1 config --exit-code 1 --severity HIGH,CRITICAL /src
     - step: &images
         name: images (hadolint, build, trivy)
+        condition:
+          changesets:
+            includePaths: ["backend/**", "apps/**", "packages/**", "package.json", "pnpm-lock.yaml", "compose.yaml", "validation/**", "bitbucket-pipelines.yml"]
         services: [docker]
         script:
           - docker run --rm -i hadolint/hadolint:v2.15.1 < backend/Dockerfile
@@ -67,6 +78,9 @@ definitions:
           - docker run --rm -v "$BITBUCKET_CLONE_DIR:/work" aquasec/trivy:0.76.1 image --input /work/images.tar --exit-code 1 --ignore-unfixed --severity HIGH,CRITICAL
     - step: &helm
         name: helm (lint, render, kubeconform)
+        condition:
+          changesets:
+            includePaths: ["deploy/**", "bitbucket-pipelines.yml"]
         services: [docker]
         script:
           - docker run --rm -v "$BITBUCKET_CLONE_DIR/deploy:/deploy" alpine/helm:3.19.0 lint --strict /deploy/charts/app -f /deploy/envs/local/values.yaml
@@ -74,6 +88,9 @@ definitions:
           - docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0-alpine -strict -summary - < render.yaml
     - step: &e2e
         name: e2e (prod-like stack + Playwright, GAMP 5 package when validation/ exists)
+        condition:
+          changesets:
+            includePaths: ["backend/**", "apps/**", "packages/**", "package.json", "pnpm-lock.yaml", "compose.yaml", "validation/**", "fixtures/**", "bitbucket-pipelines.yml"]
         image: mcr.microsoft.com/playwright:v1.64.1-noble
         services: [docker]
         size: 2x

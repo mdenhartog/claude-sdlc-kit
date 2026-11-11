@@ -101,14 +101,14 @@ function installHooks(project) {
     run("uv", preCommitInstallArgs, { allowFail: true });
     preCommit = workingPreCommit();
   }
-  const hookCommand = "pre-commit install --hook-type pre-commit --hook-type commit-msg";
+  const hookCommand = "pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push";
   if (!preCommit) {
     console.log(yellow(`pre-commit does not start. Install it with: ${preCommitInstallHint}, then run in the project: ${hookCommand}`));
     console.log(yellow("  'Access denied' on pre-commit.exe means antivirus or company policy blocks it: ask IT to allow ~/.local/bin/pre-commit.exe."));
     return;
   }
   step("Installing pre-commit hooks");
-  const installed = run(preCommit, ["install", "--hook-type", "pre-commit", "--hook-type", "commit-msg"], { cwd: project, allowFail: true });
+  const installed = run(preCommit, ["install", "--hook-type", "pre-commit", "--hook-type", "commit-msg", "--hook-type", "pre-push"], { cwd: project, allowFail: true });
   if (installed.status !== 0) console.log(yellow(`The pre-commit hooks could not be installed. The project is complete; later run: ${hookCommand}`));
 }
 
@@ -264,7 +264,7 @@ const web = join(target, "apps", "web");
 if (!skipInstall) {
   step("Backend dependencies (latest stable versions via uv)");
   run("uv", ["add", "fastapi", "uvicorn[standard]", "pydantic", "pydantic-settings"], { cwd: backend });
-  run("uv", ["add", "--dev", "httpx", "pytest", "pytest-asyncio", "pytest-cov", "hypothesis", "respx", "ruff", "pyright", "bandit", "vulture", "xenon", "pip-audit", "deptry", "diff-cover"], { cwd: backend });
+  run("uv", ["add", "--dev", "httpx", "pytest", "pytest-asyncio", "pytest-cov", "pytest-testmon", "hypothesis", "respx", "ruff", "pyright", "bandit", "vulture", "xenon", "pip-audit", "deptry", "diff-cover"], { cwd: backend });
   const pyOptional = { celery: "celery", redis: "redis", langfuse: "langfuse", "pydantic-ai": "pydantic-ai-slim", fastmcp: "fastmcp", apscheduler: "apscheduler" };
   for (const opt of optional) if (pyOptional[opt]) run("uv", ["add", pyOptional[opt]], { cwd: backend });
 

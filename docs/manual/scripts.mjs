@@ -66,6 +66,42 @@ export const scripts = [
     noFlags: true,
   },
   {
+    id: "check", title: "scripts/check.mjs (in a project)", file: "templates/project/scripts/check.mjs", where: "project",
+    summary: "Checks scaled to the change (skills `sdlc-flow`, `verify`). `unit` runs what a change can break: lint, types and security on the changed files and the tests that touch them (pytest-testmon, `vitest related`, `jest --findRelatedTests`); a change to a shared package or a contract also checks the components that depend on it (from `docs/architecture/model.json`). `full` runs the whole suite with coverage once and remembers the result per committed tree. Also available as `pnpm check:unit` and `pnpm check:full`.",
+    usage: "node scripts/check.mjs unit [--base <ref>] [--files a,b] [--static] [--dry-run] | full [--reuse] [--dry-run]",
+    options: [
+      ["unit", "", "Checks the files changed since the branch left main (committed, uncommitted and new). Python: ruff, pyright, bandit and the affected tests per project; web and mobile: eslint on the files, tsc, the related tests. Widens to dependent components for shared packages and contract files (openapi, asyncapi, proto), and to all backend tests for dependency, schema or contract changes."],
+      ["--base <ref>", "main", "The branch point to compare with."],
+      ["--files a,b", "changed files", "Check these files instead (relative to the project root)."],
+      ["--static", "off", "Leave the tests out: lint, types and security only (what the stop check runs)."],
+      ["full", "", "The whole suite: ruff, pyright, bandit and pytest with coverage per Python project, `pnpm -r typecheck/lint/test`, the architecture, documentation and image-name checks."],
+      ["--reuse", "off", "With full: skip the run when this exact committed tree already passed (`.sdlc/run/full.json`). Never on a dirty tree."],
+      ["--dry-run", "off", "Print the steps instead of running them."],
+      ["--root <dir>", "current folder", "The project root, for scripts that run from elsewhere."],
+    ],
+  },
+  {
+    id: "integrate", title: "scripts/integrate.mjs (in a project)", file: "templates/project/scripts/integrate.mjs", where: "project",
+    summary: "The rolling integration run: the full suite on the merged state of `main`, in the background, in its own worktree (`.sdlc/run/integration`). One run at a time; requests that arrive during a run are merged into one more run for the newest commit, so many merges never mean many runs. A red result is reported once by the stop check and shown on `docs/STATUS.md`. Switch off with `\"integration\": false` in `.sdlc/project.json`. Also available as `pnpm integrate` (status).",
+    usage: "node scripts/integrate.mjs request [--ref main] | status [--json] | run",
+    options: [
+      ["request", "", "Asks for a run on the ref and starts the runner when none is active (log in `.sdlc/run/integrate.log`)."],
+      ["--ref <ref>", "main", "The commit to test."],
+      ["status", "", "What is running and the result of the last run."],
+      ["run", "", "The runner itself; started by request, not by hand."],
+      ["--json", "off", "With status: print the state as JSON."],
+      ["--root <dir>", "current folder", "The project root; the runner is started with it."],
+    ],
+  },
+  {
+    id: "ci-changes", title: "scripts/ci-changes.mjs (in a project)", file: "templates/project/scripts/ci-changes.mjs", where: "project",
+    summary: "Decides which CI jobs a pull request needs, from its files (the `changes` job of `.github/workflows/ci.yml`). Documents and release bookkeeping start nothing but the documentation job; an unknown file, a workflow change, a nightly or manual run starts everything.",
+    usage: "node scripts/ci-changes.mjs [--files a,b]",
+    options: [
+      ["--files a,b", "the pull request", "Print the outcome for these files, to try it."],
+    ],
+  },
+  {
     id: "images", title: "scripts/images.mjs (in a project)", file: "templates/project/scripts/images.mjs", where: "project",
     summary: "Keeps the container image names in `deploy/` pointing where the release workflow pushes them: `ghcr.io/<repository owner>/<repository>/<image>`. The owner follows the GitHub repository (origin remote, or GITHUB_REPOSITORY in Actions); before there is a remote it is the logged-in GitHub account. The pre-commit hook runs `sync`, CI runs `check`. Also available as `pnpm images`.",
     usage: "node scripts/images.mjs check | sync",
