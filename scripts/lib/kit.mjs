@@ -90,6 +90,52 @@ export function run(command, args = [], options = {}) {
   return { status, stdout, stderr, output: `${stdout}${stderr}` };
 }
 
+/**
+ * Python for the pre-commit tool environment. Pinned to a released version that every hook dependency
+ * ships wheels for: left to itself uv may pick a brand-new Python (3.15) for which pyyaml has no wheel yet,
+ * and then building it needs a C compiler (Microsoft C++ Build Tools on Windows).
+ */
+export const PRE_COMMIT_PYTHON = "3.13";
+export const preCommitInstallArgs = ["tool", "install", "--force", "--python", PRE_COMMIT_PYTHON, "pre-commit"];
+export const preCommitInstallHint = `uv ${preCommitInstallArgs.join(" ")}`;
+
+/**
+ * A pre-commit that starts, as a command for run(): from PATH, else straight from uv's tool folder
+ * (a fresh install is often not on this process's PATH yet). Null when none starts.
+ */
+export function workingPreCommit() {
+  const candidates = [];
+  if (hasTool("pre-commit")) candidates.push("pre-commit");
+  if (hasTool("uv")) {
+    const bin = run("uv", ["tool", "dir", "--bin"], { capture: true, allowFail: true }).stdout.trim();
+    if (bin) candidates.push(join(bin, isWindows ? "pre-commit.exe" : "pre-commit"));
+  }
+  return candidates.find((c) => run(c, ["--version"], { capture: true, allowFail: true }).status === 0) ?? null;
+}
+
+/** owner/repo of a GitHub remote URL (https or ssh), or null. */
+export function githubRepoOf(url) {
+  return /github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(url ?? "")?.[1] ?? null;
+}
+
+/** The GitHub repository the kit was cloned from (owner/repo): the plugin marketplace of every project. */
+export function kitRepoOf(kitRoot) {
+  const url = run("git", ["-C", kitRoot, "remote", "get-url", "origin"], { capture: true, allowFail: true }).stdout.trim();
+  return githubRepoOf(url) ?? "mdenhartog/claude-sdlc-kit";
+}
+
+/** The logged-in GitHub user (gh), else git config github.user, else null. */
+export function githubLogin() {
+  if (hasTool("gh") && run("gh", ["auth", "status"], { capture: true, allowFail: true }).status === 0) {
+    const login = run("gh", ["api", "user", "--jq", ".login"], { capture: true, allowFail: true }).stdout.trim();
+    if (login) return login;
+  }
+  return run("git", ["config", "--get", "github.user"], { capture: true, allowFail: true }).stdout.trim() || null;
+}
+
+/** True when the Docker daemon answers (installed is not enough). */
+export const dockerRunning = () => hasTool("docker") && run("docker", ["info"], { capture: true, allowFail: true }).status === 0;
+
 /** First free TCP port on 127.0.0.1 among the preferred port and two fixed alternatives. */
 export async function freePort(preferred) {
   for (const candidate of [preferred, (preferred + 50000) % 65535, (preferred + 40000) % 65535]) {
@@ -128,7 +174,7 @@ export function installHint(tool) {
       git: "winget install --id Git.Git -e",
       node: "winget install --id OpenJS.NodeJS.LTS -e",
       bun: "winget install --id Oven-sh.Bun -e",
-      "pre-commit": "uv tool install pre-commit",
+      "pre-commit": "uv tool install --force --python 3.13 pre-commit",
     },
     darwin: {
       uv: "brew install uv",
@@ -137,7 +183,7 @@ export function installHint(tool) {
       git: "xcode-select --install",
       node: "brew install node@22",
       bun: "curl -fsSL https://bun.sh/install | bash",
-      "pre-commit": "uv tool install pre-commit",
+      "pre-commit": "uv tool install --force --python 3.13 pre-commit",
     },
     linux: {
       uv: "curl -LsSf https://astral.sh/uv/install.sh | sh",
@@ -146,7 +192,7 @@ export function installHint(tool) {
       git: "sudo apt install git   (or your distribution's package manager)",
       node: "https://nodejs.org/en/download (Node.js 22 LTS) or your distribution's nodejs package",
       bun: "curl -fsSL https://bun.sh/install | bash",
-      "pre-commit": "uv tool install pre-commit",
+      "pre-commit": "uv tool install --force --python 3.13 pre-commit",
     },
   };
   return (hints[process.platform] ?? hints.linux)[tool] ?? "";

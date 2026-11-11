@@ -78,7 +78,7 @@ try {
     else if (which("pre-commit")) {
       const r = run(hookCommand[0], hookCommand.slice(1), { cwd: project, capture: true, allowFail: true });
       console.log(r.status === 0 ? "Git hooks (pre-commit, commit-msg) installed." : yellow(`The Git hooks could not be installed. Run in the project: ${hookCommand.join(" ")}`));
-    } else console.log(yellow(`pre-commit not found. Install it (uv tool install pre-commit), then run in the project: ${hookCommand.join(" ")}`));
+    } else console.log(yellow(`pre-commit not found. Install it (uv tool install --force --python 3.13 pre-commit), then run in the project: ${hookCommand.join(" ")}`));
   }
 
   const marketplace = ["plugin", "marketplace", "update", "claude-sdlc-kit"];

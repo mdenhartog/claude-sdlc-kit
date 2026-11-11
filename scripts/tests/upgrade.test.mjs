@@ -75,6 +75,7 @@ test("apply updates files, merges settings, records hashes and keeps local chang
   assert.equal(pkg.scripts.docs, "custom", "a script the project defines is never overwritten");
   const settings = JSON.parse(read(dir, ".claude/settings.json"));
   assert.equal(settings.extraKnownMarketplaces["claude-sdlc-kit"].source.repo, "acme/claude-sdlc-kit");
+  assert.ok(!JSON.stringify(settings).includes("{{"), "no placeholder is left in the merged settings");
   assert.ok(settings.extraKnownMarketplaces["superpowers-dev"], "missing marketplaces are added");
   assert.equal(settings.enabledPlugins["superpowers@superpowers-dev"], true);
   assert.equal(settings.permissions.deny[0], "Read(./.env)", "existing rules stay first");
@@ -96,6 +97,17 @@ test("a second run finds nothing to do, and the recorded hashes protect a later 
   assert.equal(again.merges.length, 0);
   write(dir, "scripts/docs.mjs", "// edited after the upgrade\n");
   assert.equal(lib.makePlan({ kitRoot: kit, project: dir }).files.find((f) => f.path === "scripts/docs.mjs").kind, "keep");
+});
+
+test("a project scaffolded without an owner gets the kit repository as its plugin source", () => {
+  const dir = oldProject({ edit: (d) => {
+    write(d, ".claude/settings.json", `${JSON.stringify({ extraKnownMarketplaces: { "claude-sdlc-kit": { source: { source: "github", repo: "OWNER/claude-sdlc-kit", ref: "main" } } } }, null, 2)}\n`);
+    git(d, "commit", "-qam", "chore: owner unknown");
+  } });
+  lib.applyPlan(lib.makePlan({ kitRoot: kit, project: dir }), { kitRoot: kit, project: dir });
+  const repo = JSON.parse(read(dir, ".claude/settings.json")).extraKnownMarketplaces["claude-sdlc-kit"].source.repo;
+  assert.doesNotMatch(repo, /^OWNER\//);
+  assert.match(repo, /^[\w.-]+\/[\w.-]+$/);
 });
 
 test("without the scaffold commit or recorded hashes a differing file is kept, never overwritten", () => {

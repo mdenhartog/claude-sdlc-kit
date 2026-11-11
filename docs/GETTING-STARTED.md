@@ -38,7 +38,7 @@ If it says something was installed, **close and reopen the terminal** and run th
 | Node.js 24 | `node --version` | `v24.x` | `winget install --id OpenJS.NodeJS -e` |
 | pnpm | `pnpm --version` | `12.x` or newer | `npm install -g pnpm` |
 | uv (Python) | `uv --version` | `uv 0.x` | `winget install --id astral-sh.uv -e` |
-| pre-commit | `pre-commit --version` | `pre-commit 4.x` | `uv tool install pre-commit` |
+| pre-commit | `pre-commit --version` | `pre-commit 4.x` | `uv tool install --force --python 3.13 pre-commit` |
 | Docker Desktop | `docker info` | a long list, no error | download Docker Desktop, start it, wait until it says *running* |
 | GitHub CLI | `gh auth status` | `Logged in to github.com account <your login>` | `winget install --id GitHub.cli -e`, then `gh auth login` |
 | Claude Code | the Claude desktop app with the **Code** tab | — | install the Claude desktop app |
@@ -215,7 +215,13 @@ docker compose --profile dev down
 | What you see | What to do |
 |---|---|
 | `Missing tools: …` when creating the project | Run `node scripts/check-tools.mjs --install` (Part A), reopen PowerShell, run the command again. |
-| `Target 'C:\Projects\todo-list' exists and is not empty` | You already made it once. Use another name (`--name "Todo List 2"`) or remove the old folder. |
+| `… is already a kit project: nothing is scaffolded again` | You already made it once; running the command again only repairs what was left open (owner, plugin source, Git hooks). For a second project use another name (`--name "Todo List 2"`). |
+| `No owner known … ghcr.io/OWNER/…` | You were not logged in to GitHub. Run the same command again with `--owner <your account or organisation>`: the owner of the project's repository, because the release workflow pushes images to `ghcr.io/<repository owner>/`. |
+| pre-commit fails to install with a C compiler or `Microsoft C++ Build Tools` error | uv picked a brand-new Python without ready-made packages. Run `uv tool install --force --python 3.13 pre-commit`. |
+| `Access denied` (`Toegang geweigerd`) when starting `pre-commit.exe` | Antivirus or company policy blocks the file in `~/.local/bin`. Ask IT to allow it; until then the hooks do not run locally (CI still checks everything). |
+| Plugins are missing in a new project (the VS Code extension showed no prompt to install them) | Run the create command again (it repairs the existing project and installs the plugins with the `claude` CLI, also the one inside the VS Code extension), then reload the window (*Developer: Reload Window*). |
+| A plugin is reported as `skip … you already have …` | You already have it from another source (for example superpowers through claude.ai); it is switched off for this project in `.claude/settings.local.json` so skills do not appear twice. Remove that line to use the project's pinned version instead. |
+| `Docker (running)` is missing, or containers do not start | Start Docker Desktop and wait until it says *running*; then run the step again. |
 | A container is not `Healthy` | Is Docker Desktop running? Then: `docker compose --profile dev logs <name>` and send the last lines to Claude. |
 | The page does not open | Check the port in `.env` (`WEB_DEV_PORT`); the first start can take a few minutes while packages install. |
 | The `/sdlc` commands do not appear | In Claude Code type `/plugin` and check that `sdlc@claude-sdlc-kit` is installed and enabled. If not: `/plugin marketplace add mdenhartog/claude-sdlc-kit`, then `/plugin install sdlc@claude-sdlc-kit`, and restart the session. |
