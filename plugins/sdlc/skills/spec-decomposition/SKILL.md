@@ -26,24 +26,62 @@ description: >
 3. Determine dependencies; units without shared files and without needing each other's result get `parallel: yes`.
 4. Mark per unit which guardrails apply.
 5. Let `qa-strategist` challenge testability and criteria coverage.
-6. Write the result to `docs/plans/<feature>.md` in the format below and hand it to `superpowers:writing-plans`.
+6. Write the result as a plan folder `docs/plans/<feature>/` (an `index.md` plus one file per unit, formats below) and hand it to `superpowers:writing-plans`. Write the unit files first, then the index from them.
 
-## Format of the plan file
-`docs/plans/<feature>.md` starts with front matter, which the build status (`docs/STATUS.md`, skill `status`) reads:
+## Why a folder
+A builder, reviewer or tester needs one unit, not the whole plan. With one file per unit an agent reads about one unit (a few hundred tokens) plus, when it needs the dependencies, the small index, instead of every unit of the feature. **Never read other units' files** unless the index says they are a dependency of yours.
 
-```markdown
+```text
+docs/plans/<feature>/
+  index.md              what, in which order, what can run in parallel
+  U-<feature>-01.md     one unit: contract, files, guardrails, criteria
+  U-<feature>-02.md
+```
+
+## Format of `index.md`
+Front matter that the build status (`docs/STATUS.md`, skill `status`) reads. No `title:` in it: the H1 is the title (markdownlint counts a front matter title as a second H1).
+
+````markdown
 ---
 intent: INT-003
 feature: pdf-export
-title: PDF export
+spec: docs/specs/pdf-export.md
 ---
-```
+
+# PDF export
+
+## Units
+
+| Unit | Name | Layer | Depends on | Parallel | Wave |
+|---|---|---|---|---|---|
+| [U-pdf-export-01](U-pdf-export-01.md) | Invoice template | backend | — | yes | 1 |
+| [U-pdf-export-02](U-pdf-export-02.md) | Renderer | backend | U-pdf-export-01 | no | 2 |
+
+## Build order
+
+1. Wave 1 — in parallel: U-pdf-export-01
+2. Wave 2 (after wave 1) — one at a time: U-pdf-export-02
+
+## Placement
+
+The placement table of the design (skill `architecture`).
+````
+
+A wave is a set of units whose dependencies are all in earlier waves; the units of one wave with `Parallel: yes` run at the same time, each in its own worktree. The table repeats `Layer`, `Depends on` and `Parallel` of the unit files: the unit file is the source, so change it there and in the table together.
 
 Unit ids are `U-<feature>-<nn>`; the branch for a unit is `feat/<INT-nnn>/<feature>/<nn>` (see `git-workflow`).
 
-## Format per unit
-```markdown
-### U-<feature>-<nn>: <name>
+## Format of a unit file
+`docs/plans/<feature>/U-<feature>-<nn>.md`:
+
+````markdown
+---
+intent: INT-003
+feature: pdf-export
+---
+
+# U-pdf-export-01: <name>
+
 - Component: <id from docs/architecture/model.json>
 - Layer: backend | web | mobile | infra
 - Contract: <signature / endpoint / props>
@@ -53,7 +91,12 @@ Unit ids are `U-<feature>-<nn>`; the branch for a unit is `feat/<INT-nnn>/<featu
 - Guardrails: guardrail-fastapi, guardrail-pytest, …
 - Criteria:
   1. Given … When … Then …   (type: happy | error | edge | security | a11y)
-```
+````
+
+A unit file is self-contained for the builder: nothing it needs may live only in the index.
+
+## Older plans
+A plan in one file (`docs/plans/<feature>.md`, a `### U-…` section per unit) is still read by the status page. `/sdlc:upgrade` splits such plans into the folder layout above; do the same by hand when a unit of an old plan is built.
 
 ## Signals that a unit is too big
 More than 10 criteria · more than ~5 files · files in more than one component · "and" in the name · several reasons to change · more than 2 hours while building. ⇒ Split again, update the plan.

@@ -63,7 +63,7 @@ For each new responsibility consider, in this order, and choose the first that f
 
 A placement outside the guide, a new component, a new dependency between components, a change of data ownership or a change that weakens a quality attribute ⇒ `decision-gate` and an ADR, then the model, the overview and the diagram are updated in the same phase. Never during building. The `architect` proposes the placement; the main session writes the table, the model change and the overview.
 
-The placement table in the design (`docs/plans/<feature>.md` or the design section the flow uses):
+The placement table in the design (`## Placement` in `docs/plans/<feature>/index.md` or the design section the flow uses):
 
 ```markdown
 | Responsibility | Component | Why here | Alternatives rejected | ADR |

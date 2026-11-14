@@ -12,11 +12,11 @@ description: >
 
 ## Model: trunk-based
 - `main` is always releasable and protected. No direct commits (a hook blocks them).
-- Short-lived branches: `feat/<INT-nnn>/<feature>/<nn>` (unit `U-<feature>-<nn>` of `docs/plans/<feature>.md`), `fix/<INT-nnn>/<feature>/<nn>`, `chore/…`, `docs/…`; they live ≤ 1–2 days. The name is what `docs/STATUS.md` (skill `status`) uses to show which unit is being built; a feature branch for a whole feature without units does not appear there.
+- Short-lived branches: `feat/<INT-nnn>/<feature>/<nn>` (unit `U-<feature>-<nn>`, file `docs/plans/<feature>/U-<feature>-<nn>.md`), `fix/<INT-nnn>/<feature>/<nn>`, `chore/…`, `docs/…`; they live ≤ 1–2 days. The name is what `docs/STATUS.md` (skill `status`) uses to show which unit is being built; a feature branch for a whole feature without units does not appear there.
 
 ## Working in parallel
 - **One worktree per feature/unit** via `superpowers:using-git-worktrees` (folder `.worktrees/<branch>`, listed in `.gitignore`). A unit with a worktree is "in progress" on `docs/STATUS.md`; remove the worktree after the merge.
-- Only units with `parallel: yes` in the plan (no shared files, no dependency) run at the same time, each in its own worktree with its own subagent (`superpowers:dispatching-parallel-agents`).
+- Only units with `Parallel: yes` (no shared files, no dependency) run at the same time, each in its own worktree with its own subagent (`superpowers:dispatching-parallel-agents`).
 - Shared contracts (OpenAPI, protobuf, tokens, `packages/*`) are merged first in a small PR of their own; the units that depend on them come after.
 - Rebase on `main` before the PR; never merge commits in feature branches.
 

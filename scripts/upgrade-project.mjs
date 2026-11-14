@@ -43,10 +43,11 @@ try {
     console.log(`  ${sign[f.kind]} ${f.path}${f.kind === "keep" ? `   (changed locally; the kit version goes to .sdlc/upgrade/${version}/${f.path})` : ""}`);
   }
   for (const m of plan.merges) console.log(`  ~ merge   ${m.path}: ${m.summary}`);
+  for (const sp of plan.splits) console.log(`  > split    ${sp.from} -> ${sp.folder}/ (index.md + ${sp.units} unit file(s))`);
   for (const note of plan.notes) console.log(yellow(`  ? ${note}`));
   const current = plan.files.filter((f) => f.kind === "current").length;
   if (current) console.log(`  ${current} managed file(s) already current`);
-  const changes = plan.files.filter((f) => f.kind !== "current").length + plan.merges.length;
+  const changes = plan.files.filter((x) => x.kind !== "current").length + plan.merges.length + plan.splits.length;
   if (changes === 0) console.log(green("Nothing to do: the project is current."));
 
   if (!opts.apply) {
@@ -63,7 +64,7 @@ try {
   }
 
   const result = applyPlan(plan, { kitRoot, project });
-  console.log(green(`Added ${result.added.length}, replaced ${result.updated.length}, merged ${result.merged.length}, kept ${result.kept.length} local change(s).`));
+  console.log(green(`Added ${result.added.length}, replaced ${result.updated.length}, merged ${result.merged.length}, kept ${result.kept.length} local change(s), split ${result.split.length} plan(s) into unit files.`));
 
   // An older project has no architecture model yet: draft one from its folders (enforce "warn" until the baseline is approved).
   const architecture = join(project, "scripts", "architecture.mjs");

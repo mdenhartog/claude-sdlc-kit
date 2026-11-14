@@ -163,7 +163,7 @@ Directly after the answers are recorded, write the workflow **this** application
 |---|---|---|---|---|
 | Brainstorm outcome | `docs/specs/<f>.md` draft | doc draft | — | Idea with problem, impact, evidence |
 | Approved spec | `docs/specs/<f>.md` | doc + repo copy | Epic + description, repo copy | Idea → "promote" to Software epic |
-| Units (phase 4) | `docs/plans/<f>.md` | repo | Story per unit, criteria as checklist, repo plan | — |
+| Units (phase 4) | `docs/plans/<f>/` | repo | Story per unit, criteria as checklist, repo plan | — |
 | Progress | PR / commits | — | transitions + PR links | delivery status from epic |
 | ADRs, threat model, validation | always in the repo (`docs/`, `validation/`) | linked | linked | linked |
 The repo always keeps the authoritative, traceable copy (ADRs, URS, scenarios); external tools carry the collaboration view. Use the Atlassian / Claude Docs connectors when this session has them; if a write tool is missing, prepare the content and ask the user to create it (never fake a link).
