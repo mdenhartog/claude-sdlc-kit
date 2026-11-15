@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "SDLC kit for Claude Code: spec-to-unit TDD, secure by design, adversarial agent reviews, guardrails per language, app memory, Docker/Kubernetes release and Git workflow.",
-    "version": "0.6.0"
+    "version": "0.6.1"
   },
   "plugins": [
     {
       "name": "sdlc",
       "source": "./plugins/sdlc",
       "description": "Skills, agents, commands and hooks for the kit's SDLC.",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "category": "development"
     }
   ]
