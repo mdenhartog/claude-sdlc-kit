@@ -1,6 +1,7 @@
 // TDD guard: blocks edits to production source files when the working tree has no
 // changed or new test file yet, so a failing test has to exist before implementation.
 // Disable per project with `.sdlc/tdd-guard-off` (document the reason in an ADR).
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { block, git, isDisabled, isKitProject, readEvent, repoRoot, toPosix } from "./lib.mjs";
 
@@ -12,7 +13,12 @@ const event = readEvent();
 const filePath = event.tool_input?.file_path;
 if (!filePath) process.exit(0);
 
-const root = repoRoot(event.cwd || path.dirname(filePath));
+// Judge the checkout that holds the edited file (a worktree has its own working tree),
+// not the directory the session was started in.
+const absFile = path.resolve(event.cwd || process.cwd(), filePath);
+let dir = path.dirname(absFile);
+while (!existsSync(dir) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+const root = repoRoot(dir) || repoRoot(event.cwd || dir);
 if (!isKitProject(root) || isDisabled(root, "tdd-guard")) process.exit(0);
 
 const rel = toPosix(path.relative(root, path.resolve(filePath)));
@@ -24,6 +30,13 @@ const changed = (git(["status", "--porcelain", "--untracked-files=all"], root) |
   .filter(Boolean);
 
 if (changed.some((p) => TEST.test(toPosix(p)))) process.exit(0);
+
+// A test committed earlier on this branch (the red `test:` commit) counts as well.
+const base = ["origin/main", "main", "origin/master", "master"].find((b) => git(["rev-parse", "--verify", "-q", b], root));
+if (base) {
+  const committed = (git(["diff", "--name-only", `${base}...HEAD`], root) || "").split("\n").filter(Boolean);
+  if (committed.some((p) => TEST.test(toPosix(p)))) process.exit(0);
+}
 
 block(`TDD-guard (sdlc-kit): you are changing production code (${rel}) but there is no changed or new test in the working tree yet.
 First write the failing test for the acceptance criterion (guardrail-pytest / guardrail-vitest-rtl), run it and show that it fails; then implement.
