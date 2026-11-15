@@ -4,12 +4,14 @@
 //     .sdlc/kit-files.json, else the file in the scaffold commit); a changed file is kept and the kit version
 //     is written to .sdlc/upgrade/<version>/<path> to merge by hand;
 //   - .gitignore, package.json scripts, .claude/settings.json and CLAUDE.md are merged, never replaced;
-//   - .sdlc/project.json gets the new kitVersion.
+//   - .sdlc/project.json gets the new kitVersion;
+//   - a plan in one file (docs/plans/<feature>.md) is split into a folder docs/plans/<feature>/ with index.md and one file per unit.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { kitRepoOf } from "./kit.mjs";
+import { splitPlan } from "./plan-split.mjs";
 
 const norm = (text) => String(text).replace(/\r\n/g, "\n");
 const sha = (text) => createHash("sha256").update(norm(text)).digest("hex");
@@ -164,6 +166,23 @@ function projectJson(project, version) {
   return { path: ".sdlc/project.json", before, after: `${JSON.stringify({ ...data, kitVersion: version }, null, 2)}\n`, summary: `kitVersion ${data.kitVersion ?? "unknown"} → ${version}` };
 }
 
+/** Plans in the older layout (one file per feature) that become a folder with an index and a file per unit. */
+function planSplits(project) {
+  const dir = join(project, "docs", "plans");
+  if (!existsSync(dir)) return [];
+  const splits = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isFile() || !/.md$/.test(entry.name) || /^readme.md$/i.test(entry.name)) continue;
+    const name = entry.name.replace(/.md$/, "");
+    const split = splitPlan(readText(join(dir, entry.name)), name, { specExists: existsSync(join(project, "docs", "specs", `${name}.md`)) });
+    if (!split) continue;
+    const folder = `docs/plans/${split.feature}`;
+    if (existsSync(join(project, folder))) continue; // never overwrite a folder that is already there
+    splits.push({ from: `docs/plans/${entry.name}`, folder, units: split.units, files: split.files.map((x) => ({ path: `${folder}/${x.path}`, text: x.text })) });
+  }
+  return splits;
+}
+
 export function makePlan({ kitRoot, project }) {
   const version = kitVersionOf(kitRoot);
   const manifest = loadManifest(kitRoot);
@@ -180,7 +199,7 @@ export function makePlan({ kitRoot, project }) {
   }
   const claude = mergeClaudeMd(project);
   const merges = [mergeGitignore(kitRoot, project, version), mergePackageScripts(kitRoot, project), mergeSettings(kitRoot, project), claude.merge, projectJson(project, version)].filter(Boolean);
-  return { version, from: JSON.parse(readText(join(project, ".sdlc", "project.json"))).kitVersion ?? "unknown", files, merges, notes: claude.notes };
+  return { version, from: JSON.parse(readText(join(project, ".sdlc", "project.json"))).kitVersion ?? "unknown", files, merges, splits: planSplits(project), notes: claude.notes };
 }
 
 function writeEnsured(file, text) {
@@ -189,7 +208,7 @@ function writeEnsured(file, text) {
 }
 
 export function applyPlan(plan, { project }) {
-  const result = { added: [], updated: [], kept: [], merged: [] };
+  const result = { added: [], updated: [], kept: [], merged: [], split: [] };
   const recorded = readRecorded(project);
   for (const f of plan.files) {
     if (f.kind === "add" || f.kind === "update") {
@@ -202,6 +221,11 @@ export function applyPlan(plan, { project }) {
     if (f.kind !== "keep") recorded.files[f.path] = sha(readText(f.source));
   }
   for (const m of plan.merges) { writeEnsured(join(project, m.path), m.after); result.merged.push(m.path); }
+  for (const sp of plan.splits ?? []) {
+    for (const file of sp.files) writeEnsured(join(project, file.path), file.text);
+    rmSync(join(project, sp.from));
+    result.split.push(sp.from);
+  }
   writeEnsured(recordedFile(project), `${JSON.stringify({ kitVersion: plan.version, files: Object.fromEntries(Object.entries(recorded.files).sort()) }, null, 2)}\n`);
   return result;
 }

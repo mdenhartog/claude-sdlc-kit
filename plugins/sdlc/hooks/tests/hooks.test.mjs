@@ -50,6 +50,44 @@ test("tdd-guard allows editing tests, docs and config", () => {
   }
 });
 
+test("tdd-guard judges the worktree of the edited file, not the session directory", () => {
+  const { dir, g } = kitRepo();
+  const wt = path.join(dir, ".worktrees", "unit");
+  g("worktree", "add", "-q", "-b", "feat/u", wt);
+  mkdirSync(path.join(wt, "tests"), { recursive: true });
+  writeFileSync(path.join(wt, "tests", "test_service.py"), "def test_x():\n    assert False\n");
+  // session cwd is the primary checkout (clean); the file lives in the worktree that has a new test
+  const ok = run("tdd-guard.mjs", { cwd: dir, tool_input: { file_path: path.join(wt, "app", "service.py") } });
+  assert.equal(ok.code, 0);
+  // a worktree without a test is still blocked, even when the primary checkout has one
+  writeFileSync(path.join(dir, "tests", "test_other.py"), "def test_y():\n    assert False\n");
+  const wt2 = path.join(dir, ".worktrees", "unit2");
+  g("worktree", "add", "-q", "-b", "feat/u2", wt2);
+  rmSync(path.join(wt2, "tests", "test_other.py"), { force: true });
+  const blocked = run("tdd-guard.mjs", { cwd: dir, tool_input: { file_path: path.join(wt2, "app", "service.py") } });
+  assert.equal(blocked.code, 2);
+});
+
+test("tdd-guard counts a test committed earlier on the branch (red commit before green)", () => {
+  const { dir, g } = kitRepo();
+  g("switch", "-qc", "feat/x");
+  writeFileSync(path.join(dir, "tests", "test_service.py"), "def test_x():\n    assert False\n");
+  g("add", "-A");
+  g("-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-qm", "test: red");
+  const r = run("tdd-guard.mjs", { cwd: dir, tool_input: { file_path: path.join(dir, "app", "service.py") } });
+  assert.equal(r.code, 0);
+});
+
+test("tdd-guard does not count tests that are already on the default branch", () => {
+  const { dir, g } = kitRepo();
+  writeFileSync(path.join(dir, "tests", "test_old.py"), "def test_x():\n    assert True\n");
+  g("add", "-A");
+  g("-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-qm", "test: old");
+  g("switch", "-qc", "feat/y");
+  const r = run("tdd-guard.mjs", { cwd: dir, tool_input: { file_path: path.join(dir, "app", "service.py") } });
+  assert.equal(r.code, 2);
+});
+
 test("tdd-guard is silent outside kit projects and when disabled", () => {
   const outside = mkdtempSync(path.join(tmpdir(), "plain-"));
   assert.equal(run("tdd-guard.mjs", { cwd: outside, tool_input: { file_path: path.join(outside, "a.py") } }).code, 0);

@@ -25,8 +25,8 @@ The TDD stage comes from the commit subjects on the branch: `test:` is red, `fea
 
 ## Conventions the page depends on
 
-- Branch `feat|fix/<INT-nnn>/<feature>/<nn>` is unit `U-<feature>-<nn>` of `docs/plans/<feature>.md` (see `git-workflow`).
-- The plan starts with front matter `intent: INT-nnn`, `feature: <feature>` and `title:` (see `spec-decomposition`).
+- Branch `feat|fix/<INT-nnn>/<feature>/<nn>` is unit `U-<feature>-<nn>` of the plan `docs/plans/<feature>/` (file `U-<feature>-<nn>.md`; see `git-workflow`). A plan in one file `docs/plans/<feature>.md` is still read.
+- `docs/plans/<feature>/index.md` has front matter `intent: INT-nnn` and `feature: <feature>`; the title is its H1 (see `spec-decomposition`). Each unit file starts with `# U-<feature>-<nn>: <name>` and lists `Layer`, `Depends on` and `Parallel`.
 - Every commit has the trailers `Refs: INT-nnn` and `Unit: U-<feature>-<nn>`, and the squash-merge message keeps them.
 
 ## When it refreshes

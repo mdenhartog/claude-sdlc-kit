@@ -138,7 +138,7 @@ Each step below says what happens, what it leaves behind in the repository, the 
 #### Phase 4 · Units: cut the work into small pieces
 
 - **What happens:** `spec-decomposition` splits the feature into units with one responsibility each. The `qa-strategist` checks that every unit can be tested.
-- **You get:** `docs/plans/<feature>.md` with units, a test list per unit, the files involved, dependencies and which units can run in parallel.
+- **You get:** a folder `docs/plans/<feature>/` with an `index.md` (order, dependencies, which units can run in parallel) and one file per unit with its test list and files, so a builder reads only its own unit.
 - **Gate:** every unit has one responsibility, a test list, files and dependencies.
 - **You:** nothing, Claude works on its own from here until the pull request.
 

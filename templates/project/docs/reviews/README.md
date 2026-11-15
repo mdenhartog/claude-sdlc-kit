@@ -6,7 +6,7 @@ One file per feature, `<feature>.md`, written in phases 6–9: the durable recor
 ---
 intent: INT-nnn
 spec: docs/specs/<feature>.md
-plan: docs/plans/<feature>.md
+plan: docs/plans/<feature>/index.md
 pr: <url>
 release: <version / image digest>
 ---

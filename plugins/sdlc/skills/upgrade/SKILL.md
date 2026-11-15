@@ -5,7 +5,7 @@ argument-hint: "[path of the kit folder; empty = ask]"
 ---
 Upgrade this project to the newest kit: $ARGUMENTS
 
-The tool is `scripts/upgrade-project.mjs` in the **kit** folder (a clone of claude-sdlc-kit), not in the project. It is a dry run unless `--apply` is given, never touches project code, docs or specs, and never overwrites a file the project changed.
+The tool is `scripts/upgrade-project.mjs` in the **kit** folder (a clone of claude-sdlc-kit), not in the project. It is a dry run unless `--apply` is given, never touches project code, docs or specs, and never overwrites a file the project changed. The one exception to "never touches docs" is the plans: a plan in one file (`docs/plans/<feature>.md`) is split into the folder `docs/plans/<feature>/` with `index.md` and one file per unit (`>  split` in the dry run), so builders read only their own unit. A feature that already has a folder is left alone.
 
 1. Find the kit folder: the argument, else ask. Bring it up to date with `git -C <kit> pull`. Read `.sdlc/project.json` in the project for its `kitVersion`.
 2. Dry run: `node <kit>/scripts/upgrade-project.mjs --project .`. Explain the result in plain words: files added (`+`), replaced because the project never changed them (`~`), merged (`.gitignore`, `package.json` scripts, `.claude/settings.json`, `CLAUDE.md`) and kept because the project changed them (`!`).
