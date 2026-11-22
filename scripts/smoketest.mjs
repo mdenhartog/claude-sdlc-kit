@@ -126,6 +126,12 @@ check("integrate and ci-changes: status and path scoping work in a generated pro
   if (!/no run yet/.test(status.stdout ?? status)) throw new Error("unexpected integrate status");
   sh("node", ["scripts/ci-changes.mjs", "--files", "README.md"], project);
 });
+check("feature and ci-triage: one CI run per feature, repair rounds per unit (scripts load in a generated project)", () => {
+  const usage = run("node", ["scripts/feature.mjs"], { cwd: project, capture: true, allowFail: true });
+  if (usage.status !== 2) throw new Error(`feature.mjs without arguments should print its usage (exit 2), got ${usage.status}`);
+  const triaged = sh("node", ["scripts/ci-triage.mjs", "--job", "docs", "--log", "README.md", "--head", "HEAD", "--json"], project);
+  if (!/"rounds"/.test(triaged.stdout ?? triaged)) throw new Error("unexpected ci-triage output");
+});
 
 // 5. containers + e2e
 const webPort = readFileSync(join(project, ".env"), "utf8").match(/^WEB_PORT=(\d+)/m)[1];

@@ -25,13 +25,15 @@ if (project.integration !== false && existsSync(integrate)) {
   try { state = JSON.parse(readFileSync(stateFile, "utf8")); } catch { state = {}; }
   if (state.last && state.last.ok === false && !state.last.reported) {
     const lines = (state.last.failures ?? []).map((f) => `$ ${f.name}\n${String(f.tail ?? "").slice(-1200)}`);
-    failures.push(`integration run on ${String(state.last.ref).slice(0, 7)} failed (the full suite on the merged state of main):\n${lines.join("\n\n")}`);
+    failures.push(`integration run on ${String(state.last.ref).slice(0, 7)} failed (the full suite on the newest landed state of main or a feature branch):\n${lines.join("\n\n")}`);
     const tmp = `${stateFile}.${process.pid}.tmp`;
     writeFileSync(tmp, `${JSON.stringify({ ...state, last: { ...state.last, reported: true } }, null, 2)}\n`);
     renameSync(tmp, stateFile);
   }
+  // Requests are kept per branch (scripts/integrate.mjs), so asking for main never pushes out a feature branch run.
   const main = (git(["rev-parse", "--verify", "-q", "main"], root) || "").trim();
-  if (main && main !== state.last?.ref && main !== state.requested?.sha) {
+  const known = [state.tested?.main, state.pending?.main?.sha, state.last?.ref, state.requested?.branch ? null : state.requested?.sha];
+  if (main && !known.includes(main)) {
     try { execFileSync(process.execPath, [integrate, "request", "--ref", "main"], { cwd: root, stdio: "ignore", timeout: 15_000 }); } catch { /* the run is optional */ }
   }
 }

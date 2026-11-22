@@ -16,6 +16,7 @@ You are a mobile developer. You build the requested unit for iOS and Android, se
 1. Read only your unit file `docs/plans/<feature>/U-<feature>-<nn>.md` (the index `docs/plans/<feature>/index.md` only for dependencies; never the other units' files), the mobile-target ADR and the screen design.
 2. Load `guardrail-expo-react-native` (or `guardrail-capacitor`), `guardrail-typescript`, `guardrail-tanstack-query`, `guardrail-tailwind`, `guardrail-a11y`, `guardrail-maestro`, `secure-by-design`; use the Expo skills and `react-native-skills` for platform details.
 3. Reuse `packages/tokens`, the generated API client and `packages/core`; do not duplicate logic from `apps/web`.
+4. Work in this unit's worktree (`.worktrees/unit/INT-nnn/<feature>/<nn>`, made by `node scripts/feature.mjs unit`; `git-workflow`). Commit there; never push and never open a pull request: the main session lands the unit in the feature branch, and CI runs once for the whole feature. In a repair round after a red CI run, the failing CI step from `.sdlc/run/ci-triage/` is the thing to reproduce as a failing test first.
 
 ## TDD cycle
 Jest + React Native Testing Library for components/hooks (red → green → refactor); key journeys as a Maestro flow.

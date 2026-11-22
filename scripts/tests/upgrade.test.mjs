@@ -154,3 +154,18 @@ test("a new project records its kit files so the first upgrade can tell local ch
   assert.deepEqual(relative(dir, dir), "");
   assert.equal(lib.makePlan({ kitRoot: kit, project: dir }).files.filter((f) => f.kind === "keep" || f.kind === "update").length, 0);
 });
+
+test("CLAUDE.md of kit 0.5/0.6 (a branch per unit) moves to one feature branch and pull request per feature", () => {
+  const old = "5. Never commit on `main`; one worktree per unit (`git-workflow`). Branch `feat/INT-nnn/<feature>/<nn>`; every commit has `Refs: INT-nnn` and `Unit: U-<feature>-<nn>` trailers, so `docs/STATUS.md` shows what is being built.";
+  const dir = oldProject({ edit: (d) => { write(d, "CLAUDE.md", `# Demo\n\n## Hard rules\n\n${old}\n\n## Commands\n\n- What is being built now (intent → feature → unit): \`/sdlc:status\`\n`); git(d, "commit", "-qam", "docs: rule 5 of kit 0.6"); } });
+  const plan = lib.makePlan({ kitRoot: kit, project: dir });
+  assert.deepEqual(plan.notes, []);
+  lib.applyPlan(plan, { kitRoot: kit, project: dir });
+  const text = read(dir, "CLAUDE.md");
+  assert.ok(!text.includes("Branch `feat/INT-nnn/<feature>/<nn>`"));
+  assert.match(text, /node scripts\/feature\.mjs start <feature>/);
+  assert.match(text, /branch `unit\/INT-nnn\/<feature>\/<nn>`/);
+  const template = read(kit, "templates/project/CLAUDE.md");
+  const rule5 = text.split("\n").find((l) => l.startsWith("5. "));
+  assert.ok(template.includes(rule5), "the migrated rule is the template's rule");
+});

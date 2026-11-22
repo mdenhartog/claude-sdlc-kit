@@ -88,6 +88,20 @@ test("tdd-guard does not count tests that are already on the default branch", ()
   assert.equal(r.code, 2);
 });
 
+test("tdd-guard judges a unit branch against its feature branch, not main", () => {
+  const { dir, g } = kitRepo();
+  const commit = (msg) => { g("add", "-A"); g("-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-qm", msg); };
+  g("switch", "-qc", "feat/INT-001/orders");
+  writeFileSync(path.join(dir, "tests", "test_landed.py"), "def test_x():\n    assert True\n");
+  commit("test: an earlier unit that already landed");
+  g("switch", "-qc", "unit/INT-001/orders/02");
+  const file = { cwd: dir, tool_input: { file_path: path.join(dir, "app", "service.py") } };
+  assert.equal(run("tdd-guard.mjs", file).code, 2, "the landed unit's test does not count for this unit");
+  writeFileSync(path.join(dir, "tests", "test_new.py"), "def test_y():\n    assert False\n");
+  commit("test: red for this unit");
+  assert.equal(run("tdd-guard.mjs", file).code, 0, "this unit's own red commit counts");
+});
+
 test("tdd-guard is silent outside kit projects and when disabled", () => {
   const outside = mkdtempSync(path.join(tmpdir(), "plain-"));
   assert.equal(run("tdd-guard.mjs", { cwd: outside, tool_input: { file_path: path.join(outside, "a.py") } }).code, 0);
@@ -155,6 +169,8 @@ test("status-refresh writes docs/STATUS.md after a git worktree command and stay
   mkdirSync(path.join(dir, "docs", "plans"), { recursive: true });
   const kit = path.join(SCRIPTS, "..", "..", "..", "..");
   writeFileSync(path.join(dir, "scripts", "status.mjs"), readFileSync(path.join(kit, "templates", "project", "scripts", "status.mjs")));
+  mkdirSync(path.join(dir, "scripts", "lib"));
+  writeFileSync(path.join(dir, "scripts", "lib", "branches.mjs"), readFileSync(path.join(kit, "templates", "project", "scripts", "lib", "branches.mjs")));
   writeFileSync(path.join(dir, "docs", "plans", "a.md"), "---\nintent: INT-001\nfeature: a\n---\n### U-a-01: One\n- Depends on: —\n");
   const ignored = run("status-refresh.mjs", { cwd: dir, tool_name: "Bash", tool_input: { command: "ls -la" } });
   assert.equal(ignored.code, 0);

@@ -82,12 +82,20 @@ function readRecorded(project) {
 }
 
 // CLAUDE.md is the project's own file: only exact, known sentences are replaced; anything else becomes a manual note.
+const RULE_5 = "5. Never commit on `main`. One feature branch and one pull request per feature (`node scripts/feature.mjs start <feature>`); each unit in its own local worktree (`feature.mjs unit U-<feature>-<nn>`, branch `unit/INT-nnn/<feature>/<nn>`) that lands in the feature branch (`feature.mjs land`): no pull request, push or CI per unit; a red CI run becomes repair rounds per unit (`node scripts/ci-triage.mjs`) pushed together (`git-workflow`). Every commit has `Refs: INT-nnn` and `Unit: U-<feature>-<nn>` trailers, so `docs/STATUS.md` shows what is being built.";
 export const CLAUDE_MD_MIGRATIONS = [
   {
     id: "status-branch-rule",
     find: "5. Never commit on `main`; one worktree per unit (`git-workflow`).",
-    replace: "5. Never commit on `main`; one worktree per unit (`git-workflow`). Branch `feat/INT-nnn/<feature>/<nn>`; every commit has `Refs: INT-nnn` and `Unit: U-<feature>-<nn>` trailers, so `docs/STATUS.md` shows what is being built.",
+    replace: RULE_5,
     done: "`Unit: U-<feature>-<nn>`",
+  },
+  {
+    // kit 0.5 and 0.6: a branch (and a pull request, so a CI run) per unit
+    id: "feature-branch-rule",
+    find: "5. Never commit on `main`; one worktree per unit (`git-workflow`). Branch `feat/INT-nnn/<feature>/<nn>`; every commit has `Refs: INT-nnn` and `Unit: U-<feature>-<nn>` trailers, so `docs/STATUS.md` shows what is being built.",
+    replace: RULE_5,
+    done: "scripts/feature.mjs",
   },
   {
     id: "status-command",
@@ -183,6 +191,23 @@ function planSplits(project) {
   return splits;
 }
 
+/**
+ * Features in progress with unit branches of kit ≤ 0.6 (feat|fix/<INT-nnn>/<feature>/<nn>: a pull request and a
+ * CI run per unit). The upgrade does not touch branches; restarting the build moves them (feature.mjs start).
+ */
+export function legacyUnitNotes(project) {
+  const refs = (git(project, ["for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes/origin"]) ?? "").split("\n").filter(Boolean);
+  const done = new Set([...(git(project, ["log", "--format=%B"]) ?? "").matchAll(/^Unit:\s*(U-[a-z0-9-]+-\d+)\s*$/gm)].map((m) => m[1]));
+  const byFeature = new Map();
+  for (const ref of refs) {
+    const m = /^(?:origin\/)?(?:feat|fix)\/(INT-\d+)\/([a-z0-9][a-z0-9-]*)\/(\d+)$/.exec(ref);
+    if (!m || done.has(`U-${m[2]}-${m[3]}`)) continue;
+    if (!byFeature.has(m[2])) byFeature.set(m[2], new Set());
+    byFeature.get(m[2]).add(ref.replace(/^origin\//, ""));
+  }
+  return [...byFeature].map(([feature, names]) => `feature ${feature} is being built with a branch per unit (${[...names].sort().join(", ")}). After the upgrade restart its build with /sdlc:feature ${feature}: \`node scripts/feature.mjs start ${feature}\` moves these to unit/… branches that land in one feature branch (one pull request, one CI run); the old per-unit pull requests are closed only after you agree (--close-old-prs).`);
+}
+
 export function makePlan({ kitRoot, project }) {
   const version = kitVersionOf(kitRoot);
   const manifest = loadManifest(kitRoot);
@@ -199,7 +224,7 @@ export function makePlan({ kitRoot, project }) {
   }
   const claude = mergeClaudeMd(project);
   const merges = [mergeGitignore(kitRoot, project, version), mergePackageScripts(kitRoot, project), mergeSettings(kitRoot, project), claude.merge, projectJson(project, version)].filter(Boolean);
-  return { version, from: JSON.parse(readText(join(project, ".sdlc", "project.json"))).kitVersion ?? "unknown", files, merges, splits: planSplits(project), notes: claude.notes };
+  return { version, from: JSON.parse(readText(join(project, ".sdlc", "project.json"))).kitVersion ?? "unknown", files, merges, splits: planSplits(project), notes: [...claude.notes, ...legacyUnitNotes(project)] };
 }
 
 function writeEnsured(file, text) {

@@ -5,7 +5,7 @@ argument-hint: "[intent id or feature name; empty = everything]"
 ---
 Run the build status for: $ARGUMENTS
 
-The page is derived from the repository and is never typed by hand: `docs/intent`, `docs/plans`, git worktrees and branches, the TDD commits on each branch, `Unit:` trailers on `main` and pull requests.
+The page is derived from the repository and is never typed by hand: `docs/intent`, `docs/plans`, git worktrees and branches, the TDD commits on each branch, `Unit:` trailers on `main` and on feature branches, and pull requests.
 
 1. Run `node scripts/status.mjs` (it writes `docs/STATUS.md` in the main worktree and prints a one-line summary). Without the script, say the project predates the status page and offer to copy it from the kit.
 2. Read `docs/STATUS.md` and answer from it: what is **building now** (unit, stage, worktree), what **waits for the user** (open pull requests), then the split per intent and feature. Filter on the argument when one is given.
@@ -17,17 +17,19 @@ The page is derived from the repository and is never typed by hand: `docs/intent
 |---|---|
 | todo | in the plan, dependencies done, no branch yet |
 | waiting | a dependency (`Depends on:`) is not done |
-| in progress | a branch `feat/INT-nnn/<feature>/<nn>` exists, usually with a worktree in `.worktrees/` |
-| in review | its pull request is open and not a draft |
-| done | its pull request is merged, or `Unit: U-<feature>-<nn>` is on `main` |
+| in progress | a branch `unit/INT-nnn/<feature>/<nn>` exists, usually with a worktree in `.worktrees/` |
+| in review | (older unit branches only) its own pull request is open and not a draft |
+| done | `Unit: U-<feature>-<nn>` is on `main` or on the feature branch it landed in (`feature.mjs land`), or its pull request is merged |
+
+The feature's own pull request (feature branch → `main`, not a draft) is listed under "Waiting for you" as "all units".
 
 The TDD stage comes from the commit subjects on the branch: `test:` is red, `feat:` or `fix:` is green, `refactor:` is refactor, and a new `test:` starts the next cycle.
 
 ## Conventions the page depends on
 
-- Branch `feat|fix/<INT-nnn>/<feature>/<nn>` is unit `U-<feature>-<nn>` of the plan `docs/plans/<feature>/` (file `U-<feature>-<nn>.md`; see `git-workflow`). A plan in one file `docs/plans/<feature>.md` is still read.
+- Branch `unit/<INT-nnn>/<feature>/<nn>` is unit `U-<feature>-<nn>` of the plan `docs/plans/<feature>/` (file `U-<feature>-<nn>.md`; see `git-workflow`); the older `feat|fix/<INT-nnn>/<feature>/<nn>` is still read. The feature branch is `feat|fix/<INT-nnn>/<feature>` (or the Control Room's `feat/<feature>`). A plan in one file `docs/plans/<feature>.md` is still read.
 - `docs/plans/<feature>/index.md` has front matter `intent: INT-nnn` and `feature: <feature>`; the title is its H1 (see `spec-decomposition`). Each unit file starts with `# U-<feature>-<nn>: <name>` and lists `Layer`, `Depends on` and `Parallel`.
-- Every commit has the trailers `Refs: INT-nnn` and `Unit: U-<feature>-<nn>`, and the squash-merge message keeps them.
+- Every commit has the trailers `Refs: INT-nnn` and `Unit: U-<feature>-<nn>`; the landing merge carries them too, and the feature's squash-merge message keeps every unit's line (`node scripts/feature.mjs trailers <feature>`).
 
 ## When it refreshes
 
