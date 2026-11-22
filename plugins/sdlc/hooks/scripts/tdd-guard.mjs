@@ -3,7 +3,7 @@
 // Disable per project with `.sdlc/tdd-guard-off` (document the reason in an ADR).
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { block, git, isDisabled, isKitProject, readEvent, repoRoot, toPosix } from "./lib.mjs";
+import { block, branchBase, git, isDisabled, isKitProject, readEvent, repoRoot, toPosix } from "./lib.mjs";
 
 const SOURCE = /\.(py|ts|tsx|js|jsx|mjs)$/;
 const TEST = /(^|\/)(tests?|__tests__|\.maestro|e2e)\/|(^|\/)test_[^/]+\.py$|_test\.py$|\.(test|spec)\.(ts|tsx|js|jsx|mjs)$/;
@@ -31,8 +31,9 @@ const changed = (git(["status", "--porcelain", "--untracked-files=all"], root) |
 
 if (changed.some((p) => TEST.test(toPosix(p)))) process.exit(0);
 
-// A test committed earlier on this branch (the red `test:` commit) counts as well.
-const base = ["origin/main", "main", "origin/master", "master"].find((b) => git(["rev-parse", "--verify", "-q", b], root));
+// A test committed earlier on this branch (the red `test:` commit) counts as well; for a unit branch
+// only since it left its feature branch, so tests of units that already landed do not count.
+const base = branchBase(root);
 if (base) {
   const committed = (git(["diff", "--name-only", `${base}...HEAD`], root) || "").split("\n").filter(Boolean);
   if (committed.some((p) => TEST.test(toPosix(p)))) process.exit(0);

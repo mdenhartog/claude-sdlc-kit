@@ -4,6 +4,10 @@
 # (passing builds, approvals, no direct push to main) are set in the repository settings.
 # A step runs only when its files changed (condition: changesets), like the path-scoped jobs of ci.yml;
 # docs and security always run. Add a nightly full run: Repository settings > Pipelines > Schedules (main, custom: full).
+# CI runs once per feature, not once per unit: units land locally in the feature branch (scripts/feature.mjs,
+# never pushed, never a pull request) and only the feature's pull request runs this pipeline. Open that pull
+# request when the feature is complete (phase 8). A red run is split into repair rounds per unit
+# (node scripts/ci-triage.mjs --log <downloaded step log> --job <step>) that are pushed together.
 image: node:24-bookworm-slim
 
 definitions:

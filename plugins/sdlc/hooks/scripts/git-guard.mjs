@@ -18,7 +18,8 @@ const isPush = /\bgit\s+(-C\s+\S+\s+)?push\b/.test(command);
 
 if (isCommit && onTrunk) {
   block(`git-guard (sdlc-kit): committing directly on '${branch}' is not allowed (trunk-based with PRs, see skill git-workflow).
-Create a branch or worktree first: git switch -c feat/<feature>-<unit>`);
+Build a unit in its own worktree first: node scripts/feature.mjs start <feature>, then node scripts/feature.mjs unit U-<feature>-<nn>
+(other work: git switch -c chore/<topic>, docs/<topic>, ...)`);
 }
 if (isPush && (/[\s:](main|master)(\s|$)/.test(command) || (onTrunk && !/\s-u\s|\s--set-upstream\s/.test(command)))) {
   block(`git-guard (sdlc-kit): pushing to main/master only happens through a PR with the merge queue.`);

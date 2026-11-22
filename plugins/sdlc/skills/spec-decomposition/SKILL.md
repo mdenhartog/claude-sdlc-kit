@@ -69,7 +69,7 @@ The placement table of the design (skill `architecture`).
 
 A wave is a set of units whose dependencies are all in earlier waves; the units of one wave with `Parallel: yes` run at the same time, each in its own worktree. The table repeats `Layer`, `Depends on` and `Parallel` of the unit files: the unit file is the source, so change it there and in the table together.
 
-Unit ids are `U-<feature>-<nn>`; the branch for a unit is `feat/<INT-nnn>/<feature>/<nn>` (see `git-workflow`).
+Unit ids are `U-<feature>-<nn>`; the branch for a unit is `unit/<INT-nnn>/<feature>/<nn>`, made from the feature branch `feat/<INT-nnn>/<feature>` by `node scripts/feature.mjs unit U-<feature>-<nn>` (see `git-workflow`). Units land in the feature branch; the feature has one pull request, so CI runs once per feature, not per unit.
 
 ## Format of a unit file
 `docs/plans/<feature>/U-<feature>-<nn>.md`:

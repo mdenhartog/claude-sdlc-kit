@@ -144,7 +144,7 @@ Each step below says what happens, what it leaves behind in the repository, the 
 
 #### Phase 5 · Build: test first, per unit
 
-- **What happens:** every unit gets its own git worktree. The developer agents (`backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`) write a failing test, then the code, then refactor (red → green → refactor), with the guardrails for the language and framework they touch.
+- **What happens:** the feature gets one branch (`node scripts/feature.mjs start <feature>`), and every unit gets its own local branch and git worktree from it. The developer agents (`backend-dev`, `frontend-dev`, `mobile-dev`, `platform-engineer`) write a failing test, then the code, then refactor (red → green → refactor), with the guardrails for the language and framework they touch. A finished unit is checked and lands in the feature branch (`feature.mjs land`) while the full suite runs in the background. There is no pull request and no CI run per unit, so nobody waits for CI between units.
 - **You get:** small commits, one unit per commit, each referencing the intent (`Refs: INT-nnn`).
 - **Gate:** a failing test was shown before each implementation, and all tests are green.
 
@@ -162,7 +162,7 @@ Each step below says what happens, what it leaves behind in the repository, the 
 
 #### Phase 8 · Finish: the pull request
 
-- **What happens:** the work goes through `git-workflow` into a pull request with a preview environment. The app memory is updated.
+- **What happens:** the feature branch, with every unit in it, goes through `git-workflow` into one pull request with a preview environment, so CI runs once for the whole feature. When CI is red, `node scripts/ci-triage.mjs` names the unit(s) behind each failure; each gets a repair round (failing test, fix, land), and all rounds are pushed together for one more CI run. The app memory is updated.
 - **You get:** the pull request and `docs/reviews/<feature>.md`, the review record with the chain of intent, spec, plan, gates and approvals.
 - **Gate:** CI is green and the review record is complete.
 - **You:** read the summary, try the app, and **merge** the pull request yourself. Claude never merges for you.

@@ -13,6 +13,8 @@
     "check:unit": "node scripts/check.mjs unit",
     "check:full": "node scripts/check.mjs full --reuse",
     "integrate": "node scripts/integrate.mjs status",
+    "feature": "node scripts/feature.mjs",
+    "ci:triage": "node scripts/ci-triage.mjs",
     "docs:api": "node scripts/docs.mjs api",
     "docs:check": "node scripts/docs.mjs check",
     "architecture": "node scripts/architecture.mjs check",

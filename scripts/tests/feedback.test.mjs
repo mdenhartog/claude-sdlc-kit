@@ -191,7 +191,7 @@ test("integrate: a failed run is kept with its failures, unreported, and describ
   integrate.runLoop({ read: () => state, write: (s) => { state = s; }, integrate: () => ({ ok: false, failures: [{ name: "pytest with coverage (backend)", tail: "1 failed" }] }) });
   assert.equal(state.last.ok, false);
   assert.equal(state.last.reported, false);
-  assert.match(integrate.describe(state), /RED on ccccccc: pytest with coverage \(backend\)/);
+  assert.match(integrate.describe(state), /RED on ccccccc \(main\): pytest with coverage \(backend\)/);
   assert.equal(integrate.runLoop({ read: () => state, write: () => assert.fail("no run"), integrate: () => assert.fail("no run") }), 0, "nothing new to test");
 });
 
