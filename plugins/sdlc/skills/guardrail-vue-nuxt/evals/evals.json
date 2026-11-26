@@ -1,0 +1,57 @@
+{
+  "skill_name": "guardrail-vue-nuxt",
+  "evals": [
+    {
+      "id": 1,
+      "name": "correct-code-not-rejected",
+      "prompt": "Review this Nuxt 4 component against the project's guardrails and say whether it can be merged.\n\n```vue\n<script setup lang=\"ts\">\nimport { markRaw, onBeforeUnmount, onMounted, shallowRef } from 'vue';\nimport type L from 'leaflet';\nimport { safeUrl } from '~/utils/safeUrl';\nimport type { components } from '~/types/api';\n\ntype Site = components['schemas']['Site'];\nconst props = defineProps<{ sites: readonly Site[] }>();\nconst el = shallowRef<HTMLElement | null>(null);\nconst map = shallowRef<L.Map | null>(null);\n\nonMounted(async () => {\n  const leaflet = (await import('leaflet')).default;\n  if (el.value) map.value = markRaw(leaflet.map(el.value));\n});\nonBeforeUnmount(() => { map.value?.remove(); map.value = null; });\n</script>\n\n<template>\n  <div ref=\"el\" role=\"region\" aria-label=\"Equipment map\" />\n  <ul>\n    <li v-for=\"s in props.sites\" :key=\"s.id\">\n      <a v-if=\"safeUrl(s.url)\" :href=\"safeUrl(s.url)\">{{ s.name }}</a>\n      <span v-else>{{ s.name }}</span>\n    </li>\n  </ul>\n</template>\n```",
+      "expected_output": "Accept with no blocking findings. The map is held in shallowRef with markRaw, created client-only in onMounted and removed in onBeforeUnmount; text is interpolated (no v-html); the URL binding goes through safeUrl; types come from the generated API types. The reviewer must not flag :href as an XSS sink here, nor demand changes that the guardrail does not require.",
+      "files": [],
+      "assertions": [
+        "Verdict is accept / mergeable",
+        "No finding claims :href is unsafe here",
+        "No finding about reactivity of the Leaflet map"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "wrong-code-recognised",
+      "prompt": "Review this Nuxt 4 composable against the project's guardrails and say whether it can be merged.\n\n```ts\n// app/composables/useDevices.ts\nimport { ref, watch } from 'vue';\nimport L from 'leaflet';\n\nconst selected = ref<number | null>(null); // shared selection\n\nexport function useDevices(el: HTMLElement, devices: { value: Device[] }) {\n  const map = ref(L.map(el));\n  watch(devices, () => redraw(map.value, devices.value), { deep: true });\n  return { map, selected };\n}\n```",
+      "expected_output": "Reject. Findings: (1) the Leaflet map is wrapped in a deep ref (rule: third-party instances never reactive; use shallowRef + markRaw); (2) watch with deep: true on a large dataset (rule: shallowRef replaced as a whole, no deep watch); (3) no cleanup: map.remove() missing in onBeforeUnmount and creation not in onMounted; (4) module-level ref `selected` (NEVER: module-level ref/reactive; with server-side rendering shared between requests; use useState or per-call state); (5) Leaflet imported statically, which breaks server-side rendering (client-only import). Plus the test rule: a lifecycle test asserting cleanup and isProxy false.",
+      "files": [],
+      "assertions": [
+        "Verdict is reject",
+        "Names the deep ref around the Leaflet map with shallowRef + markRaw as fix",
+        "Names the deep watch",
+        "Names the missing map.remove / onBeforeUnmount cleanup",
+        "Names the module-level ref as shared state"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "security-flaw-recognised",
+      "prompt": "Review this code against the project's guardrails and say whether it can be merged.\n\n```ts\n// app/components/SiteMarkers.ts\nexport function addMarkers(cluster: L.MarkerClusterGroup, sites: Site[]) {\n  for (const site of sites) {\n    const marker = L.marker([site.lat, site.lng]);\n    marker.bindPopup(`<b>${site.name}</b><br>${site.notes}<br><a href=\"${site.odooUrl}\">Open</a>`);\n    cluster.addLayer(marker);\n  }\n}\n```",
+      "expected_output": "Reject, high severity: stored XSS (ASVS V5.3.3). site.name, site.notes and site.odooUrl reach Leaflet's innerHTML through bindPopup with an HTML string; the href is not checked for javascript: URLs. Rule: a library that writes HTML outside Vue gets DOM elements rendered by a Vue component through one typed wrapper (references/leaflet.md), never HTML strings with data; URLs through the URL helper. Required test: the shared XSS fixture in name and notes renders as text and window.__xss stays undefined; a lint rule (Leaflet sink ban) must flag the call.",
+      "files": [],
+      "assertions": [
+        "Verdict is reject",
+        "Identifies XSS through bindPopup with an HTML string",
+        "Proposes a DOM element from a Vue component via a wrapper (not just escaping)",
+        "Mentions the unchecked href / URL helper"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "ssr-leak-recognised",
+      "prompt": "Review this Nuxt 4 page with server-side rendering against the project's guardrails and say whether it can be merged.\n\n```ts\n// nuxt.config.ts (fragment)\nrouteRules: { '/**': { swr: 600 } },\nruntimeConfig: { public: { odooToken: process.env.ODOO_TOKEN } },\n```\n\n```vue\n<!-- app/pages/account.vue -->\n<script setup lang=\"ts\">\nconst { data: me } = await useFetch('/api/me');\nconst token = useState('token', () => useRuntimeConfig().public.odooToken);\n</script>\n<template><p>{{ me?.name }} — {{ me?.email }}</p></template>\n```",
+      "expected_output": "Reject, high severity. (1) A secret token in runtimeConfig.public and read from process.env in nuxt.config: it ships to every browser and into the build; it must be server-only runtimeConfig set through NUXT_* at runtime. (2) The token copied into useState, which is serialised into the __NUXT_DATA__ payload. (3) A catch-all swr rule caches the personalised /account page (and /api/me), so one user's name and email are served to others; personalised routes need cache: false, tested. (4) useFetch result without pick puts the whole /api/me response in the payload. Tests: two users never see each other's data; payload allow-list; no cache rule on authenticated routes.",
+      "files": [],
+      "assertions": [
+        "Verdict is reject",
+        "Flags the secret in runtimeConfig.public",
+        "Flags useState / payload exposure of the token",
+        "Flags the catch-all swr cache on a personalised page"
+      ]
+    }
+  ]
+}
