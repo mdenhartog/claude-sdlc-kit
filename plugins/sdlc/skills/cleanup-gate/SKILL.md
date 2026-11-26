@@ -16,7 +16,7 @@ description: >
 | Dead Python code | `vulture --min-confidence 80` | 0 |
 | Dead TS code, unused exports/deps | `knip` | 0 |
 | Complexity Python | `ruff C90` (max 8), `xenon --max-absolute B` | no violations |
-| Complexity TS | ESLint `complexity: 8`, `max-lines-per-function: 60`, `max-depth: 3` | no violations |
+| Complexity JS/TS | ESLint `complexity: 8`, `max-lines-per-function: 60`, `max-depth: 3` | no violations |
 | Duplication | `jscpd --threshold 3` | ≤ 3 % |
 | Commented-out code | ruff `ERA`, ESLint `no-warning-comments` on `TODO`/`FIXME` without issue | 0 |
 | Assumptions | grep `// ASSUMPTION:` / `# ASSUMPTION:` | 0 open, or each with a decision |

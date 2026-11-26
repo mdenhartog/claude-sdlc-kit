@@ -42,7 +42,8 @@ const uncovered = dependencies(filePath).filter((dep) => {
   if (ignored.has(dep) || dep.startsWith("@types/")) return false;
   const guardrail = depsMap.covered[dep];
   if (guardrail === undefined) return !depsMap.generic.includes(dep);
-  return guardrail !== null && !active.has(guardrail);
+  // A dependency is covered when any one of its guardrails is active.
+  return guardrail !== null && ![guardrail].flat().some((g) => active.has(g));
 });
 
 if (uncovered.length === 0) process.exit(0);

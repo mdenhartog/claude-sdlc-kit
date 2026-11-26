@@ -143,7 +143,40 @@
       "registry": "npm",
       "guardrail": "guardrail-typescript",
       "known": "10.14.0",
-      "constraint": "stay on eslint 9: eslint-plugin-react and eslint-plugin-jsx-a11y do not support eslint 10 yet (the template allows the deprecation in pnpm-workspace.yaml)"
+      "constraint": "templates/project (React) stays on eslint 9: eslint-plugin-react and eslint-plugin-jsx-a11y do not support eslint 10 yet (the template allows the deprecation in pnpm-workspace.yaml). Projects with guardrail-node-javascript use eslint 10."
+    },
+    {
+      "name": "@eslint/js",
+      "registry": "npm",
+      "guardrail": "guardrail-node-javascript",
+      "known": "10.0.1"
+    },
+    {
+      "name": "eslint-plugin-n",
+      "registry": "npm",
+      "guardrail": "guardrail-node-javascript",
+      "known": "18.6.0"
+    },
+    {
+      "name": "eslint-plugin-security",
+      "registry": "npm",
+      "guardrail": "guardrail-node-javascript",
+      "known": "4.2.1",
+      "note": "Reports many false positives; the guardrail allows line-level disables with a reason."
+    },
+    {
+      "name": "eslint-plugin-no-unsanitized",
+      "registry": "npm",
+      "guardrail": "guardrail-node-javascript",
+      "known": "4.1.5",
+      "note": "MPL-2.0."
+    },
+    {
+      "name": "npm",
+      "registry": "npm",
+      "guardrail": "guardrail-node-javascript",
+      "known": "12.2.3",
+      "note": "The official node:26 images ship npm 11.20; npm 12 skips install scripts by default. The guardrail requires --ignore-scripts on every version."
     },
     {
       "name": "eslint-plugin-react",
@@ -161,6 +194,18 @@
     }
   ],
   "watch": [
+    {
+      "name": "Node.js release schedule",
+      "url": "https://github.com/nodejs/Release/blob/main/schedule.json",
+      "guardrail": "guardrail-node-javascript",
+      "why": "which line is Active LTS, Maintenance LTS or EOL; the LTS rule and the Renovate allowedVersions follow it"
+    },
+    {
+      "name": "Node.js security releases",
+      "url": "https://nodejs.org/en/blog/vulnerability",
+      "guardrail": "guardrail-node-javascript",
+      "why": "core vulnerability classes that may need a new rule"
+    },
     {
       "name": "AWS Bedrock AgentCore developer guide",
       "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",

@@ -21,6 +21,7 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-apscheduler | backend | optional | registration test |
 | guardrail-llm | AI | optional | `guardrail_scan.py` |
 | guardrail-typescript | web + mobile | core | tsc, typescript-eslint strict, knip |
+| guardrail-node-javascript | backend + web | by choice (runtime stack ADR: Node.js without a server framework, or plain JavaScript pages) | eslint 10 (n, security, no-unsanitized), `node --test` coverage ≥ 90 % lines and functions over the whole code, knip, jscpd, `npm audit` + `audit signatures`, Node major check |
 | guardrail-react | web | core | eslint react/hooks/jsx-a11y |
 | guardrail-react-router | web | core | eslint path rules, router tests |
 | guardrail-tanstack-query | web + mobile | core | eslint query plugin, `ASSUMPTION` grep |

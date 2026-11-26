@@ -14,6 +14,7 @@ description: >
 - Base images pinned by **digest** (`@sha256:...`) — Renovate (`docker:pinDigests`) pins and updates them.
 - A non-root `USER` with a fixed UID/GID (≥ 10000 where the image allows it); no `sudo`; compatible with a read-only filesystem (writable paths explicit as volume/tmpfs).
 - Python: `uv sync --frozen --no-dev` in the build stage, copy only `.venv` + app; `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUNBUFFERED=1`.
+- Node.js: `node:<LTS major>-alpine` (or `-slim`/distroless) of the same major as `.nvmrc` (guardrail-node-javascript); `npm ci --omit=dev --ignore-scripts` in the build stage; npm, npx, corepack and yarn removed from the runtime stage; `USER node`, `NODE_ENV=production`; `docker run --init` or `tini` so `SIGTERM` reaches the process.
 - Web: `pnpm install --frozen-lockfile`, `vite build`, only `dist/` + web server config with security headers in the runtime stage.
 - `HEALTHCHECK` in exec (JSON) form (or K8s probes) on `/healthz`; `EXPOSE` only the port needed (> 1024).
 - `.dockerignore` excludes `.git`, `.env*`, tests, node_modules and local data.

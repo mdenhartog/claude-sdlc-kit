@@ -148,6 +148,23 @@ test("dependency-watch is quiet when everything is covered or ignored", () => {
   assert.equal(r.stdout, "");
 });
 
+test("dependency-watch accepts any of several guardrails that cover a dependency", () => {
+  const { dir } = kitRepo({ activeGuardrails: ["guardrail-node-javascript"] });
+  const file = path.join(dir, "package.json");
+  writeFileSync(file, JSON.stringify({ devDependencies: { eslint: "x", "eslint-plugin-n": "x", "eslint-plugin-security": "x", "@eslint/js": "x", globals: "x" } }));
+  const r = run("dependency-watch.mjs", { cwd: dir, tool_input: { file_path: file } });
+  assert.equal(r.code, 0);
+  assert.equal(r.stdout, "");
+});
+
+test("dependency-watch still reports a shared dependency when none of its guardrails is active", () => {
+  const { dir } = kitRepo({ activeGuardrails: ["guardrail-python"] });
+  const file = path.join(dir, "package.json");
+  writeFileSync(file, JSON.stringify({ devDependencies: { eslint: "x" } }));
+  const ctx = JSON.parse(run("dependency-watch.mjs", { cwd: dir, tool_input: { file_path: file } }).stdout).hookSpecificOutput.additionalContext;
+  assert.match(ctx, /eslint/);
+});
+
 test("stop-check blocks once when a fast check fails and never loops", () => {
   const { dir } = kitRepo({ activeGuardrails: [], fastChecks: ["node -e \"process.exit(1)\""] });
   writeFileSync(path.join(dir, "app", "s.py"), "x = 1\n");
