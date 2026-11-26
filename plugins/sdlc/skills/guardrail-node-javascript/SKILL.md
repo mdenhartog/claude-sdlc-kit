@@ -23,12 +23,13 @@ description: >
 - **Follow the LTS** — one major everywhere: `.nvmrc` (major only), `engines.node`, the Dockerfile `FROM node:<major>-…` and the CI image read the same major; a check script fails when they disagree; Renovate proposes only LTS majors; CI runs the Active LTS plus the Maintenance line still supported. Why: EOL lines get no security releases.
 - `node:` prefix for core modules; `"type"` in package.json decides the module system — one per package.
 - **One settings module** reads `process.env` and `*_FILE` secrets; everything else receives config — keeps secrets and defaults in one tested place.
+- The process refuses to start when `NODE_TLS_REJECT_UNAUTHORIZED` is `0` (it switches off certificate checks for every TLS client in the process).
 - Every `http.createServer` sets `requestTimeout`, `headersTimeout`, `keepAliveTimeout` and `maxRequestsPerSocket`, has an `error` listener, binds to `127.0.0.1` unless configured otherwise, and closes on `SIGTERM` (`server.close()`, then exit) — DoS and clean restarts.
 - The request handler is wrapped: only an `HttpError` maps to its own status and fixed public message; anything else answers 500 "Server error"; a malformed URL answers 400.
 - `unhandledRejection` and `uncaughtException`: log, then `process.exit(1)` in the entry point; the supervisor restarts — the process never runs on in an unknown state.
 - Request bodies: refuse a too-large `Content-Length` up front, count bytes while reading, exact `Content-Type` match, `JSON.parse` in `try`, then an allow-list check of the shape.
 - Query values: `searchParams.get()` and explicit conversion (`Number.isInteger`); never trust a type.
-- Logs: one line per event through one log helper that redacts secrets, drops `Authorization`/`Cookie` and never logs bodies; newlines from input removed.
+- Logs: one line per event through one log helper that redacts secrets, drops `Authorization`/`Cookie` and never logs bodies; newlines from input removed. Errors from database, cache and other client libraries are logged through a serialiser that keeps the error name and code only (their messages and properties carry values, keys and SQL); the driver guardrails name the fields.
 - Files that others poll are written atomically (`*.tmp`, then `rename`).
 - A handler does no synchronous work on large input; heavy work goes to `worker_threads` or is chunked with `setImmediate` — the event loop serves everyone.
 - **Browser JavaScript lives in separate `.js` files** served from `'self'` (inline `<script>` is not linted and needs CSP hashes); the DOM is built with `createElement`, `textContent` and `setAttribute` for non-URL attributes; listeners with `addEventListener`.

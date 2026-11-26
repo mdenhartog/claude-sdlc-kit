@@ -10,7 +10,7 @@ description: >
 # Guardrail: pgvector
 
 ## Scope & versions
-pgvector extension in the project's PostgreSQL (compose image `pgvector/pgvector:pg18` or an equivalent managed offering); Python via SQLAlchemy + `pgvector` package. Combine with guardrail-sqlalchemy-alembic and, for RAG, guardrail-llm.
+pgvector extension in the project's PostgreSQL (compose image `pgvector/pgvector:pg18` or an equivalent managed offering); Python via SQLAlchemy + `pgvector` package. Combine with guardrail-sqlalchemy-alembic and, for RAG, guardrail-llm. Node.js projects: guardrail-node-postgres, with the extension and indexes in node-pg-migrate SQL migrations instead of Alembic.
 
 ## MUST
 - `CREATE EXTENSION IF NOT EXISTS vector` in an Alembic migration, not by hand.

@@ -16,6 +16,9 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-celery | backend | optional | semgrep serializer rule, dead-task check |
 | guardrail-redis | backend | optional | semgrep `KEYS`/TTL rules |
 | guardrail-langfuse | backend | optional | semgrep PII-in-traces rule |
+| guardrail-node-postgres | data | by choice (database: relational = PostgreSQL in a Node.js project) | semgrep query/transaction/DDL rules, migration lint, catalog and grant tests, failure-path and lock tests |
+| guardrail-valkey | backend | by choice (cache = Valkey in a Node.js project) | semgrep write-without-TTL and forbidden-command rules in the adapter, ACL parity and `NOPERM` tests |
+| guardrail-opentelemetry | backend | by choice (observability: OTLP log/event export from Node.js) | semgrep exporter-import and diag-level rules, `OTEL_EXPORTER_OTLP_*` check, exact `@opentelemetry/*` versions, mock-receiver tests |
 | guardrail-pydantic-ai | backend | optional | TestModel unit tests, evals |
 | guardrail-fastmcp | backend | optional | tool tests |
 | guardrail-apscheduler | backend | optional | registration test |
