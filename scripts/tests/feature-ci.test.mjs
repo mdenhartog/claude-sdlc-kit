@@ -2,7 +2,7 @@
 // parts of check.mjs, status.mjs, integrate.mjs and ci.yml that follow the feature branch).
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
@@ -26,8 +26,12 @@ const commit = (cwd, msg) => { git(cwd, "add", "-A"); git(cwd, "commit", "-qm", 
 const INDEX = "---\nintent: INT-003\nfeature: pdf-export\ntitle: PDF export\n---\n\n# PDF export\n";
 const UNIT = (nn, name, deps = "—") => `# U-pdf-export-${nn}: ${name}\n\n- Layer: backend\n- Depends on: ${deps}\n- Parallel: no\n`;
 
+// The long form of a new temp folder: on Windows os.tmpdir() can hold an 8.3 short name (MARCOD~1),
+// while git reports worktree paths in long form, so paths compared with git output must be normalised.
+const tempDir = (prefix) => realpathSync.native(mkdtempSync(join(tmpdir(), prefix)));
+
 function project() {
-  const dir = mkdtempSync(join(tmpdir(), "feature-ci-"));
+  const dir = tempDir("feature-ci-");
   git(dir, "init", "-q", "-b", "main");
   write(dir, "docs/plans/pdf-export/index.md", INDEX);
   write(dir, "docs/plans/pdf-export/U-pdf-export-01.md", UNIT("01", "Template"));
@@ -253,7 +257,7 @@ test("ci.yml: only pull requests to main run, a draft runs nothing, ready-for-re
 // --- a feature in progress, built with a kit that made a branch (and a pull request) per unit ---------
 
 test("upgrade of a running feature: older unit branches move to unit/, worktrees follow, the build continues", () => {
-  const remote = mkdtempSync(join(tmpdir(), "feature-ci-remote-"));
+  const remote = tempDir("feature-ci-remote-");
   git(remote, "init", "-q", "--bare", "-b", "main");
   const dir = project();
   git(dir, "remote", "add", "origin", remote);
