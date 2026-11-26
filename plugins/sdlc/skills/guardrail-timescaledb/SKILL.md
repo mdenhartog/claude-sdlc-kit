@@ -10,7 +10,7 @@ description: >
 # Guardrail: TimescaleDB
 
 ## Scope & versions
-TimescaleDB extension in the project's PostgreSQL (compose image `timescale/timescaledb:latest-pg18` pinned to a digest by Renovate, or a managed service); SQLAlchemy for access. Combine with guardrail-sqlalchemy-alembic.
+TimescaleDB extension in the project's PostgreSQL (compose image `timescale/timescaledb:latest-pg18` pinned to a digest by Renovate, or a managed service); SQLAlchemy for access. Combine with guardrail-sqlalchemy-alembic. Node.js projects: guardrail-node-postgres, with the same objects in node-pg-migrate SQL migrations instead of Alembic.
 
 ## MUST
 - Extension, hypertables (`create_hypertable`), compression, retention and continuous aggregates are created in Alembic migrations.

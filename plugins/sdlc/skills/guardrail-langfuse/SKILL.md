@@ -10,6 +10,8 @@ description: >
 
 > In Ignite this was "ALWAYS include". In the kit it is **active only when the project chooses it** (decision-gate: observability).
 
+OTLP log and event export from Node.js (collector, SIEM): guardrail-opentelemetry.
+
 ## MUST
 - Initialise once in `core/tracing.py`, called from the FastAPI lifespan (see `references/tracing.md`).
 - `@observe(name="{layer}.{domain}.{operation}")` on service methods and every LLM/agent call; record input/output deliberately and minimally.

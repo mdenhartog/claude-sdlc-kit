@@ -8,6 +8,8 @@ description: >
 
 # Guardrail: Redis (optional)
 
+Python clients. Node.js with Valkey or Redis: guardrail-valkey.
+
 ## MUST
 - Async client (`redis.asyncio`) through a shared connection pool, injected via `Depends`/lifespan.
 - Key schema `{app}:{domain}:{id}:{aspect}`, defined as constants; **every cache key has a TTL**.
@@ -18,7 +20,7 @@ description: >
 ## NEVER
 - `KEYS *` in production code (use `SCAN`).
 - Pickle as serializer.
-- Sensitive data (tokens, PII) in the cache without need, encryption and a short TTL.
+- Sensitive data (tokens, PII) in the cache without an ADR, minimisation, a short TTL, no persistence, encryption at rest, and an integrity check (HMAC) where tampering matters.
 
 ## Security rules
 - AUTH/ACL mandatory, TLS outside the cluster, internal access only (NetworkPolicy).

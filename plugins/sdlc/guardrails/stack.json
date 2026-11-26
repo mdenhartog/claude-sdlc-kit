@@ -191,6 +191,38 @@
       "guardrail": "guardrail-a11y",
       "known": "6.10.2",
       "note": "Move to eslint 10 when its peer range includes it."
+    },
+    {
+      "name": "pg",
+      "registry": "npm",
+      "guardrail": "guardrail-node-postgres",
+      "known": "8.23.1",
+      "note": "pg 9 changes sslmode semantics to libpq: recheck the TLS rules."
+    },
+    {
+      "name": "node-pg-migrate",
+      "registry": "npm",
+      "guardrail": "guardrail-node-postgres",
+      "known": "9.0.0"
+    },
+    {
+      "name": "iovalkey",
+      "registry": "npm",
+      "guardrail": "guardrail-valkey",
+      "known": "0.4.0"
+    },
+    {
+      "name": "@opentelemetry/sdk-logs",
+      "registry": "npm",
+      "guardrail": "guardrail-opentelemetry",
+      "known": "3.1.1"
+    },
+    {
+      "name": "@opentelemetry/exporter-logs-otlp-http",
+      "registry": "npm",
+      "guardrail": "guardrail-opentelemetry",
+      "known": "0.301.2",
+      "note": "Experimental; the partial-success diag hook matches a message text."
     }
   ],
   "watch": [
@@ -247,6 +279,24 @@
       "url": "https://developers.facebook.com/docs/whatsapp/cloud-api/changelog",
       "guardrail": "guardrail-whatsapp",
       "why": "Graph API version, webhook payloads, messaging windows"
+    },
+    {
+      "name": "Valkey releases and security policy",
+      "url": "https://github.com/valkey-io/valkey/releases",
+      "guardrail": "guardrail-valkey",
+      "why": "supported release lines, ACL and scripting CVEs"
+    },
+    {
+      "name": "Aurora PostgreSQL release notes",
+      "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/AuroraPostgreSQL.Updates.html",
+      "guardrail": "guardrail-node-postgres",
+      "why": "supported majors, rds.force_ssl defaults, CA rotation"
+    },
+    {
+      "name": "OTLP specification",
+      "url": "https://opentelemetry.io/docs/specs/otlp/",
+      "guardrail": "guardrail-opentelemetry",
+      "why": "retry and partial-success semantics"
     }
   ]
 }
