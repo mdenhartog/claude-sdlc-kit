@@ -1,5 +1,5 @@
 {
-  "$comment": "Used by hooks/scripts/dependency-watch.mjs. 'covered' maps a dependency to the guardrail that covers it (null = covered by the stack's core guardrails without a dedicated one). 'generic' lists small utilities that never need a guardrail. Unknown dependencies trigger a /sdlc:add-guardrail suggestion. guardrail-author adds entries here.",
+  "$comment": "Used by hooks/scripts/dependency-watch.mjs. 'covered' maps a dependency to the guardrail that covers it, or to a list of guardrails of which any one covers it (null = covered by the stack's core guardrails without a dedicated one). 'generic' lists small utilities that never need a guardrail. Unknown dependencies trigger a /sdlc:add-guardrail suggestion. guardrail-author adds entries here.",
   "covered": {
     "fastapi": "guardrail-fastapi",
     "uvicorn": "guardrail-fastapi",
@@ -46,8 +46,14 @@
     "authlib": "guardrail-oauth2-oidc",
     "typescript": "guardrail-typescript",
     "typescript-eslint": "guardrail-typescript",
-    "eslint": "guardrail-typescript",
-    "knip": "guardrail-typescript",
+    "eslint": ["guardrail-typescript", "guardrail-node-javascript"],
+    "knip": ["guardrail-typescript", "guardrail-node-javascript"],
+    "@eslint/js": "guardrail-node-javascript",
+    "eslint-plugin-n": "guardrail-node-javascript",
+    "eslint-plugin-security": "guardrail-node-javascript",
+    "eslint-plugin-no-unsanitized": "guardrail-node-javascript",
+    "jscpd": ["guardrail-typescript", "guardrail-node-javascript"],
+    "c8": "guardrail-node-javascript",
     "zod": "guardrail-typescript",
     "react": "guardrail-react",
     "react-dom": "guardrail-react",
@@ -151,6 +157,7 @@
     "google-auth-httplib2": "guardrail-gmail"
   },
   "generic": [
+    "globals",
     "@types/node",
     "@types/react",
     "@types/react-dom",

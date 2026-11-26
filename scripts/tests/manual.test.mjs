@@ -92,7 +92,9 @@ test("the guardrail catalog, the dependency map and the stack file match the gua
   for (const name of listed) if (!pseudo.has(name)) assert.ok(skillNames.includes(name), `${name} is in the catalog but has no skill`);
   for (const name of skillNames.filter((n) => n.startsWith("guardrail-") && n !== "guardrail-author")) assert.ok(listed.has(name), `${name} is missing from the catalog`);
   const deps = JSON.parse(read("plugins", "sdlc", "guardrails", "deps-map.json")).covered;
-  for (const [pkg, guardrail] of Object.entries(deps)) if (guardrail) assert.ok(skillNames.includes(guardrail), `deps-map: ${pkg} -> ${guardrail} does not exist`);
+  for (const [pkg, guardrails] of Object.entries(deps)) {
+    for (const guardrail of [guardrails].flat().filter(Boolean)) assert.ok(skillNames.includes(guardrail), `deps-map: ${pkg} -> ${guardrail} does not exist`);
+  }
   const stack = JSON.parse(read("plugins", "sdlc", "guardrails", "stack.json"));
   for (const entry of [...stack.packages, ...stack.watch]) assert.ok(skillNames.includes(entry.guardrail), `stack.json: ${entry.name} -> ${entry.guardrail} does not exist`);
 });
