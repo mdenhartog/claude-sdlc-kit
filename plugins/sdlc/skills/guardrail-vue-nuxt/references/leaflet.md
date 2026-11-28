@@ -11,7 +11,7 @@ Leaflet sets `innerHTML` from a string in: `bindPopup`, `bindTooltip`, `setConte
 All sink calls live in one typed module; everything else calls it. TypeScript rejects strings because the parameter type is `HTMLElement`.
 
 ```ts
-// app/utils/leafletContent.ts — the only file allowed to call Leaflet's HTML sinks
+// app/map/leafletContent.ts — the only file allowed to call Leaflet's HTML sinks
 import type L from 'leaflet';
 
 export function setPopupElement(layer: L.Layer, el: HTMLElement): void {
@@ -35,25 +35,18 @@ Rendering a component into an element and releasing it on close: `references/pat
 
 ## Lint rules
 
-Ban the sinks everywhere and allow them only in the wrapper. `no-restricted-syntax` in an override replaces the whole list, so the wrapper's entry repeats the general rules.
+Ban the sinks everywhere and allow them only in the wrapper. `no-restricted-syntax` in an override replaces the whole list, so this module exports only its selectors and the wrapper path; `config.md` merges them with the shared lists in every override.
 
 ```js
 // eslint.config.mjs (fragment)
+// eslint.leaflet.mjs
 const sinkNames = 'bindPopup|bindTooltip|setContent|setPopupContent|setTooltipContent|divIcon';
-const general = [
-  { selector: 'Property[key.name=/^(innerHTML|outerHTML)$/], Property[key.value=/^(innerHTML|outerHTML)$/]',
-    message: 'No innerHTML/outerHTML in objects or h() props.' },
-];
-const leaflet = [
+export const leafletWrapper = 'app/map/leafletContent.ts';
+export const leafletSyntax = [
   { selector: `CallExpression[callee.property.name=/^(${sinkNames})$/], CallExpression[callee.property.value=/^(${sinkNames})$/]`,
-    message: 'Leaflet HTML sinks only through app/utils/leafletContent.ts (HTMLElement only).' },
+    message: `Leaflet HTML sinks only through ${leafletWrapper} (HTMLElement only).` },
   { selector: 'CallExpression[callee.property.name=/^(popup|tooltip|divIcon|markerClusterGroup)$/] Property[key.name=/^(content|html|iconCreateFunction)$/]',
     message: 'Leaflet sets innerHTML from this option; use the wrapper.' },
-];
-
-export const leafletRules = [
-  { rules: { 'no-restricted-syntax': ['error', ...general, ...leaflet] } },
-  { files: ['app/utils/leafletContent.ts'], rules: { 'no-restricted-syntax': ['error', ...general] } },
 ];
 ```
 
@@ -68,11 +61,11 @@ L.popup({ content: s });
 
 ## Reactivity and lifecycle
 
-- The map, layers and cluster groups are never reactive: `shallowRef` + `markRaw` (`patterns.md`, `useLeafletMap`).
-- Create in `onMounted`, destroy with `map.remove()` in `onBeforeUnmount`. With server-side rendering, Leaflet is client-only: import it inside `onMounted` (dynamic `import('leaflet')`) or render the map component in `<ClientOnly>`; Leaflet touches `window` at import time.
+- The map, layers and cluster groups are never reactive: `shallowRef` + `markRaw` (`patterns.md`, `useLeafletMap`). The adapter folder `app/map/` is a wrapper folder: no `ref` or `reactive` there (`config.md`).
+- Create in `onMounted`, destroy with `map.remove()` in `onBeforeUnmount`. With server-side rendering, Leaflet is client-only: import it inside `onMounted` (dynamic `import('leaflet')`) or render the map component in `<ClientOnly>`; Leaflet touches `window` at import time. With `ssr: false`, import Leaflet and its plugins statically: a dynamic import is a late chunk that a long-open tab can lose after a redeploy.
 - Styling for Leaflet's own DOM (popups, tooltips, `divIcon`) goes in global CSS; scoped styles do not reach it. Import `leaflet/dist/leaflet.css` before the app's overrides.
 
 ## Tests
 
-- Unit (happy-dom, no layout): the data-to-marker mapping, the wrapper receiving an `HTMLElement`, `isProxy(map.value) === false` while mounted, `map.remove` called once and `el._leaflet_id` undefined after unmount, the mounted popup count equal before opening and after closing.
+- Unit (happy-dom, no layout): the data-to-marker mapping, the wrapper receiving an `HTMLElement`, `isProxy(map.value) === false` while mounted, `map.remove` called once and `el._leaflet_id` undefined after unmount, the mounted popup count equal before opening and after closing; with a dynamic import, no map is created when the host unmounts before the import resolves.
 - Browser (Playwright): real rendering, clustering, marker click, popup content with an XSS payload shown as text, tile requests, CSP violations.

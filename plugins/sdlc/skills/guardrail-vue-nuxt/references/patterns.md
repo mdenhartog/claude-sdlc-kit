@@ -2,23 +2,25 @@
 
 ## A Leaflet map in a composable
 
-Leaflet touches `window` when it is imported, so it loads on the client only (works with and without server-side rendering).
+Leaflet touches `window` when it is imported. With server-side rendering it loads on the client only, as below; with `ssr: false` import it statically and drop the `await`. The composable lives in the wrapper folder `app/map/`, so lint bans `ref` and `reactive` in it.
 
 ```ts
-// app/composables/useLeafletMap.ts
+// app/map/useLeafletMap.ts
 import type L from 'leaflet';
 import { markRaw, onBeforeUnmount, onMounted, shallowRef, type Ref } from 'vue';
 
 export function useLeafletMap(el: Ref<HTMLElement | null>, options: L.MapOptions): { map: Ref<L.Map | null> } {
   const map = shallowRef<L.Map | null>(null);
+  let mounted = true; // the component may unmount while Leaflet is still loading
 
   onMounted(async () => {
-    const leaflet = (await import('leaflet')).default; // client-only
-    if (!el.value) return;
+    const leaflet = (await import('leaflet')).default; // server-side rendering only; with ssr: false import Leaflet statically
+    if (!mounted || !el.value) return; // otherwise a map on a detached element would never be removed
     map.value = markRaw(leaflet.map(el.value, options)); // never a deep proxy around Leaflet objects
   });
 
   onBeforeUnmount(() => {
+    mounted = false;
     map.value?.remove(); // removes layers, listeners and DOM
     map.value = null;
   });

@@ -12,7 +12,7 @@ export default defineNuxtConfig({
   experimental: {
     appManifest: false, // otherwise the client fetches /_nuxt/builds/meta/* and polls /_nuxt/builds/latest.json
     entryImportMap: false, // otherwise an inline import map needs a CSP hash
-    emitRouteChunkError: 'automatic',
+    emitRouteChunkError: 'automatic-immediate', // safety net; components still load eagerly (SKILL.md)
   },
   nitro: { prerender: { crawlLinks: false, routes: ['/'] } }, // list the routes the app has
 });
@@ -46,10 +46,10 @@ Nuxt has no built-in hash or nonce for static output. Two ways:
 
 ## Long-open tabs after a redeploy
 
-Hashed chunks of the previous build disappear on redeploy. Panels, dialogs and drawers a user opens later are imported eagerly (no `Lazy` prefix, no `defineAsyncComponent`), or `experimental.emitRouteChunkError` handles failed chunks. `index.html` is served `no-store`; hashed `/_nuxt/` files `immutable` with a long max-age.
+Hashed chunks of the previous build disappear on redeploy. Panels, dialogs and drawers a user opens later are imported eagerly (no `Lazy` prefix, no `defineAsyncComponent`, no lazy hydration, no dynamic `import()` of a component or of a library they need); the lint rules and the chunk check (`config.md`) enforce it. `emitRouteChunkError: 'automatic'` reloads only on the next route navigation, so a single-route app sets `'automatic-immediate'` (reload at once) or `'manual'` with an `app:chunkError` handler that shows fixed error copy. `index.html` is served `no-store`; hashed `/_nuxt/` files `immutable` with a long max-age.
 
 ## Tests (static mode)
 
 - Configuration rows above, plus "no `server/` folder".
 - Build-output scan of `.output/public` (`config.md`): exact inline-script set, no payload file, no source maps, no canary values.
-- A browser test loads the page from build A, switches the server to build B, and opens every lazily reachable panel.
+- A browser test loads the page from build A, switches the server to build B, and opens every panel, dialog and drawer.

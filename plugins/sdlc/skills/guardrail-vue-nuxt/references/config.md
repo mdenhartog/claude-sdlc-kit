@@ -37,11 +37,35 @@ export default defineNuxtConfig({
 
 ## ESLint (`eslint.config.mjs`)
 
+ESLint replaces a rule's whole option list when a later config object sets the same rule, so the shared lists live in one module and every override spreads them.
+
 ```js
+// eslint.shared.mjs — lists that overrides repeat
+export const boundaryPatterns = [
+  { regex: '(^|/)\.\.(/|$)', message: 'No parent-relative imports; use ~/ inside the app.' },
+  { regex: '^([A-Za-z]:)?[\\/]', message: 'No absolute imports; nothing leaves the app root.' },
+];
+export const restrictedSyntax = [
+  { selector: 'Property[key.name=/^(innerHTML|outerHTML)$/], Property[key.value=/^(innerHTML|outerHTML)$/]', message: 'No innerHTML/outerHTML in objects or h() props.' },
+  { selector: "CallExpression[callee.name='defineAsyncComponent']", message: 'Components load eagerly (SKILL.md); an exception needs an ADR.' },
+  { selector: 'ImportExpression[source.value=/\.vue$/]', message: 'No dynamic import of a component; import it statically.' },
+  { selector: "CallExpression[callee.name='watch'] ObjectExpression > Property[key.name='deep'][value.value=true]", message: 'No deep watch; replace the whole shallowRef value.' },
+  { selector: "CallExpression[callee.object.meta.name='import'][callee.property.name='glob'] Literal[value=/\.\./]", message: 'No import.meta.glob outside the app.' },
+];
+// wrapper folders: auto-imports have no import statement, so bare calls are banned as well
+export const noReactiveCalls = { selector: 'CallExpression[callee.name=/^(ref|reactive|toRef|toRefs)$/]', message: 'Third-party objects are never reactive: shallowRef + markRaw.' };
+```
+
+```js
+// eslint.config.mjs
 import withNuxt from './.nuxt/eslint.config.mjs';
 import nounsanitized from 'eslint-plugin-no-unsanitized';
 import tseslint from 'typescript-eslint';
-import { leafletRules } from './eslint.leaflet.mjs'; // only when the app uses Leaflet (references/leaflet.md)
+import { boundaryPatterns, noReactiveCalls, restrictedSyntax } from './eslint.shared.mjs';
+import { leafletSyntax, leafletWrapper } from './eslint.leaflet.mjs'; // with Leaflet (references/leaflet.md); otherwise drop it and its entries
+
+const limits = { script: 150, template: 120, style: 150, ts: 150 }; // guardrail defaults; tighten here, loosen only with an ADR
+const wrapperFolders = ['app/map/**/*.{ts,vue}']; // folders that wrap a third-party library
 
 export default withNuxt(
   ...tseslint.configs.strictTypeChecked, // guardrail-typescript, merged into Nuxt's config
@@ -53,33 +77,39 @@ export default withNuxt(
       'vue/no-restricted-v-bind': ['error',
         { argument: '/^(innerHTML|inner-html|outerHTML|outer-html|srcdoc)$/i', message: 'HTML sink; use interpolation or a component.' },
         { argument: null, message: 'Object v-bind can carry innerHTML; bind attributes one by one.' }], // verify that null matches object v-bind
-      'vue/no-restricted-syntax': ['error', {
-        selector: "VAttribute[directive=true][key.name.name='bind'][key.argument.name=/^(href|src|action|formaction|xlink:href)$/] > VExpressionContainer > :not(CallExpression[callee.name='safeUrl'], Literal, TemplateLiteral[expressions.length=0])",
-        message: 'URL bindings go through safeUrl().' }],
-      'vue/max-lines-per-block': ['error', { script: 150, template: 120, skipBlankLines: true }],
+      'vue/no-restricted-syntax': ['error',
+        { selector: "VAttribute[directive=true][key.name.name='bind'][key.argument.name=/^(href|src|action|formaction|xlink:href)$/] > VExpressionContainer > :not(CallExpression[callee.name='safeUrl'], Literal, TemplateLiteral[expressions.length=0])",
+          message: 'URL bindings go through safeUrl().' },
+        { selector: 'VElement[rawName=/^(Lazy[A-Z]|lazy-)/]', message: 'Components load eagerly; drop the Lazy prefix (SKILL.md).' },
+        { selector: 'VAttribute[directive=false][key.rawName=/^hydrate-/], VAttribute[directive=true][key.argument.rawName=/^hydrate-/]',
+          message: 'No lazy hydration; components load eagerly.' }],
+      'vue/max-lines-per-block': ['error', { script: limits.script, template: limits.template, style: limits.style, skipBlankLines: true }],
       'vue/require-explicit-emits': 'error',
       'vue/define-macros-order': 'error',
       'vue/block-lang': ['error', { script: { lang: 'ts' } }],
       'vue/multi-word-component-names': 'error',
-      'no-restricted-imports': ['error', { patterns: [
-        { regex: '(^|/)\\.\\.(/|$)', message: 'No parent-relative imports; use ~/ inside app/.' },
-        { regex: '^([A-Za-z]:)?[\\\\/]', message: 'No absolute imports.' }] }],
-      'no-restricted-syntax': ['error',
-        { selector: 'Property[key.name=/^(innerHTML|outerHTML)$/], Property[key.value=/^(innerHTML|outerHTML)$/]', message: 'No innerHTML/outerHTML in objects or h() props.' },
-        { selector: "CallExpression[callee.name='defineAsyncComponent']", message: 'Import eagerly, or handle chunk errors (SKILL.md).' },
-        { selector: "CallExpression[callee.name='watch'] ObjectExpression > Property[key.name='deep'][value.value=true]", message: 'No deep watch; replace the whole shallowRef value.' },
-        { selector: "CallExpression[callee.object.meta.name='import'][callee.property.name='glob'] Literal[value=/\\.\\./]", message: 'No import.meta.glob outside the app.' }],
+      'no-restricted-imports': ['error', { patterns: boundaryPatterns }],
+      'no-restricted-syntax': ['error', ...restrictedSyntax, ...leafletSyntax],
     },
   },
-  { files: ['app/**/*.ts', 'server/**/*.ts'], rules: { 'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }] } },
-  { files: ['app/utils/**/*.ts'], rules: { 'no-restricted-imports': ['error', { paths: ['vue', '#app', '#imports'], patterns: [{ group: ['~/api/*'] }] }] } },
-  ...leafletRules,
+  { files: ['app/**/*.ts', 'shared/**/*.ts', 'server/**/*.ts'], rules: { 'max-lines': ['error', { max: limits.ts, skipBlankLines: true, skipComments: true }] } },
+  { files: ['app/utils/**/*.ts'], rules: { 'no-restricted-imports': ['error', { paths: ['vue', '#app', '#imports'], patterns: [...boundaryPatterns, { group: ['~/api/*'] }] }] } },
+  { files: wrapperFolders,
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{ name: 'vue', importNames: ['ref', 'reactive', 'toRef', 'toRefs'], message: noReactiveCalls.message }],
+        patterns: boundaryPatterns }],
+      'no-restricted-syntax': ['error', ...restrictedSyntax, ...leafletSyntax, noReactiveCalls],
+    } },
+  // the one module allowed to call the library's HTML sinks: every list except the sink ban
+  { files: [leafletWrapper], rules: { 'no-restricted-syntax': ['error', ...restrictedSyntax, noReactiveCalls] } },
 );
 ```
 
-Function size and complexity come from guardrail-typescript (`complexity` 8, `max-lines-per-function` 60). Nuxt's own Vue rules are included by `withNuxt`; the list above adds the security and size rules.
+- Every override that sets `no-restricted-syntax` or `no-restricted-imports` spreads the shared lists; the lint fixtures prove it (a dropped list lets a bad fixture pass).
+- Function size and complexity come from guardrail-typescript (`complexity` 8, `max-lines-per-function` 60). Nuxt's own Vue rules are included by `withNuxt`; the list above adds the security, size, boundary and eager-component rules.
 
-**Lint fixtures**: `test/lint/fixtures/*.bad.{vue,ts}` hold one example per NEVER row of `SKILL.md`; `*.good.{vue,ts}` hold correct code, including `:href="safeUrl(x)"` with a `v-if`/`v-else` on the same call, which must pass. A test runs ESLint on them: every bad fixture gives at least one error with the expected rule id, every good fixture gives none. This catches a selector that silently matches nothing.
+**Lint fixtures**: `test/lint/fixtures/*.bad.{vue,ts}` hold one example per NEVER row of `SKILL.md` and one file per size limit (generated in the test with one line over the limit); `*.good.{vue,ts}` hold correct code, including `:href="safeUrl(x)"` with a `v-if`/`v-else` on the same call and a panel imported statically and opened with `v-if`, which must pass. A test runs ESLint on them: every bad fixture gives at least one error with the expected rule id, every good fixture gives none. This catches a selector that silently matches nothing and an override that silently drops a shared list.
 
 ## Vitest (`vitest.config.ts`)
 
@@ -134,7 +164,25 @@ await nuxt.ready();
 // devtools.enabled is false when NUXT_DEVTOOLS is unset; vite.server.fs.allow deep-equals [appRoot]; ...
 ```
 
-Rows to cover: rendering mode (`ssr`) as the project decided; `devtools.enabled`; `vue.runtimeCompiler` false; `sourcemap.client` false; `runtimeConfig.public` keys a subset of the allow-list; `fs.strict` true; `fs.allow` equal to the app folder; `fs.deny` contains the Vite defaults and the repository's data and secrets folders; `devServer.host` localhost; `allowedHosts` and `cors` unset; `modules` a subset of the allow-list. Static mode adds the rows of `static-spa.md`.
+Rows to cover: rendering mode (`ssr`) as the project decided; `devtools.enabled`; `vue.runtimeCompiler` false; `sourcemap.client` false; `runtimeConfig.public` keys a subset of the allow-list; `fs.strict` true; `fs.allow` equal to the app folder; `fs.deny` contains the Vite defaults and the repository's data and secrets folders; `devServer.host` localhost; `allowedHosts` and `cors` unset; `modules` a subset of the allow-list (below); `extends` empty or local paths only; every `alias` value inside the app root or its `node_modules`; `telemetry` false; `typescript.strict` true; `experimental.emitRouteChunkError` as decided (`static-spa.md`). Static mode adds the rows of `static-spa.md`.
+
+## Import boundary
+
+ESLint sees `import` statements in scripts only. `test/node/import-boundary.test.ts` covers the rest: it reads every `**/*.{ts,vue,css}` under the app root (without `node_modules`, `.nuxt`, `.output`), extracts static and dynamic import specifiers, `import.meta.glob` patterns, CSS `@import` and `url()` values, resolves each relative specifier and each alias (from the resolved `nuxt.options.alias`) against the file, and fails when the result lies outside the app root. It has its own good and bad fixtures, including a `<style>` block with `@import '../../x.css'`.
+
+## Module allow-list
+
+`nuxt-modules.json` in the app root lists the allowed modules and layers with a reason each; the project may only shorten the default list or extend it with an ADR.
+
+```json
+{ "modules": ["@nuxt/eslint", "@nuxt/test-utils/module"], "layers": [] }
+```
+
+`nuxt-security` is added with server-side rendering. `test/node/modules.test.ts` fails when: a resolved `nuxt.options.modules` entry is a name not on the list (inline functions are allowed only from files in `modules/`); an `extends` entry is not a local path (`github:`, `gh:`, `gitlab:`, `bitbucket:`, `http`, or a package not under `layers`); or `package.json` (dependencies and devDependencies) holds a `nuxt-*`, `@nuxtjs/*` or `@nuxt/*` package that is neither on the list nor one of Nuxt's own (`@nuxt/kit`, `@nuxt/schema`, `@nuxt/devtools`, `@nuxt/test-utils`, `@nuxt/eslint`). A module installs code into the build and the dev server, so a new one is a dependency decision, not a configuration line.
+
+## Chunk check
+
+Components load eagerly (`SKILL.md`). After the build, `scripts/check-chunks.mjs` reads the client build manifest (verify its path for the installed Nuxt, for example `.nuxt/dist/client/manifest.json`) and fails when an entry whose source is a `.vue` file outside `app/pages/` has `isDynamicEntry: true` and is not listed, with its ADR, in `lazy-components.json` (default: empty). Pages are route chunks; with a single route they load with the entry. The script has its own tests with a good and a bad manifest fixture.
 
 ## Version check
 
@@ -160,6 +208,7 @@ npx eslint .
 npx nuxt typecheck
 npx vitest run --coverage --sequence.shuffle
 npx nuxt generate            # static mode; `npx nuxt build` with server-side rendering
+node scripts/check-chunks.mjs # no component became a dynamic entry
 node scripts/scan-output.mjs .output/public
 npm ls nuxt vite @nuxt/devtools --all --json > installed.json && node scripts/check-min-versions.mjs installed.json
 npm audit --audit-level=high # all dependencies; exceptions recorded with an end date

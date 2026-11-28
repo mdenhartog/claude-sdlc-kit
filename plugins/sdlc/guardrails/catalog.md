@@ -32,7 +32,7 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-tailwind | web + mobile | core | token check, no arbitrary values |
 | guardrail-vitest-rtl | web + mobile | core | vitest coverage, axe |
 | guardrail-playwright | web | core | playwright + axe + snapshots on 3 viewports |
-| guardrail-vue-nuxt | web | by choice (web framework = Vue/Nuxt) | eslint-plugin-vue + no-unsanitized + sink rules with lint fixtures, vue-tsc, resolved-config test, output scan or SSR e2e, minimum-version check |
+| guardrail-vue-nuxt | web | by choice (web framework = Vue/Nuxt) | eslint-plugin-vue + no-unsanitized + sink, size-limit, import-boundary and eager-component rules with lint fixtures, vue-tsc, resolved-config test (module allow-list, local layers, aliases), import-boundary test, chunk check, output scan or SSR e2e, minimum-version check |
 | guardrail-a11y | all UI | core | jsx-a11y, axe-core, axe-playwright, token contrast test |
 | guardrail-expo-react-native | mobile | by choice (mobile target = Expo) | expo-doctor, jest, Maestro, mobile bundle check |
 | guardrail-capacitor | mobile | by choice (mobile target = Capacitor) | cap doctor, platform builds |
