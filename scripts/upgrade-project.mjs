@@ -9,7 +9,7 @@ import { parseArgs } from "node:util";
 import { dirname, join, resolve } from "node:path";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { applyPlan, compareVersions, kitVersionOf, makePlan } from "./lib/upgrade.mjs";
+import { applyPlan, compareVersions, kitVersionOf, makePlan, ownHooks } from "./lib/upgrade.mjs";
 import { cyan, green, red, run, step, which, yellow } from "./lib/kit.mjs";
 
 const usage = `Usage: node scripts/upgrade-project.mjs [--project <dir>] [--apply] [--allow-dirty] [--no-branch]
@@ -74,7 +74,10 @@ try {
   }
 
   const hookCommand = ["pre-commit", "install", "--hook-type", "pre-commit", "--hook-type", "commit-msg", "--hook-type", "pre-push"];
-  if (result.added.concat(result.updated).includes(".pre-commit-config.yaml") || !existsSync(join(project, ".git", "hooks", "commit-msg")) || !existsSync(join(project, ".git", "hooks", "pre-push"))) {
+  const own = ownHooks(project);
+  if (own.length) {
+    console.log(yellow(`The project installs its own Git hooks (${own.join(", ")}); left as they are, pre-commit install not run. Rerun the project's own hook set-up if it needs the new kit hooks.`));
+  } else if (result.added.concat(result.updated).includes(".pre-commit-config.yaml") || !existsSync(join(project, ".git", "hooks", "commit-msg")) || !existsSync(join(project, ".git", "hooks", "pre-push"))) {
     if (opts["no-hooks"]) console.log(`Git hooks not installed (--no-hooks). Run in the project: ${hookCommand.join(" ")}`);
     else if (which("pre-commit")) {
       const r = run(hookCommand[0], hookCommand.slice(1), { cwd: project, capture: true, allowFail: true });
