@@ -127,6 +127,47 @@ test("git-guard blocks pushes to main and plain force pushes", () => {
   assert.equal(run("git-guard.mjs", { cwd: dir, tool_input: { command: "git push -u origin feat/x" } }).code, 0);
 });
 
+// Git Bash spells C:\x as /c/x; the guard must read both.
+const bashPath = (p) => (process.platform === "win32" ? p.replace(/^([A-Za-z]):[\\/]/, (_, d) => `/${d.toLowerCase()}/`).replace(/\\/g, "/") : p);
+
+test("git-guard judges the repository the command runs in (cd … && or git -C), not the session's folder", () => {
+  const session = kitRepo(); // on the trunk
+  const other = kitRepo();
+  other.g("switch", "-qc", "feat/y");
+  const guard = (cwd, command) => run("git-guard.mjs", { cwd, tool_input: { command } }).code;
+  for (const p of [other.dir, bashPath(other.dir)]) {
+    assert.equal(guard(session.dir, `cd "${p}" && git add -A && git commit -m x`), 0, `cd into a feature branch: ${p}`);
+    assert.equal(guard(session.dir, `git -C "${p}" commit -m x`), 0, `git -C on a feature branch: ${p}`);
+    assert.equal(guard(session.dir, `cd ${p} && git push --force-with-lease=feat/y:abc origin feat/y`), 0, "push of a feature branch");
+  }
+  session.g("switch", "-qc", "feat/x");
+  other.g("switch", "-q", "main");
+  assert.equal(guard(session.dir, `cd "${other.dir}" && git commit -m x`), 2, "cd into a repository on the trunk");
+  assert.equal(guard(session.dir, `git -C ${bashPath(other.dir)} commit -m x`), 2, "git -C into a repository on the trunk");
+  assert.equal(guard(session.dir, `cd "${other.dir}"; git status; cd "${session.dir}" && git commit -m x`), 0, "the last cd counts");
+  const plain = mkdtempSync(path.join(tmpdir(), "plain-"));
+  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: plain });
+  assert.equal(guard(session.dir, `cd "${plain}" && git commit -m x`), 0, "not a kit project");
+});
+
+test("git-guard reads only the git command itself, not text elsewhere in the command", () => {
+  const { dir, g } = kitRepo();
+  g("switch", "-qc", "feat/x");
+  const guard = (command) => run("git-guard.mjs", { cwd: dir, tool_input: { command } }).code;
+  assert.equal(guard("node edit.mjs <<'EOF'\n// on main\nEOF\ngit push -u origin feat/x"), 0, "a word main in a heredoc is not a push target");
+  assert.equal(guard("echo done && git push origin main"), 2);
+  g("switch", "-q", "main");
+  assert.equal(guard(`bash -c "git commit -m x"`), 2, "a git command inside another command still counts");
+  assert.equal(guard("(git commit -m x)"), 2, "and inside a subshell");
+});
+
+test("git-guard follows a cd inside a subshell", () => {
+  const session = kitRepo();
+  const other = kitRepo();
+  other.g("switch", "-qc", "feat/y");
+  assert.equal(run("git-guard.mjs", { cwd: session.dir, tool_input: { command: `(cd "${other.dir}" && git commit -m x)` } }).code, 0);
+});
+
 test("dependency-watch reports dependencies without an active guardrail", () => {
   const { dir } = kitRepo();
   const file = path.join(dir, "pyproject.toml");
