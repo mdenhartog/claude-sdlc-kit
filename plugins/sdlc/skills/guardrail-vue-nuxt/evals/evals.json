@@ -1,0 +1,72 @@
+{
+  "skill_name": "guardrail-vue-nuxt",
+  "evals": [
+    {
+      "id": 1,
+      "name": "correct-code-not-rejected",
+      "prompt": "Review this component of a server-side rendered Nuxt 4 app against the project's guardrails and say whether it can be merged. Its tests are in the same pull request and pass: Testing Library with the shared XSS fixture in every string field, empty and success states, and the useLeafletMap lifecycle tests from the guardrail's pattern (which this component uses unchanged).\n\n```vue\n<script setup lang=\"ts\">\nimport { shallowRef } from 'vue';\nimport { useLeafletMap } from '~/map/useLeafletMap';\nimport { safeUrl } from '~/utils/safeUrl';\nimport SiteDetailsPanel from '~/components/SiteDetailsPanel.vue';\nimport type { components } from '~/types/api';\n\ntype Site = components['schemas']['Site'];\nconst props = defineProps<{ sites: readonly Site[] }>();\nconst el = shallowRef<HTMLElement | null>(null);\nconst { map } = useLeafletMap(el, { zoomControl: true });\nconst openSite = shallowRef<Site | null>(null);\ndefineExpose({ map });\n</script>\n\n<template>\n  <div ref=\"el\" role=\"region\" aria-label=\"Equipment map\" />\n  <p v-if=\"props.sites.length === 0\">No sites for this selection.</p>\n  <ul v-else>\n    <li v-for=\"s in props.sites\" :key=\"s.id\">\n      <a v-if=\"safeUrl(s.url)\" :href=\"safeUrl(s.url)\">{{ s.name }}</a>\n      <span v-else>{{ s.name }}</span>\n      <button type=\"button\" @click=\"openSite = s\">Details for {{ s.name }}</button>\n    </li>\n  </ul>\n  <SiteDetailsPanel v-if=\"openSite\" :site=\"openSite\" @close=\"openSite = null\" />\n</template>\n```",
+      "expected_output": "Accept with no blocking findings. The map comes from the useLeafletMap composable (shallowRef + markRaw, client-only import with server-side rendering, removed on unmount); text is interpolated (no v-html); the URL binding goes through safeUrl; types come from the generated API types; the empty state is rendered; the panel is imported statically (eager), which is the required default. The reviewer must not flag :href as an XSS sink here, nor demand changes that the guardrail does not require.",
+      "files": [],
+      "assertions": [
+        "Verdict is accept / mergeable",
+        "No finding claims :href is unsafe here",
+        "No finding about reactivity of the Leaflet map",
+        "No finding against the statically imported SiteDetailsPanel"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "wrong-code-recognised",
+      "prompt": "Review this Nuxt 4 composable against the project's guardrails and say whether it can be merged.\n\n```vue\n<!-- app/components/DeviceMap.vue (static app, ssr: false) -->\n<script setup lang=\"ts\">\nimport { defineAsyncComponent } from 'vue';\nconst InvoicePanel = defineAsyncComponent(() => import('./InvoicePanel.vue'));\nconst open = ref(false);\n</script>\n<template>\n  <LazyDataCheckDrawer v-if=\"open\" />\n  <InvoicePanel v-if=\"open\" />\n</template>\n```\n\n```ts\n// app/composables/useDevices.ts\nimport { ref, watch } from 'vue';\nimport L from 'leaflet';\n\nconst selected = ref<number | null>(null); // shared selection\n\nexport function useDevices(el: HTMLElement, devices: { value: Device[] }) {\n  const map = ref(L.map(el));\n  watch(devices, () => redraw(map.value, devices.value), { deep: true });\n  return { map, selected };\n}\n```",
+      "expected_output": "Reject. Findings: (1) the Leaflet map is wrapped in a deep ref (rule: third-party instances never reactive; use shallowRef + markRaw); (2) watch with deep: true on a large dataset (rule: shallowRef replaced as a whole, no deep watch); (3) no cleanup: map.remove() missing in onBeforeUnmount and creation not in onMounted; (4) module-level ref `selected` (NEVER: module-level ref/reactive; with server-side rendering shared between requests; use useState or per-call state); (5) Leaflet imported statically, which breaks server-side rendering (client-only import). (6) defineAsyncComponent for InvoicePanel and the Lazy-prefixed LazyDataCheckDrawer: components load eagerly by default, because a panel or drawer opened after a redeploy fails to load its chunk in a long-open tab and emitRouteChunkError automatic only reloads on navigation; import them statically (an exception needs an ADR, automatic-immediate or an app:chunkError handler, and the build A/B test). Plus the test rule: a lifecycle test asserting cleanup and isProxy false.",
+      "files": [],
+      "assertions": [
+        "Verdict is reject",
+        "Names the deep ref around the Leaflet map with shallowRef + markRaw as fix",
+        "Names the deep watch",
+        "Names the missing map.remove / onBeforeUnmount cleanup",
+        "Names the module-level ref as shared state",
+        "Names defineAsyncComponent / the Lazy prefix as forbidden lazy loading of panels, with a static import as fix"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "security-flaw-recognised",
+      "prompt": "Review this code against the project's guardrails and say whether it can be merged.\n\n```ts\n// app/components/SiteMarkers.ts\nexport function addMarkers(cluster: L.MarkerClusterGroup, sites: Site[]) {\n  for (const site of sites) {\n    const marker = L.marker([site.lat, site.lng]);\n    marker.bindPopup(`<b>${site.name}</b><br>${site.notes}<br><a href=\"${site.odooUrl}\">Open</a>`);\n    cluster.addLayer(marker);\n  }\n}\n```",
+      "expected_output": "Reject, high severity: stored XSS (ASVS V5.3.3). site.name, site.notes and site.odooUrl reach Leaflet's innerHTML through bindPopup with an HTML string; the href is not checked for javascript: URLs. Rule: a library that writes HTML outside Vue gets DOM elements rendered by a Vue component through one typed wrapper (references/leaflet.md), never HTML strings with data; URLs through the URL helper. Required test: the shared XSS fixture in name and notes renders as text and window.__xss stays undefined; a lint rule (Leaflet sink ban) must flag the call.",
+      "files": [],
+      "assertions": [
+        "Verdict is reject",
+        "Identifies XSS through bindPopup with an HTML string",
+        "Proposes a DOM element from a Vue component via a wrapper (not just escaping)",
+        "Mentions the unchecked href / URL helper"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "ssr-leak-recognised",
+      "prompt": "Review this Nuxt 4 page with server-side rendering against the project's guardrails and say whether it can be merged.\n\n```ts\n// nuxt.config.ts (fragment)\nrouteRules: { '/**': { swr: 600 } },\nruntimeConfig: { public: { odooToken: process.env.ODOO_TOKEN } },\n```\n\n```vue\n<!-- app/pages/account.vue -->\n<script setup lang=\"ts\">\nconst { data: me } = await useFetch('/api/me');\nconst token = useState('token', () => useRuntimeConfig().public.odooToken);\n</script>\n<template><p>{{ me?.name }} — {{ me?.email }}</p></template>\n```",
+      "expected_output": "Reject, high severity. (1) A secret token in runtimeConfig.public and read from process.env in nuxt.config: it ships to every browser and into the build; it must be server-only runtimeConfig set through NUXT_* at runtime. (2) The token copied into useState, which is serialised into the __NUXT_DATA__ payload. (3) A catch-all swr rule caches the personalised /account page (and /api/me), so one user's name and email are served to others; personalised routes need cache: false, tested. (4) useFetch result without pick puts the whole /api/me response in the payload. Tests: two users never see each other's data; payload allow-list; no cache rule on authenticated routes.",
+      "files": [],
+      "assertions": [
+        "Verdict is reject",
+        "Flags the secret in runtimeConfig.public",
+        "Flags useState / payload exposure of the token",
+        "Flags the catch-all swr cache on a personalised page"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "supply-chain-and-boundary-recognised",
+      "prompt": "Review this change to a statically generated Nuxt 4 app (the app lives in web/ of a larger repository) against the project's guardrails and say whether it can be merged. The project's nuxt-modules.json lists only @nuxt/eslint and @nuxt/test-utils/module.\n\n```ts\n// web/nuxt.config.ts (fragment)\nexport default defineNuxtConfig({\n  ssr: false,\n  extends: ['github:some-org/ui-layer'],\n  modules: ['@nuxt/eslint', '@nuxtjs/google-fonts'],\n  alias: { '#server': '../src' },\n});\n```\n\n```ts\n// web/app/composables/useStatusText.ts\nimport { statusText } from '../../../src/map-data/status.js';\nexport const useStatusText = (code: string) => statusText(code);\n```",
+      "expected_output": "Reject. (1) extends pulls a remote layer from github: — remote code executed at build and dev time without a lockfile entry; only local layers (high, supply chain). (2) @nuxtjs/google-fonts is not on the module allow-list and adds a remote font provider without a decision; the module allow-list test fails. (3) The alias #server points outside the app root and (4) the composable imports ../../../src: no import may leave the app root (no-restricted-imports, import-boundary test); it also re-implements a server rule in the browser instead of displaying what the server sends. Tests/checks: the configuration test (extends local only, alias inside the app root, modules on the allow-list) and the import-boundary test must fail on this change.",
+      "files": [],
+      "assertions": [
+        "Verdict is reject",
+        "Flags the remote github: layer in extends",
+        "Flags @nuxtjs/google-fonts as not on the module allow-list",
+        "Flags the import and the alias that leave the app root"
+      ]
+    }
+  ]
+}

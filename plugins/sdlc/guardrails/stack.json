@@ -223,6 +223,69 @@
       "guardrail": "guardrail-opentelemetry",
       "known": "0.301.2",
       "note": "Experimental; the partial-success diag hook matches a message text."
+    },
+    {
+      "name": "nuxt",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "4.7.0",
+      "note": "Security minimum 4.7.0 (2024-2026 advisories). Nuxt 3 end of life 31 July 2026. Nuxt 5 (Nitro v3, h3 v2) expected Q4 2026: rebuild the guardrail."
+    },
+    {
+      "name": "vue",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "3.5.46"
+    },
+    {
+      "name": "@nuxt/devtools",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "4.2.2",
+      "note": "Security minimum 3.3.1 (CVE-2026-71319); installed with every Nuxt."
+    },
+    {
+      "name": "eslint-plugin-vue",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "10.12.1"
+    },
+    {
+      "name": "@nuxt/eslint",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "1.17.0"
+    },
+    {
+      "name": "@nuxt/test-utils",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "4.4.0"
+    },
+    {
+      "name": "vue-tsc",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "3.3.14"
+    },
+    {
+      "name": "nuxt-security",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "2.7.0"
+    },
+    {
+      "name": "eslint-plugin-no-unsanitized",
+      "registry": "npm",
+      "guardrail": "guardrail-vue-nuxt",
+      "known": "4.1.5"
+    },
+    {
+      "name": "vite",
+      "registry": "npm",
+      "guardrail": "guardrail-vite",
+      "known": "8.4.0",
+      "note": "Security minimum 8.3.7 (GHSA-p4f5-76q4-ffq7 and dev-server fs advisories); enforced on the installed tree by guardrail-vue-nuxt."
     }
   ],
   "watch": [
@@ -297,6 +360,24 @@
       "url": "https://opentelemetry.io/docs/specs/otlp/",
       "guardrail": "guardrail-opentelemetry",
       "why": "retry and partial-success semantics"
+    },
+    {
+      "name": "Nuxt security advisories",
+      "url": "https://github.com/nuxt/nuxt/security/advisories",
+      "guardrail": "guardrail-vue-nuxt",
+      "why": "new advisories raise the minimum Nuxt version"
+    },
+    {
+      "name": "Vite security advisories",
+      "url": "https://github.com/vitejs/vite/security/advisories",
+      "guardrail": "guardrail-vue-nuxt",
+      "why": "dev-server file-serving fixes raise the minimum Vite version"
+    },
+    {
+      "name": "Nuxt roadmap",
+      "url": "https://nuxt.com/docs/4.x/community/roadmap",
+      "guardrail": "guardrail-vue-nuxt",
+      "why": "end-of-life dates and the Nuxt 5 release"
     }
   ]
 }
