@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT = join(root, "templates", "project", "scripts", "status.mjs");
-const { buildModel, parseBranch, parseIntent, parsePlan, renderStatus, unitStage } = await import(pathToFileURL(SCRIPT).href);
+const { buildModel, parseBranch, parseIntent, parsePlan, parsePlanFolder, renderStatus, summary, unitStage } = await import(pathToFileURL(SCRIPT).href);
 
 const PLAN = `---
 intent: INT-003
@@ -201,4 +201,25 @@ test("the CLI reads a plan that so far lives only on its feature branch (with or
 test("a dependency line with punctuation or a note after the ids still names the units", () => {
   const plan = parsePlan(PLAN.replace("- Depends on: U-pdf-export-02\n", "- Depends on: U-pdf-export-01, U-pdf-export-02; **blocked** by ADR-0053 (see notes).\n"));
   assert.deepEqual(plan.units[2].dependsOn, ["U-pdf-export-01", "U-pdf-export-02"]);
+});
+
+test("a plan that serves several intents (intents: [A, B]) counts under each intent, and once in the summary", () => {
+  const index = "---\nintent: INT-002\nintents: [INT-002, INT-003]\nfeature: store-audit\n---\n\n# Store and audit\n";
+  const unitFile = "# U-store-audit-01: Store\n\n- Layer: backend\n- Depends on: —\n- Parallel: yes\n";
+  const plan = parsePlanFolder(index, [["U-store-audit-01.md", unitFile]], "store-audit");
+  assert.deepEqual(plan.intents, ["INT-002", "INT-003"]);
+  assert.equal(plan.intent, "INT-002", "the first intent stays the plan's main one");
+  assert.deepEqual(parsePlan(PLAN).intents, ["INT-003"], "a plan with one intent lists just that one");
+  const two = [
+    parseIntent("---\nid: INT-002\ntitle: Store\nstatus: confirmed\n---\n", "INT-002-store.md"),
+    parseIntent("---\nid: INT-003\ntitle: Audit\nstatus: confirmed\n---\n", "INT-003-audit.md"),
+  ];
+  const m = buildModel({ intents: two, plans: [plan], branches: [], doneUnits: new Set(["U-store-audit-01"]), prs: [] });
+  for (const id of ["INT-002", "INT-003"]) {
+    const i = m.intents.find((x) => x.id === id);
+    assert.equal(i.status, "done", `${id} is done, not "no plan yet"`);
+    assert.deepEqual(i.features.map((f) => f.feature), ["store-audit"]);
+  }
+  assert.match(summary(m), /1\/1 units done/, "a shared feature's units are counted once");
+  assert.match(renderStatus(m), /## INT-003 — Audit\n\n✅ done · 1 of 1 units done/);
 });

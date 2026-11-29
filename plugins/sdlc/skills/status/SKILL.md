@@ -28,7 +28,7 @@ The TDD stage comes from the commit subjects on the branch: `test:` is red, `fea
 ## Conventions the page depends on
 
 - Branch `unit/<INT-nnn>/<feature>/<nn>` is unit `U-<feature>-<nn>` of the plan `docs/plans/<feature>/` (file `U-<feature>-<nn>.md`; see `git-workflow`); the older `feat|fix/<INT-nnn>/<feature>/<nn>` is still read. The feature branch is `feat|fix/<INT-nnn>/<feature>` (or the Control Room's `feat/<feature>`). A plan in one file `docs/plans/<feature>.md` is still read. A feature's plan is read from its feature branch when it has one (phase 4 writes it there, so it reaches `main` only at the merge): from the branch's worktree on disk, otherwise as committed on the branch; that version wins over a copy on `main`. `feature.mjs` finds plans the same way.
-- `docs/plans/<feature>/index.md` has front matter `intent: INT-nnn` and `feature: <feature>`; the title is its H1 (see `spec-decomposition`). Each unit file starts with `# U-<feature>-<nn>: <name>` and lists `Layer`, `Depends on` and `Parallel`.
+- `docs/plans/<feature>/index.md` has front matter `intent: INT-nnn` (plus `intents: [INT-nnn, INT-mmm]` when one feature builds several intents) and `feature: <feature>`; the title is its H1 (see `spec-decomposition`). Each unit file starts with `# U-<feature>-<nn>: <name>` and lists `Layer`, `Depends on` and `Parallel`.
 - Every commit has the trailers `Refs: INT-nnn` and `Unit: U-<feature>-<nn>`; the landing merge carries them too, and the feature's squash-merge message keeps every unit's line (`node scripts/feature.mjs trailers <feature>`).
 
 ## When it refreshes
