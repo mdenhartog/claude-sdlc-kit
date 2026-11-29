@@ -309,3 +309,18 @@ test("upgrade dry run: a feature built with a branch per unit gets a note on how
   assert.match(notes[0], /\/sdlc:feature pdf-export/);
   assert.deepEqual(upgrade.legacyUnitNotes(project()), []);
 });
+
+test("feature: a plan that lives only on the feature branch (written there in phase 4) is found by start, unit, land and trailers", () => {
+  const dir = project();
+  git(dir, "branch", "feat/INT-003/pdf-export");
+  git(dir, "rm", "-rq", "docs/plans");
+  commit(dir, "chore: the plan is not on main");
+  assert.equal(feature.start(dir, "pdf-export").created, false, "the existing feature branch is reused");
+  const u1 = feature.openUnit(dir, "U-pdf-export-01");
+  assert.equal(u1.branch, "unit/INT-003/pdf-export/01");
+  buildUnit(u1.worktree, "01", "backend/app/template.py");
+  feature.land(dir, "U-pdf-export-01", { log: () => {} });
+  assert.match(git(dir, "log", "-1", "--format=%B", "feat/INT-003/pdf-export"), /^Merge U-pdf-export-01 into feat\/INT-003\/pdf-export\n\nTemplate\n/);
+  assert.equal(feature.trailers(dir, "pdf-export"), "Refs: INT-003\nUnit: U-pdf-export-01");
+  assert.throws(() => feature.start(dir, "nope"), /no plan for feature 'nope'/);
+});
