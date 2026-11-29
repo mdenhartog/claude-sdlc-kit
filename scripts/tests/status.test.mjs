@@ -156,3 +156,49 @@ test("the CLI reads a real repository: plan, worktree, TDD commits, merged unit 
   execFileSync("node", [SCRIPT, "--root", join(dir, ".worktrees", "u02"), "--no-prs", "--quiet"], { encoding: "utf8" });
   assert.match(readFileSync(join(dir, "docs", "STATUS.md"), "utf8"), /Building now/, "written in the main worktree, also when run from another one");
 });
+
+test("the CLI reads a plan that so far lives only on its feature branch (with or without a worktree)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "status-branch-plan-"));
+  const g = (cwd, ...a) => execFileSync("git", ["-c", "user.email=t@example.com", "-c", "user.name=t", "-c", "commit.gpgsign=false", ...a], { cwd, stdio: "pipe", encoding: "utf8" });
+  const put = (base, f, text) => { mkdirSync(dirname(join(base, f)), { recursive: true }); writeFileSync(join(base, f), text); };
+  const unit = (nn, name) => `# U-nuxt-${nn}: ${name}\n\n- Layer: frontend\n- Depends on: —\n- Parallel: yes\n`;
+  g(dir, "init", "-q", "-b", "main");
+  put(dir, "docs/intent/INT-003-invoicing.md", "---\nid: INT-003\ntitle: Invoicing\nstatus: confirmed\n---\n");
+  put(dir, "docs/intent/INT-004-nuxt.md", "---\nid: INT-004\ntitle: Nuxt\nstatus: confirmed\n---\n");
+  put(dir, "docs/plans/pdf-export.md", PLAN);
+  g(dir, "add", "-A");
+  g(dir, "commit", "-qm", "chore: start");
+  // The feature branch carries the new plan; its copy of pdf-export is older than main's.
+  g(dir, "checkout", "-q", "-b", "feat/INT-004/nuxt");
+  put(dir, "docs/plans/pdf-export.md", PLAN.replace(/\n### U-pdf-export-03[\s\S]*$/, "\n"));
+  put(dir, "docs/plans/nuxt/index.md", "---\nintent: INT-004\nfeature: nuxt\ntitle: Nuxt site\n---\n\n# Nuxt site\n");
+  put(dir, "docs/plans/nuxt/U-nuxt-01.md", unit("01", "Shell"));
+  put(dir, "docs/plans/nuxt/U-nuxt-02.md", unit("02", "Map page"));
+  g(dir, "add", "-A");
+  g(dir, "commit", "-qm", "docs: plan nuxt\n\nRefs: INT-004");
+  g(dir, "commit", "-q", "--allow-empty", "-m", "Merge U-nuxt-01\n\nRefs: INT-004\nUnit: U-nuxt-01");
+  g(dir, "branch", "unit/INT-004/nuxt/02");
+  g(dir, "checkout", "-q", "main");
+  g(dir, "commit", "-q", "--allow-empty", "-m", "chore: main moves on");
+
+  const page = () => execFileSync("node", [SCRIPT, "--root", dir, "--stdout", "--no-prs"], { encoding: "utf8" });
+  let out = page();
+  assert.match(out, /## INT-004 — Nuxt/);
+  assert.match(out, /U-nuxt-01 \| Shell \| ✅ done/);
+  assert.match(out, /U-nuxt-02 \| Map page \| 🔨 in progress/);
+  assert.doesNotMatch(out, /Branches without a planned unit/);
+  assert.match(out, /U-pdf-export-03/, "a feature branch's stale copy of another feature's plan does not replace main's");
+
+  // With a worktree on the feature branch, plan edits not yet committed there count too.
+  const wt = join(dir, ".worktrees", "feat", "INT-004", "nuxt");
+  g(dir, "worktree", "add", "-q", wt, "feat/INT-004/nuxt");
+  put(wt, "docs/plans/nuxt/U-nuxt-03.md", unit("03", "Filters"));
+  out = page();
+  assert.match(out, /U-nuxt-03 \| Filters \| ⬜ todo/);
+  assert.match(out, /1 of 3 units done/);
+});
+
+test("a dependency line with punctuation or a note after the ids still names the units", () => {
+  const plan = parsePlan(PLAN.replace("- Depends on: U-pdf-export-02\n", "- Depends on: U-pdf-export-01, U-pdf-export-02; **blocked** by ADR-0053 (see notes).\n"));
+  assert.deepEqual(plan.units[2].dependsOn, ["U-pdf-export-01", "U-pdf-export-02"]);
+});

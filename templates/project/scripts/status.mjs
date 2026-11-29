@@ -1,5 +1,6 @@
 // Build status (skill `build-status`): what is being built right now, split intent -> feature -> unit.
-// Derived from the repository, never typed: the plans in docs/plans (a folder per feature, a file per unit), the intents in docs/intent,
+// Derived from the repository, never typed: the plans in docs/plans (a folder per feature, a file per unit; a feature's
+// plan is read from its feature branch when it has one, since phase 4 writes it there), the intents in docs/intent,
 // git worktrees and branches, the TDD commits on each branch, `Unit:` trailers on main and (when the
 // `gh` CLI is available) pull requests. The page is docs/STATUS.md in the main worktree; it is
 // gitignored (generated, so parallel worktrees never conflict on it).
@@ -48,7 +49,7 @@ function applyField(unit, line) {
   if (!field) return;
   const key = field[1].trim().toLowerCase();
   if (key === "layer") unit.layer = field[2].trim();
-  else if (key === "depends on") unit.dependsOn = field[2].split(/[,\s]+/).filter((d) => /^U-/.test(d));
+  else if (key === "depends on") unit.dependsOn = [...new Set(field[2].match(/\bU-[a-z0-9-]+-\d+\b/g) ?? [])]; // ids only, not the punctuation or notes after them
   else if (key === "parallel") unit.parallel = /^yes/i.test(field[2].trim());
 }
 
@@ -250,6 +251,46 @@ export function readPlans(dir) {
   return plans.filter((p) => p.units.length);
 }
 
+function git0(args, cwd) {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  return r.status === 0 ? r.stdout : null;
+}
+
+/** A plan of one feature as committed on a branch (folder or single-file layout), or null. */
+function planAtRef(main, ref, feature) {
+  const dir = `docs/plans/${feature}`;
+  const show = (file) => git0(["show", `${ref}:${file}`], main);
+  // Without -r: only the files directly in the plan folder, as readPlans reads them from disk.
+  const names = git(["ls-tree", "--name-only", ref, "--", `${dir}/`], main).split("\n").filter(Boolean).map((f) => path.posix.basename(f));
+  const unitFiles = names.filter((f) => /^U-.*\.md$/.test(f)).sort().map((f) => [f, show(`${dir}/${f}`) ?? ""]);
+  const folder = unitFiles.length ? parsePlanFolder(show(`${dir}/index.md`) ?? "", unitFiles, feature) : null;
+  if (folder?.units.length) return folder;
+  const single = show(`${dir}.md`);
+  const plan = single === null ? null : parsePlan(single, `${feature}.md`);
+  return plan?.units.length ? plan : null;
+}
+
+/**
+ * All plans. Phase 4 writes a feature's plan on its feature branch (feat|fix/<INT-nnn>/<feature>), so it reaches
+ * main only when the feature merges. A feature branch's own plan wins over main's copy: from its worktree on disk
+ * when it has one (uncommitted edits count), otherwise as committed on the branch (local before origin/). Other
+ * features' plans on a feature branch are stale copies of main and are ignored.
+ */
+export function readAllPlans(main, { refs, worktrees } = {}) {
+  refs ??= git(["for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes/origin"], main).split("\n").filter(Boolean);
+  worktrees ??= readWorktrees(main);
+  const byFeature = new Map(readPlans(path.join(main, "docs", "plans")).map((p) => [p.feature, p]));
+  const local = new Set(refs.filter((r) => !r.startsWith("origin/")));
+  for (const ref of refs) {
+    const info = parseFeatureBranch(ref);
+    if (!info || (ref.startsWith("origin/") && local.has(stripRemote(ref)))) continue;
+    const wt = worktrees.find((w) => w.branch === stripRemote(ref) && path.resolve(w.path) !== path.resolve(main));
+    const plan = wt ? readPlans(path.join(wt.path, "docs", "plans")).find((p) => p.feature === info.feature) : planAtRef(main, ref, info.feature);
+    if (plan) byFeature.set(plan.feature, plan);
+  }
+  return [...byFeature.values()];
+}
+
 function readPullRequests(cwd) {
   const r = spawnSync("gh", ["pr", "list", "--state", "all", "--limit", "200", "--json", "headRefName,state,url,isDraft"], { cwd, encoding: "utf8", timeout: 20_000 });
   if (r.status !== 0) return [];
@@ -294,7 +335,7 @@ export function collect(root, { prs = true } = {}) {
   const landedIn = [trunk, ...refs.filter((r) => parseFeatureBranch(r))];
   const doneUnits = new Set(landedIn.flatMap((ref) => [...git(["log", ref, "--format=%B"], main).matchAll(/^Unit:\s*(U-[a-z0-9-]+-\d+)\s*$/gm)].map((m) => m[1])));
   const intents = readDir(path.join(main, "docs", "intent"), /^INT-\d+.*\.md$/).map(([f, text]) => parseIntent(text, f));
-  const plans = readPlans(path.join(main, "docs", "plans"));
+  const plans = readAllPlans(main, { refs, worktrees });
   const model = buildModel({ intents, plans, branches, doneUnits, prs: prs ? readPullRequests(main) : [] });
   const integration = integrationLine(main);
   if (integration) model.integration = integration;

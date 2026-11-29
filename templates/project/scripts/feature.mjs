@@ -15,7 +15,8 @@
 //                                                        for an integration run of the feature branch
 //   node scripts/feature.mjs trailers <feature>          the Refs/Unit lines for the squash-merge message
 //
-// The intent of a feature comes from docs/plans/<feature>/index.md. Worktrees live in .worktrees/<branch>.
+// The intent of a feature comes from docs/plans/<feature>/index.md, on the feature branch when it has one (phase 4
+// writes the plan there), otherwise on main. Worktrees live in .worktrees/<branch>.
 // Exit code 0 on success, 1 on a failure (the reason is printed), 2 on wrong usage.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -23,7 +24,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { existingRef, featureBranch, featureCandidates, parseUnitBranch, parseUnitId, stripRemote, unitBranch } from "./lib/branches.mjs";
-import { readPlans, readWorktrees } from "./status.mjs";
+import { readAllPlans, readWorktrees } from "./status.mjs";
 
 class FeatureError extends Error {}
 
@@ -39,8 +40,8 @@ export function mainRoot(cwd) {
 }
 
 function planOf(root, feature) {
-  const plan = readPlans(path.join(root, "docs", "plans")).find((p) => p.feature === feature);
-  if (!plan) throw new FeatureError(`no plan for feature '${feature}' in docs/plans/ (phase 4 writes it first).`);
+  const plan = readAllPlans(root).find((p) => p.feature === feature);
+  if (!plan) throw new FeatureError(`no plan for feature '${feature}' in docs/plans/ on main or on its feature branch (phase 4 writes it first).`);
   if (!plan.intent) throw new FeatureError(`the plan of '${feature}' names no intent (index.md front matter: intent: INT-nnn).`);
   return plan;
 }
