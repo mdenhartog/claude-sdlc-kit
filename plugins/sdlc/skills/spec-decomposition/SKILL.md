@@ -39,7 +39,7 @@ docs/plans/<feature>/
 ```
 
 ## Format of `index.md`
-Front matter that the build status (`docs/STATUS.md`, skill `status`) reads. No `title:` in it: the H1 is the title (markdownlint counts a front matter title as a second H1).
+Front matter that the build status (`docs/STATUS.md`, skill `status`) reads. No `title:` in it: the H1 is the title (markdownlint counts a front matter title as a second H1). When one feature builds several intents, keep `intent:` for the main one and add `intents: [INT-002, INT-003]`: the feature is then listed, and counted done, under each of them.
 
 ````markdown
 ---

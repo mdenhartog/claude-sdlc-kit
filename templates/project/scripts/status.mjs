@@ -38,6 +38,12 @@ function frontMatter(text) {
   return { data, body: text.slice(m[0].length) };
 }
 
+/** The intents a plan serves: `intents: [INT-002, INT-003]` when one feature builds several, else its one `intent`. */
+function planIntents(data, intent) {
+  const listed = String(data.intents ?? "").match(/INT-\d+/g) ?? [];
+  return [...new Set([intent, ...listed].filter(Boolean))];
+}
+
 export function parseIntent(text, file = "") {
   const { data } = frontMatter(text);
   const id = data.id ?? /INT-\d+/.exec(path.basename(file))?.[0] ?? "";
@@ -67,7 +73,8 @@ export function parsePlan(text, file = "") {
     if (/^#{1,3}\s/.test(line)) { current = null; continue; }
     if (current) applyField(current, line);
   }
-  return { intent: data.intent ?? "", feature, title: data.title ?? feature, units };
+  const intent = data.intent || planIntents(data, "")[0] || "";
+  return { intent, intents: planIntents(data, intent), feature, title: data.title ?? feature, units };
 }
 
 /** One unit file of a plan folder: docs/plans/<feature>/U-<feature>-<nn>.md, headed `# U-<feature>-<nn>: <name>`. */
@@ -90,8 +97,8 @@ export function parsePlanFolder(indexText, unitFiles, dirName = "") {
   const heading = /^#\s+(.+?)\s*$/m.exec(body)?.[1];
   const parsed = unitFiles.map(([f, text]) => parseUnitFile(text, f)).filter(Boolean);
   const feature = data.feature || parsed.find((p) => p.feature)?.feature || dirName;
-  const intent = data.intent || parsed.find((p) => p.intent)?.intent || "";
-  return { intent, feature, title: data.title ?? heading ?? feature, units: parsed.map((p) => p.unit) };
+  const intent = data.intent || planIntents(data, "")[0] || parsed.find((p) => p.intent)?.intent || "";
+  return { intent, intents: planIntents(data, intent), feature, title: data.title ?? heading ?? feature, units: parsed.map((p) => p.unit) };
 }
 
 /** The TDD stage from the commit subjects on a branch, oldest first. */
@@ -156,9 +163,12 @@ export function buildModel({ intents = [], plans = [], branches = [], doneUnits 
 
   const known = new Map(intents.map((i) => [i.id, { ...i, features: [] }]));
   for (const plan of plans) {
-    const key = plan.intent || "(no intent)";
-    if (!known.has(key)) known.set(key, { id: key, title: plan.intent ? "(intent file not found)" : "Plans without an intent", status: "unknown", features: [] });
-    known.get(key).features.push(featureOf(plan));
+    const feature = featureOf(plan); // once: a plan that serves several intents is listed under each of them
+    const keys = plan.intents?.length ? plan.intents : [plan.intent || "(no intent)"];
+    for (const key of keys) {
+      if (!known.has(key)) known.set(key, { id: key, title: key.startsWith("INT-") ? "(intent file not found)" : "Plans without an intent", status: "unknown", features: [] });
+      known.get(key).features.push(feature);
+    }
   }
   const result = [...known.values()].map((i) => {
     const units = i.features.flatMap((f) => f.units);
@@ -343,7 +353,7 @@ export function collect(root, { prs = true } = {}) {
 }
 
 export function summary(model) {
-  const units = model.intents.flatMap((i) => i.features.flatMap((f) => f.units));
+  const units = [...new Map(model.intents.flatMap((i) => i.features.flatMap((f) => f.units)).map((u) => [u.id, u])).values()];
   const now = model.nowBuilding.map((u) => `${u.id} (${u.stage})`).join(", ") || "nothing";
   return `Build status: ${units.filter((u) => u.status === "done").length}/${units.length} units done; building now: ${now}; waiting for you: ${model.waitingForYou.length}.`;
 }
