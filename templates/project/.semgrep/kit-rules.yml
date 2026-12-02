@@ -5,12 +5,13 @@ rules:
     languages: [typescript, javascript]
     severity: ERROR
     message: "Tokens must not be stored in localStorage/sessionStorage (guardrail-oauth2-oidc, guardrail-react)."
-    pattern-either:
-      - pattern: localStorage.setItem($KEY, ...)
-      - pattern: sessionStorage.setItem($KEY, ...)
-    metavariable-regex:
-      metavariable: $KEY
-      regex: (?i).*token.*
+    patterns:
+      - pattern-either:
+          - pattern: localStorage.setItem($KEY, ...)
+          - pattern: sessionStorage.setItem($KEY, ...)
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i).*token.*
 
   - id: kit-tls-verification-disabled
     languages: [python]
