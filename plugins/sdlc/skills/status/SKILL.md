@@ -20,6 +20,9 @@ The page is derived from the repository and is never typed by hand: `docs/intent
 | in progress | a branch `unit/INT-nnn/<feature>/<nn>` exists, usually with a worktree in `.worktrees/` |
 | in review | (older unit branches only) its own pull request is open and not a draft |
 | done | `Unit: U-<feature>-<nn>` is on `main` or on the feature branch it landed in (`feature.mjs land`), or its pull request is merged |
+| closed | the plan closes the unit as not needed: `status: closed` in its unit file's front matter, or a `> **Closed, …**` line under its title (see `spec-decomposition`) |
+
+A closed unit counts toward completion like a done one (the feature and intent can reach done), shows as "☑️ closed" and blocks no unit that depends on it. A `Unit:` trailer wins: a closed unit with a trailer on `main` or a feature branch shows as done. Close a unit in its plan, never with an empty commit that only carries its trailer.
 
 The feature's own pull request (feature branch → `main`, not a draft) is listed under "Waiting for you" as "all units".
 

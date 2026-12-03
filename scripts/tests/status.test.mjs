@@ -223,3 +223,70 @@ test("a plan that serves several intents (intents: [A, B]) counts under each int
   assert.match(summary(m), /1\/1 units done/, "a shared feature's units are counted once");
   assert.match(renderStatus(m), /## INT-003 — Audit\n\n✅ done · 1 of 1 units done/);
 });
+
+// A unit the plan closes as not needed: `status: closed` in the unit file's front matter, or the
+// `> **Closed, …**` line under its title.
+const closedUnit = (nn, name, { front = "", note = "", depends = "—" } = {}) =>
+  `---\nintent: INT-005\nfeature: shop${front}\n---\n\n# U-shop-${nn}: ${name}\n${note}\n- Layer: web\n- Depends on: ${depends}\n- Parallel: no\n`;
+const shopIntents = [parseIntent("---\nid: INT-005\ntitle: Shop\nstatus: confirmed\n---\n", "INT-005-shop.md")];
+const shopPlan = () => parsePlanFolder("---\nintent: INT-005\nfeature: shop\n---\n\n# Shop\n", [
+  ["U-shop-01.md", closedUnit("01", "Cart")],
+  ["U-shop-02.md", closedUnit("02", "Readiness wait", { front: "\nstatus: closed\nclosed: 2026-11-30" })],
+  ["U-shop-03.md", closedUnit("03", "Checkout", { depends: "U-shop-02" })],
+  ["U-shop-04.md", closedUnit("04", "Spike helper", { note: "\n> **Closed, not needed (30 Nov 2026).** The spike showed the wait\n> already works.\n" })],
+  ["U-shop-05.md", closedUnit("05", "Receipt", { depends: "U-shop-01" })],
+], "shop");
+
+test("a unit file marks a closed unit by front matter or by the Closed line under its title", () => {
+  const units = shopPlan().units;
+  assert.deepEqual(units.map((u) => [u.id, Boolean(u.closed)]), [
+    ["U-shop-01", false], ["U-shop-02", true], ["U-shop-03", false], ["U-shop-04", true], ["U-shop-05", false],
+  ]);
+  assert.deepEqual(units[2].dependsOn, ["U-shop-02"], "the rest of the unit file is still read");
+});
+
+test("a closed unit counts toward completion: the feature and intent reach done", () => {
+  const m = buildModel({ intents: shopIntents, plans: [shopPlan()], branches: [], prs: [],
+    doneUnits: new Set(["U-shop-01", "U-shop-03", "U-shop-05"]) });
+  const f = m.intents[0].features[0];
+  assert.deepEqual(f.units.map((u) => u.status), ["done", "closed", "done", "closed", "done"]);
+  assert.deepEqual(f.progress, { done: 5, total: 5 });
+  assert.equal(f.status, "done");
+  assert.equal(m.intents[0].status, "done");
+  assert.deepEqual(m.intents[0].progress, { done: 5, total: 5 });
+  assert.match(summary(m), /5\/5 units done/);
+});
+
+test("a closed unit is rendered as closed, apart from done", () => {
+  const page = renderStatus(buildModel({ intents: shopIntents, plans: [shopPlan()], branches: [], prs: [], doneUnits: new Set() }));
+  assert.match(page, /\| U-shop-02 \| Readiness wait \| ☑️ closed \|/);
+  assert.match(page, /\| U-shop-04 \| Spike helper \| ☑️ closed \|/);
+  assert.match(page, /2 of 5 units done/);
+});
+
+test("a unit that depends on a closed unit is not waiting on it", () => {
+  const m = buildModel({ intents: shopIntents, plans: [shopPlan()], branches: [], prs: [], doneUnits: new Set() });
+  const units = m.intents[0].features[0].units;
+  assert.equal(units[2].status, "todo", "U-shop-03 depends only on the closed U-shop-02");
+  assert.equal(units[4].status, "waiting", "U-shop-05 still waits on the open U-shop-01");
+  assert.deepEqual(units[4].waitingOn, ["U-shop-01"]);
+  assert.equal(m.intents[0].features[0].status, "in-progress");
+});
+
+test("a Unit trailer on main wins over closed: the unit shows as done", () => {
+  const m = buildModel({ intents: shopIntents, plans: [shopPlan()], branches: [], prs: [], doneUnits: new Set(["U-shop-04"]) });
+  assert.equal(m.intents[0].features[0].units[3].status, "done");
+  assert.match(renderStatus(m), /\| U-shop-04 \| Spike helper \| ✅ done \|/);
+});
+
+test("units that are not closed keep their status", () => {
+  const open = parsePlanFolder("---\nintent: INT-005\nfeature: shop\n---\n\n# Shop\n", [
+    ["U-shop-01.md", closedUnit("01", "Cart", { front: "\nstatus: draft" })],
+    ["U-shop-02.md", closedUnit("02", "Note", { note: "\n> Closed shops are out of scope.\n" })],
+    ["U-shop-03.md", closedUnit("03", "Checkout", { depends: "U-shop-02" })],
+  ], "shop");
+  assert.ok(open.units.every((u) => !u.closed), "another status or a quote that merely mentions closing is not a closed unit");
+  const m = buildModel({ intents: shopIntents, plans: [open], branches: [{ name: "unit/INT-005/shop/01", subjects: ["test: a"] }], prs: [], doneUnits: new Set() });
+  assert.deepEqual(m.intents[0].features[0].units.map((u) => u.status), ["in-progress", "todo", "waiting"]);
+  assert.deepEqual(buildModel(base).intents[0].features[0].units.map((u) => u.status), ["todo", "waiting", "waiting"]);
+});

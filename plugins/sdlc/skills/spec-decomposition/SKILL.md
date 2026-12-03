@@ -95,6 +95,24 @@ feature: pdf-export
 
 A unit file is self-contained for the builder: nothing it needs may live only in the index.
 
+## Closing a unit that is not needed
+When a unit turns out not to be needed (a spike or an earlier unit made it unnecessary), close it in its unit file instead of deleting it, so the plan keeps the reason. Add `status: closed` and the date to the front matter, and the reason in one line under the title:
+
+````markdown
+---
+intent: INT-003
+feature: pdf-export
+status: closed
+closed: 2026-11-30
+---
+
+# U-pdf-export-04: <name>
+
+> **Closed, not needed (30 Nov 2026).** <reason, and where the evidence is>
+````
+
+The build status reads `status: closed` (and also the `> **Closed, …**` line on its own): the unit counts toward the feature's completion, shows as closed and no longer blocks the units that depend on it. Mark it closed in the index table too (for example `closed` in its Wave column). A unit that was built after all keeps its `Unit:` trailer, which wins: it shows as done. Never land an empty commit with a trailer to make a closed unit look done.
+
 ## Older plans
 A plan in one file (`docs/plans/<feature>.md`, a `### U-…` section per unit) is still read by the status page. `/sdlc:upgrade` splits such plans into the folder layout above; do the same by hand when a unit of an old plan is built.
 
