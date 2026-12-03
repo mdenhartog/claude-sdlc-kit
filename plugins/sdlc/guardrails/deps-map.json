@@ -1,5 +1,5 @@
 {
-  "$comment": "Used by hooks/scripts/dependency-watch.mjs. 'covered' maps a dependency to the guardrail that covers it, or to a list of guardrails of which any one covers it (null = covered by the stack's core guardrails without a dedicated one). 'generic' lists small utilities that never need a guardrail. Unknown dependencies trigger a /sdlc:add-guardrail suggestion. guardrail-author adds entries here.",
+  "$comment": "Used by hooks/scripts/dependency-watch.mjs. 'covered' maps a dependency to the guardrail that covers it, or to a list of guardrails of which any one covers it (null = covered by the stack's core guardrails without a dedicated one). 'generic' lists small utilities that never need a guardrail. Unknown dependencies trigger a /sdlc:add-guardrail suggestion. guardrail-author adds entries here. MCP packages map to both guardrail-mcp-server (building a server) and guardrail-odoo-mcp (a client of the Odoo MCP server): the side the project is on decides which applies, and either one covers the dependency.",
   "covered": {
     "fastapi": "guardrail-fastapi",
     "uvicorn": "guardrail-fastapi",
@@ -38,7 +38,7 @@
     "sentry-sdk": "guardrail-langfuse",
     "pydantic-ai": "guardrail-pydantic-ai",
     "pydantic-ai-slim": "guardrail-pydantic-ai",
-    "mcp": "guardrail-mcp-server",
+    "mcp": ["guardrail-mcp-server", "guardrail-odoo-mcp"],
     "fastmcp": "guardrail-fastmcp",
     "apscheduler": "guardrail-apscheduler",
     "pyjwt": "guardrail-jwt",
@@ -185,7 +185,12 @@
     "h3": "guardrail-vue-nuxt",
     "nitropack": "guardrail-vue-nuxt",
     "@testing-library/vue": "guardrail-vitest-rtl",
-    "happy-dom": "guardrail-vitest-rtl"
+    "happy-dom": "guardrail-vitest-rtl",
+    "@anthropic-ai/sdk": "guardrail-anthropic-sdk",
+    "anthropic": "guardrail-anthropic-sdk",
+    "@anthropic-ai/bedrock-sdk": ["guardrail-bedrock", "guardrail-anthropic-sdk"],
+    "@modelcontextprotocol/sdk": ["guardrail-mcp-server", "guardrail-odoo-mcp"],
+    "@modelcontextprotocol/client": "guardrail-odoo-mcp"
   },
   "generic": [
     "globals",

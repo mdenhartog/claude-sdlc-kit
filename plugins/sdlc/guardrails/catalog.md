@@ -23,6 +23,7 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-fastmcp | backend | optional | tool tests |
 | guardrail-apscheduler | backend | optional | registration test |
 | guardrail-llm | AI | optional | `guardrail_scan.py` |
+| guardrail-anthropic-sdk | AI | by choice (LLM provider = Claude API) | semgrep model-id literal and unbounded tool-runner rules, SDK-import restriction to the adapter, real-SDK tests with a fake fetch (strict schemas, `is_error`, loop bound, redirect refused), nightly retired-model check |
 | guardrail-typescript | web + mobile | core | tsc, typescript-eslint strict, knip |
 | guardrail-node-javascript | backend + web | by choice (runtime stack ADR: Node.js without a server framework, or plain JavaScript pages) | eslint 10 (n, security, no-unsanitized), `node --test` coverage ≥ 90 % lines and functions over the whole code, knip, jscpd, `npm audit` + `audit signatures`, Node major check |
 | guardrail-react | web | core | eslint react/hooks/jsx-a11y |
@@ -57,6 +58,7 @@ Type: **core** = active by default for that stack · **optional** = only when th
 | guardrail-whatsapp | channels | by choice (channels: WhatsApp) | raw-body HMAC, handshake, allow-list, de-duplication tests |
 | guardrail-gmail | integration | by choice (integration: Gmail API) | semgrep scope/log rules, pagination test, retry test |
 | guardrail-google-calendar | integration | by choice (integration: Google Calendar API) | semgrep scope/log rules, pagination test, write-confirmation test |
+| guardrail-odoo-mcp | integration | by choice (integration: Odoo through an MCP server) | MCP-client import restriction to the adapter with a lint fixture, tool allow-list ADR plus write-name deny pattern, mock-MCP tests (paging, redirects, session expiry, `Retry-After`), staging write-must-fail test |
 | guardrail-api-client | integration | core once there is an upstream API | semgrep timeout/TLS rules |
 | guardrail-gxp-data-integrity | GxP | by choice (GxP-relevant functions) | audit-trail tests, ALCOA+ checks in GAMP 5 scenarios |
 | guardrail-docker | infra | core | hadolint, trivy, syft, cosign |

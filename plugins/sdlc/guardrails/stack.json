@@ -286,6 +286,33 @@
       "guardrail": "guardrail-vite",
       "known": "8.4.0",
       "note": "Security minimum 8.3.7 (GHSA-p4f5-76q4-ffq7 and dev-server fs advisories); enforced on the installed tree by guardrail-vue-nuxt."
+    },
+    {
+      "name": "@anthropic-ai/sdk",
+      "registry": "npm",
+      "guardrail": "guardrail-anthropic-sdk",
+      "known": "1.16.0",
+      "note": "The beta tool runner is used only behind the adapter with an exact version pin and a contract test; a new major is a rebuild."
+    },
+    {
+      "name": "anthropic",
+      "registry": "pypi",
+      "guardrail": "guardrail-anthropic-sdk",
+      "known": "2.16.0"
+    },
+    {
+      "name": "@modelcontextprotocol/sdk",
+      "registry": "npm",
+      "guardrail": "guardrail-odoo-mcp",
+      "known": "1.32.2",
+      "note": "Security minimum 1.32 for MCP clients. v2 moves the client to @modelcontextprotocol/client: a rebuild of the adapter."
+    },
+    {
+      "name": "@modelcontextprotocol/client",
+      "registry": "npm",
+      "guardrail": "guardrail-odoo-mcp",
+      "known": "2.4.0",
+      "note": "MCP SDK v2 client package; adopting it is a rebuild under rebuild-not-patch."
     }
   ],
   "watch": [
@@ -378,6 +405,18 @@
       "url": "https://nuxt.com/docs/4.x/community/roadmap",
       "guardrail": "guardrail-vue-nuxt",
       "why": "end-of-life dates and the Nuxt 5 release"
+    },
+    {
+      "name": "Claude model deprecations",
+      "url": "https://docs.claude.com/en/docs/about-claude/model-deprecations",
+      "guardrail": "guardrail-anthropic-sdk",
+      "why": "retired model ids go into references/models.md and the projects' nightly check"
+    },
+    {
+      "name": "MCP TypeScript SDK security advisories",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk/security/advisories",
+      "guardrail": "guardrail-odoo-mcp",
+      "why": "new advisories raise the minimum @modelcontextprotocol/sdk version"
     }
   ]
 }
