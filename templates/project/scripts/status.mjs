@@ -14,7 +14,9 @@
 // docs/plans/<feature>/U-<feature>-<nn>.md (index: docs/plans/<feature>/index.md; the older single file
 // docs/plans/<feature>.md is still read). Units land in the feature branch `feat/<INT-nnn>/<feature>`, whose pull
 // request is the only one. Every commit carries trailers `Refs: INT-nnn` and `Unit: U-<feature>-<nn>`; a `Unit:`
-// trailer on main or on a feature branch is how a landed unit is recognised as done.
+// trailer on main or on a feature branch is how a landed unit is recognised as done. A unit the plan closes as not
+// needed has `status: closed` in its unit file's front matter (or a `> **Closed, …**` line under its title): it counts
+// toward completion, shows as closed and blocks no dependant; a `Unit:` trailer still wins and shows it as done.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -61,6 +63,9 @@ function applyField(unit, line) {
 
 const newUnit = (id, name) => ({ id, name, layer: "", dependsOn: [], parallel: false });
 
+/** The line a plan puts under a unit's title when it closes the unit: `> **Closed, not needed (<date>).** <reason>`. */
+const CLOSED_LINE = /^>[ \t]*[*]{2}Closed(?![a-z])/i;
+
 /** A plan in one file (older layout): docs/plans/<feature>.md with a `### U-<feature>-<nn>: <name>` section per unit. */
 export function parsePlan(text, file = "") {
   const { data, body } = frontMatter(text);
@@ -71,7 +76,8 @@ export function parsePlan(text, file = "") {
     const head = /^###\s+(U-[a-z0-9-]+-\d+):\s*(.+?)\s*$/.exec(line);
     if (head) { current = newUnit(head[1], head[2]); units.push(current); continue; }
     if (/^#{1,3}\s/.test(line)) { current = null; continue; }
-    if (current) applyField(current, line);
+    if (current && CLOSED_LINE.test(line)) current.closed = true;
+    else if (current) applyField(current, line);
   }
   const intent = data.intent || planIntents(data, "")[0] || "";
   return { intent, intents: planIntents(data, intent), feature, title: data.title ?? feature, units };
@@ -85,9 +91,11 @@ export function parseUnitFile(text, file = "") {
     const head = /^#\s+(U-[a-z0-9-]+-\d+):\s*(.+?)\s*$/.exec(line);
     if (head && !unit) { unit = newUnit(head[1], head[2]); continue; }
     if (unit && /^#{1,2}\s/.test(line)) break;
-    if (unit) applyField(unit, line);
+    if (unit && CLOSED_LINE.test(line)) unit.closed = true;
+    else if (unit) applyField(unit, line);
   }
   if (!unit && data.unit) unit = newUnit(data.unit, path.basename(file, ".md"));
+  if (unit && String(data.status ?? "").toLowerCase() === "closed") unit.closed = true;
   return unit ? { intent: data.intent ?? "", feature: data.feature ?? "", unit } : null;
 }
 
@@ -113,8 +121,12 @@ export function unitStage(subjects) {
   return stage;
 }
 
-function aggregate(statuses) {
-  if (statuses.length === 0) return "no-plan";
+/** Done or closed as not needed: either way the unit needs no more work. */
+const complete = (status) => status === "done" || status === "closed";
+
+function aggregate(input) {
+  if (input.length === 0) return "no-plan";
+  const statuses = input.map((s) => (s === "closed" ? "done" : s));
   if (statuses.every((s) => s === "done")) return "done";
   if (statuses.some((s) => s !== "todo" && s !== "waiting")) return "in-progress";
   return statuses.some((s) => s === "done") ? "in-progress" : "todo";
@@ -136,6 +148,7 @@ export function buildModel({ intents = [], plans = [], branches = [], doneUnits 
   }
   const done = new Set(doneUnits);
   for (const p of prs) if (p.state === "MERGED") { const info = parseBranch(p.head); if (info) done.add(info.unit); }
+  const closed = new Set(plans.flatMap((p) => p.units.filter((u) => u.closed).map((u) => u.id)));
 
   const nowBuilding = [];
   const waitingForYou = [];
@@ -145,16 +158,17 @@ export function buildModel({ intents = [], plans = [], branches = [], doneUnits 
       const pr = branch ? prByHead.get(branch.name) : null;
       const base = { id: u.id, name: u.name, feature: plan.feature, intent: plan.intent, layer: u.layer, parallel: u.parallel };
       if (done.has(u.id)) return { ...base, status: "done" };
+      if (closed.has(u.id)) return { ...base, status: "closed" };
       if (branch) {
         const open = pr?.state === "OPEN" && !pr.isDraft;
         const unit = { ...base, status: open ? "review" : "in-progress", stage: open ? "review" : unitStage(branch.subjects ?? []), worktree: branch.worktree ?? "", branch: branch.name, url: pr?.url ?? "" };
         (open ? waitingForYou : nowBuilding).push(unit);
         return unit;
       }
-      const waitingOn = u.dependsOn.filter((d) => !done.has(d));
+      const waitingOn = u.dependsOn.filter((d) => !done.has(d) && !closed.has(d));
       return waitingOn.length ? { ...base, status: "waiting", waitingOn } : { ...base, status: "todo" };
     });
-    const doneCount = units.filter((u) => u.status === "done").length;
+    const doneCount = units.filter((u) => complete(u.status)).length;
     // The feature's own pull request (feature branch → main): the one that waits for you.
     const featurePr = prs.find((p) => p.state === "OPEN" && parseFeatureBranch(p.head)?.feature === plan.feature);
     if (featurePr && !featurePr.isDraft) waitingForYou.push({ id: "all units", name: plan.title, feature: plan.feature, intent: plan.intent, url: featurePr.url ?? "" });
@@ -172,12 +186,12 @@ export function buildModel({ intents = [], plans = [], branches = [], doneUnits 
   }
   const result = [...known.values()].map((i) => {
     const units = i.features.flatMap((f) => f.units);
-    return { ...i, status: aggregate(i.features.map((f) => f.status)), progress: { done: units.filter((u) => u.status === "done").length, total: units.length } };
+    return { ...i, status: aggregate(i.features.map((f) => f.status)), progress: { done: units.filter((u) => complete(u.status)).length, total: units.length } };
   });
   return { intents: result, nowBuilding, waitingForYou, unplanned };
 }
 
-const LABEL = { done: "✅ done", "in-progress": "🔨 in progress", review: "👀 in review", todo: "⬜ todo", waiting: "⏳ waiting", "no-plan": "📝 no plan yet", unknown: "❔ unknown" };
+const LABEL = { done: "✅ done", closed: "☑️ closed", "in-progress": "🔨 in progress", review: "👀 in review", todo: "⬜ todo", waiting: "⏳ waiting", "no-plan": "📝 no plan yet", unknown: "❔ unknown" };
 const STAGE = { started: "started", red: "red (failing test written)", green: "green (test passes)", refactor: "refactor", review: "pull request open" };
 
 const plain = (text) => String(text ?? "").replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|").trim();
@@ -355,7 +369,7 @@ export function collect(root, { prs = true } = {}) {
 export function summary(model) {
   const units = [...new Map(model.intents.flatMap((i) => i.features.flatMap((f) => f.units)).map((u) => [u.id, u])).values()];
   const now = model.nowBuilding.map((u) => `${u.id} (${u.stage})`).join(", ") || "nothing";
-  return `Build status: ${units.filter((u) => u.status === "done").length}/${units.length} units done; building now: ${now}; waiting for you: ${model.waitingForYou.length}.`;
+  return `Build status: ${units.filter((u) => complete(u.status)).length}/${units.length} units done; building now: ${now}; waiting for you: ${model.waitingForYou.length}.`;
 }
 
 function main(argv) {
